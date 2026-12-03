@@ -14,54 +14,50 @@ private func kanjiTabIcon() -> Image {
     return Image(uiImage: uiImage)
 }
 
-// MARK: - Custom Tab Bar
+// MARK: - Custom Tab Bar (floating liquid glass pill)
 
 struct CustomTabBar: View {
     @Binding var selectedTab: Int
 
-    private struct TabItem {
-        let label: String
-        let icon: String?       // nil = kanji image
-    }
+    private struct TabItem { let label: String; let icon: String? }
 
     private let items: [TabItem] = [
-        TabItem(label: "단어",   icon: "book.fill"),
-        TabItem(label: "한자",   icon: nil),
-        TabItem(label: "문장",   icon: "text.bubble.fill"),
-        TabItem(label: "시험",   icon: "pencil.and.list.clipboard"),
-        TabItem(label: "설정",   icon: "gearshape.fill"),
+        TabItem(label: "단어", icon: "book.fill"),
+        TabItem(label: "한자", icon: nil),
+        TabItem(label: "문장", icon: "text.bubble.fill"),
+        TabItem(label: "시험", icon: "pencil.and.list.clipboard"),
+        TabItem(label: "설정", icon: "gearshape.fill"),
     ]
 
     var body: some View {
         HStack(spacing: 0) {
             ForEach(0..<items.count, id: \.self) { idx in
-                Button {
-                    selectedTab = idx
-                } label: {
+                Button { selectedTab = idx } label: {
                     VStack(spacing: 3) {
                         if let name = items[idx].icon {
                             Image(systemName: name)
-                                .font(.system(size: 22))
+                                .font(.system(size: 21))
                                 .frame(height: 24)
                         } else {
                             kanjiTabIcon()
-                                .font(.system(size: 22))
+                                .font(.system(size: 21))
                                 .frame(height: 24)
                         }
                         Text(items[idx].label)
-                            .font(.system(size: 10))
+                            .font(.system(size: 10, weight: selectedTab == idx ? .semibold : .regular))
                     }
-                    .foregroundStyle(selectedTab == idx
-                        ? Color.accentColor
-                        : Color(UIColor.secondaryLabel))
+                    .foregroundStyle(selectedTab == idx ? Color.accentColor : Color(UIColor.secondaryLabel))
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, 7)
+                    .padding(.vertical, 9)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }
         }
-        .glassEffect(in: Rectangle())
+        .padding(.horizontal, 8)
+        .glassEffect(in: RoundedRectangle(cornerRadius: 32))
+        .padding(.horizontal, 16)
+        .padding(.bottom, 10)
     }
 }
 
@@ -83,18 +79,20 @@ struct ContentView: View {
         }
         .toolbar(.hidden, for: .tabBar)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !tabBarState.isQuizActive {
-                CustomTabBar(selectedTab: $selectedTab)
-                    .opacity(tabBarState.isVisible ? 1 : 0)
-                    .animation(.easeInOut(duration: 0.25), value: tabBarState.isVisible)
+            // 뷰를 완전히 제거해야 safeAreaInset 공간도 사라짐 (opacity만으론 공간 유지)
+            Group {
+                if !tabBarState.isQuizActive && tabBarState.isVisible {
+                    CustomTabBar(selectedTab: $selectedTab)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
             }
+            .animation(.spring(response: 0.3, dampingFraction: 0.85), value: tabBarState.isVisible)
+            .animation(.easeInOut(duration: 0.22), value: tabBarState.isQuizActive)
         }
         .environmentObject(store)
         .environmentObject(tabBarState)
         .task {
-            if store.settings.isConfigured {
-                await store.loadData()
-            }
+            if store.settings.isConfigured { await store.loadData() }
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active && store.settings.isConfigured {
