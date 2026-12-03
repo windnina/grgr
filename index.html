@@ -1363,10 +1363,10 @@ async function ghPut(token, owner, repo, filePath, contentStr, message) {
     'Accept': 'application/vnd.github.v3+json',
     'Content-Type': 'application/json'
   };
-  // SHA 조회: cache: 'no-store'로 항상 최신 SHA 가져옴
+  // SHA 조회: Authorization + 타임스탬프 쿼리로 GitHub CDN 캐시 완전 우회
   async function fetchSHA() {
-    const getRes = await fetch(apiUrl, {
-      headers: { 'Accept': 'application/vnd.github.v3+json' },
+    const getRes = await fetch(apiUrl + '?nocache=' + Date.now(), {
+      headers: { 'Authorization': `token ${token}`, 'Accept': 'application/vnd.github.v3+json' },
       cache: 'no-store'
     });
     if (getRes.ok) return (await getRes.json()).sha;
@@ -1383,8 +1383,9 @@ async function ghPut(token, owner, repo, filePath, contentStr, message) {
   let sha = await fetchSHA();
   let putRes = await doPut(sha);
 
-  // 409 Conflict = SHA 충돌 → 최신 SHA 재조회 후 1회 재시도
-  if (putRes.status === 409) {
+  // 409 Conflict = SHA 충돌 → 최신 SHA 재조회 후 최대 2회 재시도
+  for (let retry = 0; retry < 2 && putRes.status === 409; retry++) {
+    await new Promise(r => setTimeout(r, 300));
     sha = await fetchSHA();
     putRes = await doPut(sha);
   }
