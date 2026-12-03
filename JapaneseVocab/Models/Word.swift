@@ -35,7 +35,7 @@ struct Word: Identifiable, Codable, Hashable {
 
     // 웹 형식: k=일본어(한자), h=히라가나읽기, r=한국어뜻
     enum CodingKeys: String, CodingKey {
-        case id, k, h, r, km, notes, ex, mem, kimp, pron
+        case id, k, h, r, km, notes, ex, mem, imp, kimp, pron
     }
 
     init(from decoder: Decoder) throws {
@@ -48,7 +48,8 @@ struct Word: Identifiable, Codable, Hashable {
         let notesVal = (try? c.decode(String.self, forKey: .notes)) ?? ""
         let exVal    = (try? c.decode(String.self, forKey: .ex))    ?? ""
         notes     = notesVal.isEmpty ? exVal : notesVal
-        memorized = (try? c.decode(Bool.self,   forKey: .mem))   ?? false
+        // mem 우선, 웹 구버전 imp 폴백 (하위호환)
+        memorized = (try? c.decode(Bool.self, forKey: .mem)) ?? (try? c.decode(Bool.self, forKey: .imp)) ?? false
         // km: 웹은 Array로 저장할 수 있음 — String, [String] 모두 지원
         var rawKm = ""
         if let s = try? c.decode(String.self, forKey: .km) {

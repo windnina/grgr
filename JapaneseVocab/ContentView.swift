@@ -1,24 +1,37 @@
-//
-//  ContentView.swift
-//  JapaneseVocab
-//
-//  Created by MAC_AL03228448 on 12/3/26.
-//
-
 import SwiftUI
 
 struct ContentView: View {
+    @StateObject private var store = VocabStore()
+    @Environment(\.scenePhase) private var scenePhase
+
     var body: some View {
-        VStack {
-            Image(systemName: "globe")
-                .imageScale(.large)
-                .foregroundStyle(.tint)
-            Text("Hello, world!")
+        TabView {
+            WordsView()
+                .tabItem { Label("단어", systemImage: "book.fill") }
+
+            KanjiView()
+                .tabItem { Label("한자", systemImage: "character") }
+
+            SentencesView()
+                .tabItem { Label("문장", systemImage: "text.bubble.fill") }
+
+            QuizView()
+                .tabItem { Label("시험", systemImage: "pencil.and.list.clipboard") }
+
+            SettingsView()
+                .tabItem { Label("설정", systemImage: "gearshape.fill") }
         }
-        .padding()
+        .environmentObject(store)
+        .task {
+            if store.settings.isConfigured {
+                await store.loadData()
+            }
+        }
+        .onChange(of: scenePhase) { newPhase in
+            if newPhase == .active && store.settings.isConfigured {
+                Task { await store.loadData() }
+            }
+        }
     }
 }
 
-#Preview {
-    ContentView()
-}
