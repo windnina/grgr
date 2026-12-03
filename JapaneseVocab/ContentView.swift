@@ -61,8 +61,7 @@ struct CustomTabBar: View {
                 .buttonStyle(.plain)
             }
         }
-        .background(.bar)
-        .overlay(Divider(), alignment: .top)
+        .glassEffect(in: Rectangle())
     }
 }
 

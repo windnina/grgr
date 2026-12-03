@@ -8,12 +8,12 @@ final class TabBarStateManager: ObservableObject {
 
     func scrolledDown() {
         guard !isQuizActive else { return }
-        withAnimation(.easeInOut(duration: 0.25)) { isVisible = false }
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { isVisible = false }
     }
 
     func scrolledUp() {
         guard !isQuizActive else { return }
-        withAnimation(.easeInOut(duration: 0.25)) { isVisible = true }
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.85)) { isVisible = true }
     }
 
     func enterQuiz() {
