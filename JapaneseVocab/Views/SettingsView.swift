@@ -2,7 +2,6 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject var store: VocabStore
-    @EnvironmentObject var tabBarState: TabBarStateManager
 
     @State private var token = ""
     @State private var owner = ""

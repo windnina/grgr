@@ -9,7 +9,6 @@ struct WordDerivedKanji: Identifiable {
 
 struct KanjiView: View {
     @EnvironmentObject var store: VocabStore
-    @EnvironmentObject var tabBarState: TabBarStateManager
     @State private var showAdd = false
     @State private var searchText = ""
     @State private var showSearch = false

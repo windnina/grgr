@@ -31,8 +31,6 @@ private enum QuizScope: String, CaseIterable {
 
 struct QuizView: View {
     @EnvironmentObject var store: VocabStore
-    @EnvironmentObject var tabBarState: TabBarStateManager
-
     @State private var category: QuizCategory = .words
     @State private var direction: QuizDirection = .krToJp
     @State private var countSliderValue: Double = 0  // 0=전체, 10, 20, 30
@@ -87,17 +85,7 @@ struct QuizView: View {
             .background(Color(hex: "eff0f4").ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
         }
-        .onChange(of: screen) { _, newScreen in
-            switch newScreen {
-            case .quiz:
-                tabBarState.enterQuiz()
-            case .setup, .result:
-                tabBarState.exitQuiz()
-            }
-        }
-        .onDisappear {
-            tabBarState.exitQuiz()
-        }
+        .toolbar(screen == .quiz ? .hidden : .visible, for: .tabBar)
     }
 
     // MARK: - Setup Screen

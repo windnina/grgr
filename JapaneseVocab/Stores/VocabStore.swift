@@ -5,8 +5,23 @@ import Combine
 // 웹 호환 래퍼 구조체
 private struct VocabWrapper: Codable {
     var vocab: [Word]
-    var memorized: [String]?   // 웹 포맷: 없을 수도 있음
+    var memorized: [String]?   // 웹 포맷: 없을 수도 있음 (kony 구버전은 [Bool]일 수 있어 try?로 처리)
     var savedAt: String?
+
+    // persistWords()에서 명시적 초기화용
+    init(vocab: [Word], memorized: [String]?, savedAt: String?) {
+        self.vocab = vocab; self.memorized = memorized; self.savedAt = savedAt
+    }
+
+    enum CodingKeys: String, CodingKey { case vocab, memorized, savedAt }
+
+    // 디코딩: memorized 타입이 [Bool] 등 불일치여도 nil로 처리해 vocab 디코딩 보호
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        vocab     = try c.decode([Word].self, forKey: .vocab)
+        memorized = try? c.decode([String].self, forKey: .memorized)
+        savedAt   = try? c.decode(String.self, forKey: .savedAt)
+    }
 }
 private struct SentencesWrapper: Codable {
     var sentences: [Sentence]
@@ -31,6 +46,18 @@ final class VocabStore: ObservableObject {
     private var sentencesSHA: String? = nil
 
     private let settingsKey = "vocabAppSettings_v1"
+
+    // MARK: - User-aware file paths
+
+    var wordsFilePath: String {
+        settings.currentUser == "kony" ? "kony.json" : "vocab.json"
+    }
+    var sentencesFilePath: String {
+        settings.currentUser == "kony" ? "kony_sentences.json" : "sentences.json"
+    }
+    var kanjiFilePath: String {
+        settings.currentUser == "kony" ? "kony_kanji.json" : "kanji.json"
+    }
 
     // MARK: - Init
 
@@ -79,11 +106,23 @@ final class VocabStore: ObservableObject {
         isLoading = false
     }
 
+    // MARK: - Switch user
+
+    func switchUser(to user: String) async {
+        guard user != settings.currentUser else { return }
+        settings.currentUser = user
+        saveSettings()
+        // 기존 데이터 및 SHA 초기화
+        words = []; kanjis = []; sentences = []
+        wordsSHA = nil; kanjisSHA = nil; sentencesSHA = nil
+        await loadData()
+    }
+
     // MARK: - Private fetchers
 
     private func fetchWords(_ svc: GitHubService) async {
         do {
-            let (data, sha) = try await svc.fetchFile(path: "vocab.json")
+            let (data, sha) = try await svc.fetchFile(path: wordsFilePath)
 
             if let wrapper = try? JSONDecoder().decode(VocabWrapper.self, from: data) {
                 var loaded = wrapper.vocab
@@ -109,7 +148,7 @@ final class VocabStore: ObservableObject {
 
     private func fetchKanjis(_ svc: GitHubService) async {
         do {
-            let (data, sha) = try await svc.fetchFile(path: "kanji.json")
+            let (data, sha) = try await svc.fetchFile(path: kanjiFilePath)
             kanjis = (try? JSONDecoder().decode([Kanji].self, from: data)) ?? []
             kanjisSHA = sha
         } catch GitHubError.fileNotFound {
@@ -121,7 +160,7 @@ final class VocabStore: ObservableObject {
 
     private func fetchSentences(_ svc: GitHubService) async {
         do {
-            let (data, sha) = try await svc.fetchFile(path: "sentences.json")
+            let (data, sha) = try await svc.fetchFile(path: sentencesFilePath)
             // 웹 형식: {"sentences":[...]}
             if let wrapper = try? JSONDecoder().decode(SentencesWrapper.self, from: data) {
                 sentences = wrapper.sentences
@@ -179,7 +218,7 @@ final class VocabStore: ObservableObject {
         guard let data = try? vocabEncoder.encode(wrapper) else { return }
         do {
             let newSHA = try await svc.saveFile(
-                path: "vocab.json", content: data, sha: wordsSHA, message: "Update words")
+                path: wordsFilePath, content: data, sha: wordsSHA, message: "Update words")
             wordsSHA = newSHA
         } catch {
             errorMessage = "단어 저장 실패: \(error.localizedDescription)"
@@ -210,7 +249,7 @@ final class VocabStore: ObservableObject {
         else { return }
         do {
             let newSHA = try await svc.saveFile(
-                path: "kanji.json", content: data, sha: kanjisSHA, message: "Update kanji")
+                path: kanjiFilePath, content: data, sha: kanjisSHA, message: "Update kanji")
             kanjisSHA = newSHA
         } catch {
             errorMessage = "한자 저장 실패: \(error.localizedDescription)"
@@ -221,6 +260,12 @@ final class VocabStore: ObservableObject {
 
     func addSentence(_ sentence: Sentence) async {
         sentences.insert(sentence, at: 0)
+        await persistSentences()
+    }
+
+    func updateSentence(_ sentence: Sentence) async {
+        guard let idx = sentences.firstIndex(where: { $0.id == sentence.id }) else { return }
+        sentences[idx] = sentence
         await persistSentences()
     }
 
@@ -242,7 +287,7 @@ final class VocabStore: ObservableObject {
         guard let data = try? JSONEncoder().encode(wrapper) else { return }
         do {
             let newSHA = try await svc.saveFile(
-                path: "sentences.json", content: data, sha: sentencesSHA, message: "Update sentences")
+                path: sentencesFilePath, content: data, sha: sentencesSHA, message: "Update sentences")
             sentencesSHA = newSHA
         } catch {
             errorMessage = "문장 저장 실패: \(error.localizedDescription)"

@@ -179,7 +179,6 @@ func extractSentenceKanjiGroups(from text: String) -> [String] {
 
 struct SentencesView: View {
     @EnvironmentObject var store: VocabStore
-    @EnvironmentObject var tabBarState: TabBarStateManager
     @State private var showAdd = false
     @State private var editingSentence: Sentence? = nil
     @State private var searchText = ""

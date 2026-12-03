@@ -170,7 +170,6 @@ extension Color {
 
 struct WordsView: View {
     @EnvironmentObject var store: VocabStore
-    @EnvironmentObject var tabBarState: TabBarStateManager
     @State private var showAdd = false
     @State private var editWord: Word? = nil
     @State private var searchText = ""

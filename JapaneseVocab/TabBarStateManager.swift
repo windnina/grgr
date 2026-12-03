@@ -1,15 +1,3 @@
-import Combine
-import SwiftUI
-
-@MainActor
-final class TabBarStateManager: ObservableObject {
-    @Published var isQuizActive: Bool = false
-
-    func enterQuiz() {
-        withAnimation(.easeInOut(duration: 0.2)) { isQuizActive = true }
-    }
-
-    func exitQuiz() {
-        withAnimation(.easeInOut(duration: 0.2)) { isQuizActive = false }
-    }
-}
+// TabBarStateManager.swift
+// 더 이상 사용되지 않습니다. 탭바 숨김은 QuizView의 .toolbar() 수정자로 처리합니다.
+import Foundation
