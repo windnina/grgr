@@ -163,15 +163,7 @@ struct SettingsView: View {
 
                     Spacer(minLength: 32)
                 }
-                .onScrollGeometryChange(for: Double.self, of: { $0.contentOffset.y }) { old, new in
-                    if new < 10 {
-                        tabBarState.scrolledUp()
-                    } else if new > old {
-                        tabBarState.scrolledDown()
-                    } else if new < old {
-                        tabBarState.scrolledUp()
-                    }
-                }
+
                 .scrollDismissesKeyboard(.immediately)
 
                 // ── 유저 전환 토스트 ────────────────────────────

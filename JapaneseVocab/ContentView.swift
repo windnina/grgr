@@ -79,16 +79,12 @@ struct ContentView: View {
         }
         .toolbar(.hidden, for: .tabBar)
         .safeAreaInset(edge: .bottom, spacing: 0) {
-            // 뷰를 완전히 제거해야 safeAreaInset 공간도 사라짐 (opacity만으론 공간 유지)
-            Group {
-                if !tabBarState.isQuizActive && tabBarState.isVisible {
-                    CustomTabBar(selectedTab: $selectedTab)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
+            if !tabBarState.isQuizActive {
+                CustomTabBar(selectedTab: $selectedTab)
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
             }
-            .animation(.spring(response: 0.3, dampingFraction: 0.85), value: tabBarState.isVisible)
-            .animation(.easeInOut(duration: 0.22), value: tabBarState.isQuizActive)
         }
+        .animation(.easeInOut(duration: 0.22), value: tabBarState.isQuizActive)
         .environmentObject(store)
         .environmentObject(tabBarState)
         .task {

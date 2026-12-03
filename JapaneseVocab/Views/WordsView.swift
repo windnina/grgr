@@ -264,15 +264,7 @@ struct WordsView: View {
                         }
                     }
                 }
-                .onScrollGeometryChange(for: Double.self, of: { $0.contentOffset.y }) { old, new in
-                    if new < 10 {
-                        tabBarState.scrolledUp()
-                    } else if new > old {
-                        tabBarState.scrolledDown()
-                    } else if new < old {
-                        tabBarState.scrolledUp()
-                    }
-                }
+
                 .refreshable {
                     await store.loadData()
                 }
