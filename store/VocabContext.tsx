@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useReducer, useEffect, useCallback } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { AppState } from 'react-native';
 import { Word, Sentence, Settings, SaveStatus } from '../types';
 import { githubLoad, githubSave } from '../services/github';
 
@@ -12,16 +13,26 @@ function normalizeWords(raw: any): Word[] {
   if (!raw) return [];
   if (Array.isArray(raw)) return raw; // 이미 모바일 형식
   if (Array.isArray(raw.vocab)) {
-    return raw.vocab.map((item: any, idx: number) => ({
-      id: item.id || String(idx),
-      w: item.k ?? item.w ?? '',       // 한자
-      r: item.h ?? '',                  // 히라가나 읽기 (웹: h)
-      m: item.r ?? item.m ?? '',        // 한국어 뜻 (웹: r이 뜻)
-      km: item.km,                      // 한자 뜻 (막을방, 거느릴어)
-      mem: item.imp ?? item.mem ?? false,
-      pos: item.pos,
-      notes: item.notes,
-    }));
+    // memorized 배열(iOS/웹 모두 저장)을 source of truth로 사용
+    const memorizedSet = new Set<string>(
+      Array.isArray(raw.memorized) ? raw.memorized : []
+    );
+    return raw.vocab.map((item: any, idx: number) => {
+      const japanese = item.k ?? item.w ?? '';
+      return {
+        id: item.id || String(idx),
+        w: japanese,                        // 한자
+        r: item.h ?? '',                    // 히라가나 읽기 (웹: h)
+        m: item.r ?? item.m ?? '',          // 한국어 뜻 (웹: r이 뜻)
+        km: item.km,                        // 한자 뜻 (막을방, 거느릴어)
+        // mem: memorized 배열 우선, 없으면 per-word 필드 (mem → imp 순)
+        mem: memorizedSet.size > 0
+          ? memorizedSet.has(japanese)
+          : (item.mem ?? item.imp ?? false),
+        pos: item.pos,
+        notes: item.notes,
+      };
+    });
   }
   return [];
 }
@@ -50,7 +61,7 @@ function wordsToWebFormat(words: Word[]): object {
       h: w.r,
       r: w.m,
       ...(w.km ? { km: w.km } : {}),
-      imp: w.mem ?? false,
+      mem: w.mem ?? false,
     })),
     memorized: words.filter(w => w.mem).map(w => w.w),
     savedAt: new Date().toISOString(),
@@ -217,6 +228,39 @@ export function VocabProvider({ children }: { children: React.ReactNode }) {
       loadData();
     }
   }, [state.initialized]); // initialized가 true로 바뀔 때 1회만 실행
+
+  // 앱 포그라운드 복귀 / 탭 활성화 시 자동 갱신
+  useEffect(() => {
+    if (!state.initialized) return;
+
+    // React Native: 백그라운드 → 포그라운드 복귀
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') {
+        loadData();
+      }
+    });
+
+    // 웹 브라우저: 다른 탭에서 돌아올 때
+    const handleVisibility = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'visible') {
+        loadData();
+      }
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', handleVisibility);
+    }
+
+    // 60초마다 폴링 (두 기기가 동시에 열려 있을 때)
+    const interval = setInterval(loadData, 60000);
+
+    return () => {
+      subscription.remove();
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', handleVisibility);
+      }
+      clearInterval(interval);
+    };
+  }, [state.initialized, loadData]);
 
   const saveWords = useCallback(async (words?: Word[]) => {
     const data = words ?? state.words;
