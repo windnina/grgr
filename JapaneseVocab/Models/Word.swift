@@ -56,10 +56,14 @@ struct Word: Identifiable, Codable, Hashable {
         } else if let arr = try? c.decode([String].self, forKey: .km) {
             rawKm = arr.joined(separator: ",")
         }
-        // meaning 이 오염된 경우 자동 복구
-        // (iOS 구버전이 km이 비어있을 때 meaning을 복사해 저장하던 버그)
+        // 오염 데이터 자동 복구 (두 가지 케이스):
+        // 1) km == meaning  → iOS 구버전 버그로 뜻이 그대로 복사된 경우
+        // 2) 쉼표만 있음 (",", ",,") → 한자 편집창에서 모두 지웠을 때 생기는 빈 껍데기
         let tempMeaning = (try? c.decode(String.self, forKey: .r)) ?? ""
-        km = (rawKm == tempMeaning) ? "" : rawKm
+        let hasRealKmContent = rawKm.split(separator: ",")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .contains { !$0.isEmpty }
+        km = (rawKm == tempMeaning || !hasRealKmContent) ? "" : rawKm
         // kimp: 웹은 Array로 저장할 수 있음 — String, [String] 모두 지원
         if let s = try? c.decode(String.self, forKey: .kimp) {
             kimp = s
