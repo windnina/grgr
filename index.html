@@ -1052,9 +1052,7 @@ let currentWordDir  = 'ko-ja'; // 단어 탭 내 방향: 'word'(일→한) | 'ko
 // =============================================
 function saveData() {
   try {
-    // memorized를 string 배열(일본어 단어)로 저장 → 앱과 호환
-    const memorizedWords = VOCAB.filter((w, i) => memorized[i]).map(w => w.k);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ vocab: VOCAB, memorized: memorizedWords, savedAt: new Date().toISOString() }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ vocab: VOCAB, memorized, savedAt: Date.now() }));
   } catch(e) {
     console.warn('localStorage 저장 실패:', e);
   }
@@ -1071,14 +1069,7 @@ function initData() {
         VOCAB = d.vocab;
         memorized = new Array(VOCAB.length).fill(false);
         if (Array.isArray(d.memorized)) {
-          if (d.memorized.length > 0 && typeof d.memorized[0] === 'string') {
-            // 새 형식: string 배열 (일본어 단어) → 앱과 호환
-            const memSet = new Set(d.memorized);
-            VOCAB.forEach((w, i) => { memorized[i] = memSet.has(w.k); });
-          } else {
-            // 구 형식: boolean 배열 (인덱스 기반)
-            d.memorized.forEach((v, i) => { if (i < memorized.length) memorized[i] = !!v; });
-          }
+          d.memorized.forEach((v, i) => { if (i < memorized.length) memorized[i] = !!v; });
         }
         return;
       }
@@ -1356,21 +1347,37 @@ let _ghSyncing = false;
 
 async function ghPut(token, owner, repo, filePath, contentStr, message) {
   const apiUrl = `https://api.github.com/repos/${owner}/${repo}/contents/${filePath}`;
-  const headers = {
+  const authHeaders = {
     'Authorization': `token ${token}`,
     'Accept': 'application/vnd.github.v3+json',
     'Content-Type': 'application/json'
   };
-  // SHA 조회: public repo이므로 토큰 없이 (잘못된 토큰이 있어도 401 안남)
-  let sha;
-  const shaHeaders = { 'Accept': 'application/vnd.github.v3+json' };
-  const getRes = await fetch(apiUrl, { headers: shaHeaders });
-  if (getRes.ok) sha = (await getRes.json()).sha;
-  else if (getRes.status !== 404) throw new Error('SHA 조회 실패 (' + getRes.status + ')');
+  // SHA 조회: cache: 'no-store'로 항상 최신 SHA 가져옴
+  async function fetchSHA() {
+    const getRes = await fetch(apiUrl, {
+      headers: { 'Accept': 'application/vnd.github.v3+json' },
+      cache: 'no-store'
+    });
+    if (getRes.ok) return (await getRes.json()).sha;
+    if (getRes.status === 404) return undefined;
+    throw new Error('SHA 조회 실패 (' + getRes.status + ')');
+  }
 
-  const body = { message, content: htmlToBase64(contentStr) };
-  if (sha) body.sha = sha;
-  const putRes = await fetch(apiUrl, { method: 'PUT', headers, body: JSON.stringify(body) });
+  async function doPut(sha) {
+    const body = { message, content: htmlToBase64(contentStr) };
+    if (sha) body.sha = sha;
+    return fetch(apiUrl, { method: 'PUT', headers: authHeaders, body: JSON.stringify(body) });
+  }
+
+  let sha = await fetchSHA();
+  let putRes = await doPut(sha);
+
+  // 409 Conflict = SHA 충돌 → 최신 SHA 재조회 후 1회 재시도
+  if (putRes.status === 409) {
+    sha = await fetchSHA();
+    putRes = await doPut(sha);
+  }
+
   if (!putRes.ok) throw new Error('업로드 실패 (' + putRes.status + ')');
 }
 
@@ -1388,10 +1395,7 @@ async function writeToGitHub(manual) {
   const { token, owner, repo } = githubConfig;
   const timeout = setTimeout(() => { _ghSyncing = false; }, 15000);
   try {
-    // memorized를 string 배열(일본어 단어)로 저장 → 앱과 호환
-    const memorizedWords = VOCAB.filter(v => v.imp).map(v => v.k); // 중요(★) 단어 → iOS memorized 호환
-    const vocabWithMem = VOCAB.map(v => Object.assign({}, v, { mem: !!v.imp }));
-    const payload = JSON.stringify({ vocab: vocabWithMem, memorized: memorizedWords, savedAt: new Date().toISOString() }, null, 2);
+    const payload = JSON.stringify({ vocab: VOCAB, memorized, savedAt: Date.now() }, null, 2);
     await ghPut(token, owner, repo, VOCAB_FILE, payload, '단어 데이터 업데이트');
     if (manual) alert('✓ ' + VOCAB_FILE + ' 저장 완료! (' + VOCAB.length + '개 단어)');
     else showStatus('✓ 동기화 완료', '', 2000);
@@ -4019,7 +4023,6 @@ async function pullFromGitHub() {
     if (!res.ok) return; // 파일 없으면 무시 (첫 사용)
     const json = await res.json();
 
-    // savedAt: ISO string 또는 숫자(구버전) 모두 처리
     const ghSavedAt = json.savedAt || 0;
     const raw = localStorage.getItem(STORAGE_KEY);
     const localSavedAt = raw ? (JSON.parse(raw).savedAt || 0) : 0;
@@ -4027,17 +4030,9 @@ async function pullFromGitHub() {
     // localSavedAt이 0이면(초기/빈 상태) GitHub 데이터 무조건 사용
     if (ghSavedAt > localSavedAt || localSavedAt === 0) {
       VOCAB = json.vocab.map(v => Object.assign({}, v));
-      VOCAB.forEach(w => { if (w.mem && !w.imp) w.imp = true; }); // iOS mem → 웹 imp 반영
       memorized = new Array(VOCAB.length).fill(false);
       if (Array.isArray(json.memorized)) {
-        if (json.memorized.length > 0 && typeof json.memorized[0] === 'string') {
-          // 새 형식: string 배열 (일본어 단어) → 앱과 호환
-          const memSet = new Set(json.memorized);
-          VOCAB.forEach((w, i) => { memorized[i] = memSet.has(w.k); });
-        } else {
-          // 구 형식: boolean 배열 (인덱스 기반)
-          json.memorized.forEach((v, i) => { if (i < memorized.length) memorized[i] = !!v; });
-        }
+        json.memorized.forEach((v, i) => { if (i < memorized.length) memorized[i] = !!v; });
       }
       saveData();
       buildVocabTable();
