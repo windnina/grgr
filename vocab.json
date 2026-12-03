@@ -8,7 +8,7 @@
       "mem": true,
       "notes": "たたたたたたた",
       "r": "고전",
-      "imp": false
+      "imp": true
     },
     {
       "ex": "",
@@ -5810,5 +5810,5 @@
     false,
     false
   ],
-  "savedAt": 1796297672884
+  "savedAt": 1796297761952
 }
