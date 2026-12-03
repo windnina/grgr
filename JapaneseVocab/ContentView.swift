@@ -2,6 +2,7 @@ import SwiftUI
 
 // MARK: - Tab Bar State Manager
 
+@MainActor
 class TabBarStateManager: ObservableObject {
     @Published var isVisible: Bool = true
     @Published var isQuizActive: Bool = false
