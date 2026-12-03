@@ -50,13 +50,16 @@ struct Word: Identifiable, Codable, Hashable {
         notes     = notesVal.isEmpty ? exVal : notesVal
         memorized = (try? c.decode(Bool.self,   forKey: .mem))   ?? false
         // km: 웹은 Array로 저장할 수 있음 — String, [String] 모두 지원
+        var rawKm = ""
         if let s = try? c.decode(String.self, forKey: .km) {
-            km = s
+            rawKm = s
         } else if let arr = try? c.decode([String].self, forKey: .km) {
-            km = arr.joined(separator: ",")
-        } else {
-            km = ""
+            rawKm = arr.joined(separator: ",")
         }
+        // meaning 이 오염된 경우 자동 복구
+        // (iOS 구버전이 km이 비어있을 때 meaning을 복사해 저장하던 버그)
+        let tempMeaning = (try? c.decode(String.self, forKey: .r)) ?? ""
+        km = (rawKm == tempMeaning) ? "" : rawKm
         // kimp: 웹은 Array로 저장할 수 있음 — String, [String] 모두 지원
         if let s = try? c.decode(String.self, forKey: .kimp) {
             kimp = s

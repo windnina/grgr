@@ -6,7 +6,9 @@ struct SettingsView: View {
     @State private var token = ""
     @State private var owner = ""
     @State private var repo = ""
+    @State private var googleTtsKey = ""
     @State private var showToken = false
+    @State private var showTtsKey = false
     @State private var isSyncing = false
     @State private var syncResult: SyncResult? = nil
 
@@ -82,6 +84,33 @@ struct SettingsView: View {
                     Text("github.com/[owner]/[repo] 형식으로 입력하세요")
                 }
 
+                // Google TTS
+                Section {
+                    HStack {
+                        Group {
+                            if showTtsKey {
+                                TextField("API Key", text: $googleTtsKey)
+                            } else {
+                                SecureField("API Key", text: $googleTtsKey)
+                            }
+                        }
+                        .autocorrectionDisabled()
+                        .textInputAutocapitalization(.never)
+
+                        Button {
+                            showTtsKey.toggle()
+                        } label: {
+                            Image(systemName: showTtsKey ? "eye.slash" : "eye")
+                                .foregroundStyle(.secondary)
+                        }
+                        .buttonStyle(.plain)
+                    }
+                } header: {
+                    Text("Google TTS (선택)")
+                } footer: {
+                    Text("입력 시 자연스러운 Neural 음성으로 재생. 미입력 시 기기 기본 음성 사용.")
+                }
+
                 // Save & Sync
                 Section {
                     Button(action: saveAndSync) {
@@ -119,11 +148,13 @@ struct SettingsView: View {
                     }
                 }
             }
+            .scrollDismissesKeyboard(.immediately)
             .navigationTitle("설정")
             .onAppear {
-                token = store.settings.githubToken
-                owner = store.settings.githubOwner
-                repo  = store.settings.githubRepo
+                token        = store.settings.githubToken
+                owner        = store.settings.githubOwner
+                repo         = store.settings.githubRepo
+                googleTtsKey = store.settings.googleTtsKey
             }
         }
     }
@@ -140,9 +171,10 @@ struct SettingsView: View {
     }
 
     private func saveAndSync() {
-        store.settings.githubToken = token.trimmingCharacters(in: .whitespaces)
-        store.settings.githubOwner = owner.trimmingCharacters(in: .whitespaces)
-        store.settings.githubRepo  = repo.trimmingCharacters(in: .whitespaces)
+        store.settings.githubToken  = token.trimmingCharacters(in: .whitespaces)
+        store.settings.githubOwner  = owner.trimmingCharacters(in: .whitespaces)
+        store.settings.githubRepo   = repo.trimmingCharacters(in: .whitespaces)
+        store.settings.googleTtsKey = googleTtsKey.trimmingCharacters(in: .whitespaces)
         store.saveSettings()
 
         isSyncing = true
