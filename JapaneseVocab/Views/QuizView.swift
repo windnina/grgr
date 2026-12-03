@@ -33,7 +33,13 @@ struct QuizView: View {
     @EnvironmentObject var store: VocabStore
     @State private var category: QuizCategory = .words
     @State private var direction: QuizDirection = .krToJp
-    @State private var countSliderValue: Double = 0  // 0=전체, 10, 20, 30
+    private enum CountOption: String, CaseIterable {
+        case all = "전체", ten = "10문제", twenty = "20문제", thirty = "30문제"
+        var limit: Int? {
+            switch self { case .all: nil; case .ten: 10; case .twenty: 20; case .thirty: 30 }
+        }
+    }
+    @State private var countOption: CountOption = .all
     @State private var scope: QuizScope = .all
 
     private enum Screen { case setup, quiz, result }
@@ -54,12 +60,6 @@ struct QuizView: View {
     private var answerIsCorrect: Bool? {
         guard let sel = selectedOption, let q = currentQuestion else { return nil }
         return sel == q.correctAnswer
-    }
-    private var sliderLimit: Int? {
-        countSliderValue == 0 ? nil : Int(countSliderValue)
-    }
-    private var sliderLimitLabel: String {
-        countSliderValue == 0 ? "전체" : "\(Int(countSliderValue))문제"
     }
     private var currentQuestionIsMemorized: Bool {
         guard let q = currentQuestion else { return false }
@@ -141,24 +141,14 @@ struct QuizView: View {
                     }
 
                     // 문제 수
-                    VStack(spacing: 10) {
-                        HStack {
-                            Text("문제 수")
-                                .font(.system(size: 15))
-                            Spacer()
-                            Text(sliderLimitLabel)
-                                .font(.system(size: 15, weight: .medium))
-                                .foregroundStyle(.secondary)
-                                .monospacedDigit()
+                    settingRow(label: "문제 수") {
+                        Picker("문제 수", selection: $countOption) {
+                            ForEach(CountOption.allCases, id: \.self) { opt in
+                                Text(opt.rawValue).tag(opt)
+                            }
                         }
-                        HStack(spacing: 8) {
-                            Text("전체").font(.caption2).foregroundStyle(.secondary)
-                            Slider(value: $countSliderValue, in: 0...30, step: 10)
-                            Text("30").font(.caption2).foregroundStyle(.secondary)
-                        }
+                        .pickerStyle(.segmented)
                     }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 14)
                 }
                 .background(Color(UIColor.systemBackground))
                 .clipShape(RoundedRectangle(cornerRadius: 12))
@@ -215,17 +205,6 @@ struct QuizView: View {
                     Text("\(currentIndex + 1) / \(questions.count)")
                         .font(.caption).foregroundStyle(.secondary)
                     Spacer()
-                    Button { showQuitAlert = true } label: {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 14, weight: .medium))
-                            .foregroundStyle(.secondary)
-                    }
-                    .alert("시험을 종료합니다", isPresented: $showQuitAlert) {
-                        Button("취소", role: .cancel) { }
-                        Button("종료", role: .destructive) { screen = .setup }
-                    } message: {
-                        Text("진행 중인 시험을 종료하시겠어요?")
-                    }
                 }
             }
             .padding(.horizontal, 20)
@@ -257,14 +236,15 @@ struct QuizView: View {
                             }
                             .frame(maxWidth: .infinity, minHeight: 200)
 
-                            // ★ 중요 표시 토글
+                            // ★ 중요 표시 토글 (단어카드 스타일과 통일)
                             Button {
                                 toggleMemorized(for: q)
                             } label: {
-                                Image(systemName: currentQuestionIsMemorized ? "star.fill" : "star")
-                                    .font(.system(size: 22, weight: .medium))
-                                    .foregroundStyle(currentQuestionIsMemorized ? Color.yellow : Color.secondary)
-                                    .padding(10)
+                                Image(systemName: "star.fill")
+                                    .font(.system(size: 17))
+                                    .foregroundStyle(currentQuestionIsMemorized ? Color.blue : Color(hex: "dadae2"))
+                                    .frame(width: 36, height: 44)
+                                    .contentShape(Rectangle())
                             }
                             .buttonStyle(PressScaleStyle())
                         }
@@ -275,6 +255,17 @@ struct QuizView: View {
                             }
                         }
                         .padding(.horizontal, 16)
+
+                        // 이전문제 버튼
+                        if currentIndex > 0 {
+                            Button {
+                                currentIndex -= 1; selectedOption = nil; showHint = false
+                            } label: {
+                                Text("이전 문제")
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                            }
+                        }
 
                         if let correct = answerIsCorrect, !correct {
                             Button { goToNext() } label: {
@@ -297,15 +288,14 @@ struct QuizView: View {
             }
 
             HStack(spacing: 32) {
-                if currentIndex > 0 {
-                    Button {
-                        currentIndex -= 1; selectedOption = nil; showHint = false
-                    } label: {
-                        Text("이전문제").font(.subheadline).foregroundStyle(.secondary)
-                    }
+                Button { showQuitAlert = true } label: {
+                    Text("종료하기").font(.subheadline).foregroundStyle(.secondary)
                 }
-                Button { startQuiz() } label: {
-                    Text("다시하기").font(.subheadline).foregroundStyle(.secondary)
+                .alert("시험을 종료합니다", isPresented: $showQuitAlert) {
+                    Button("취소", role: .cancel) { }
+                    Button("종료", role: .destructive) { screen = .setup }
+                } message: {
+                    Text("진행 중인 시험을 종료하시겠어요?")
                 }
             }
             .padding(.bottom, 20)
@@ -539,7 +529,7 @@ struct QuizView: View {
         guard pool.count >= 4 else { tooFewItems = true; return }
 
         var shuffled = pool.shuffled()
-        if let lim = sliderLimit, lim < shuffled.count { shuffled = Array(shuffled.prefix(lim)) }
+        if let lim = countOption.limit, lim < shuffled.count { shuffled = Array(shuffled.prefix(lim)) }
 
         questions = shuffled.map { item -> QuizQuestion in
             let prompt: String
