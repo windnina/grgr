@@ -8,7 +8,7 @@
       "mem": true,
       "notes": "たたたたたたた",
       "r": "고전",
-      "imp": true
+      "imp": false
     },
     {
       "ex": "",
@@ -40,7 +40,8 @@
       "mem": true,
       "notes": "",
       "r": "자세[태세]를 갖추다, 경계하며 대하다.",
-      "imp": true
+      "imp": true,
+      "kimp": "構"
     },
     {
       "ex": "",
@@ -62,7 +63,7 @@
       "mem": false,
       "notes": "",
       "r": "서두",
-      "imp": true
+      "imp": false
     },
     {
       "ex": "",
@@ -72,7 +73,7 @@
       "mem": false,
       "notes": "",
       "r": "자리매김",
-      "imp": true
+      "imp": false
     },
     {
       "ex": "",
@@ -82,7 +83,7 @@
       "mem": false,
       "notes": "",
       "r": "(필요한 것을) 뽑아 쓰다",
-      "imp": true
+      "imp": false
     },
     {
       "ex": "",
@@ -93,7 +94,7 @@
       "mem": false,
       "notes": "",
       "r": "골반",
-      "imp": true
+      "imp": false
     },
     {
       "ex": "",
@@ -104,7 +105,7 @@
       "mem": false,
       "notes": "",
       "r": "방해",
-      "imp": true
+      "imp": false
     },
     {
       "ex": "",
@@ -114,7 +115,7 @@
       "mem": false,
       "notes": "",
       "r": "파고들다. 깊숙이 안으로 들어가다.",
-      "imp": true
+      "imp": false
     },
     {
       "ex": "",
@@ -125,7 +126,7 @@
       "mem": false,
       "notes": "",
       "r": "관통하다 빠져나가다",
-      "imp": true
+      "imp": false
     },
     {
       "ex": "",
@@ -277,7 +278,7 @@
       "mem": false,
       "notes": "",
       "r": "휩쓸다 망치다",
-      "imp": true
+      "imp": false
     },
     {
       "ex": "",
@@ -1946,7 +1947,7 @@
       "mem": false,
       "notes": "",
       "r": "잘 움직이다, 기능을 발휘하다.",
-      "imp": true
+      "imp": false
     },
     {
       "ex": "",
@@ -2132,7 +2133,7 @@
       "mem": false,
       "notes": "",
       "r": "고아",
-      "imp": true
+      "imp": false
     },
     {
       "ex": "",
@@ -2900,7 +2901,7 @@
       "mem": false,
       "notes": "",
       "r": "참다 견디다",
-      "imp": true
+      "imp": false
     },
     {
       "ex": "",
@@ -3181,7 +3182,7 @@
       "mem": false,
       "notes": "",
       "r": "주저하다",
-      "imp": true
+      "imp": false
     },
     {
       "ex": "",
@@ -3355,7 +3356,7 @@
       "mem": false,
       "notes": "",
       "r": "가리다 막다",
-      "imp": true
+      "imp": false
     },
     {
       "ex": "",
@@ -5804,24 +5805,10 @@
     }
   ],
   "memorized": [
-    "苦戦",
     "テスト",
     "損なう",
     "身構える",
-    "抑制",
-    "冒頭",
-    "位置付け",
-    "書き出す",
-    "骨盤",
-    "妨害",
-    "食い込む",
-    "突き抜ける",
-    "荒らす",
-    "利く",
-    "孤児",
-    "凌ぐ",
-    "躊躇う",
-    "遮る"
+    "抑制"
   ],
-  "savedAt": 1796305914435
+  "savedAt": 1796306728857
 }
