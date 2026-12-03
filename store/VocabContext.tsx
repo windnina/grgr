@@ -49,7 +49,7 @@ function wordsToWebFormat(words: Word[]): object {
       k: w.w,
       h: w.r,
       r: w.m,
-      km: w.km ?? w.m,
+      ...(w.km ? { km: w.km } : {}),
       imp: w.mem ?? false,
     })),
     memorized: words.filter(w => w.mem).map(w => w.w),
