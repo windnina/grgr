@@ -1389,7 +1389,8 @@ async function writeToGitHub(manual) {
   try {
     // memorized를 string 배열(일본어 단어)로 저장 → 앱과 호환
     const memorizedWords = VOCAB.filter((w, i) => memorized[i]).map(w => w.k);
-    const payload = JSON.stringify({ vocab: VOCAB, memorized: memorizedWords, savedAt: new Date().toISOString() }, null, 2);
+    const vocabWithMem = VOCAB.map(v => Object.assign({}, v, { mem: !!v.imp }));
+    const payload = JSON.stringify({ vocab: vocabWithMem, memorized: memorizedWords, savedAt: new Date().toISOString() }, null, 2);
     await ghPut(token, owner, repo, VOCAB_FILE, payload, '단어 데이터 업데이트');
     if (manual) alert('✓ ' + VOCAB_FILE + ' 저장 완료! (' + VOCAB.length + '개 단어)');
     else showStatus('✓ 동기화 완료', '', 2000);
@@ -4025,6 +4026,7 @@ async function pullFromGitHub() {
     // localSavedAt이 0이면(초기/빈 상태) GitHub 데이터 무조건 사용
     if (ghSavedAt > localSavedAt || localSavedAt === 0) {
       VOCAB = json.vocab.map(v => Object.assign({}, v));
+      VOCAB.forEach(w => { if (w.mem && !w.imp) w.imp = true; }); // iOS mem → 웹 imp 반영
       memorized = new Array(VOCAB.length).fill(false);
       if (Array.isArray(json.memorized)) {
         if (json.memorized.length > 0 && typeof json.memorized[0] === 'string') {
