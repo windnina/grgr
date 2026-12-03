@@ -1361,9 +1361,10 @@ async function ghPut(token, owner, repo, filePath, contentStr, message) {
     'Accept': 'application/vnd.github.v3+json',
     'Content-Type': 'application/json'
   };
-  // SHA 조회 (파일이 없으면 sha 없이 생성)
+  // SHA 조회: public repo이므로 토큰 없이 (잘못된 토큰이 있어도 401 안남)
   let sha;
-  const getRes = await fetch(apiUrl, { headers });
+  const shaHeaders = { 'Accept': 'application/vnd.github.v3+json' };
+  const getRes = await fetch(apiUrl, { headers: shaHeaders });
   if (getRes.ok) sha = (await getRes.json()).sha;
   else if (getRes.status !== 404) throw new Error('SHA 조회 실패 (' + getRes.status + ')');
 
