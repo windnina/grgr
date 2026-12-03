@@ -5,75 +5,97 @@
       "h": "さしみ",
       "r": "사시미",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "c2d9be8b-c553-46a2-9e14-451284718716",
+      "mem": false
     },
     {
       "k": "小説家",
       "h": "しょうせつか",
       "r": "소설가",
       "km": "작을소,말씀설,가족가",
-      "imp": true
+      "imp": true,
+      "id": "f5782b82-9709-4189-8840-126a33212bf8",
+      "mem": false
     },
     {
       "k": "神経質(な)",
       "h": "しんけいしつな",
       "r": "신경질적인",
       "km": ",,",
-      "imp": true
+      "imp": true,
+      "id": "da913ad4-a468-4356-bcf2-09d19116764f",
+      "mem": false
     },
     {
       "k": "板前",
       "h": "いたまえ",
       "r": "스시주방장",
       "km": "널판,앞전",
-      "imp": true
+      "imp": true,
+      "id": "ea403f32-ff4c-465c-ba22-38e77c8ba703",
+      "mem": false
     },
     {
       "k": "わざわざ",
       "h": "わざわざ",
       "r": "일부러",
-      "imp": true
+      "imp": true,
+      "id": "8291fe7f-d830-4873-b636-efaecb461c62",
+      "mem": false
     },
     {
       "k": "[休みを]取ります",
       "h": "やすみをとります",
       "r": "휴가를 잡다.",
       "km": "쉴휴,가질취",
-      "imp": true
+      "imp": true,
+      "id": "6fc273ad-edf6-415c-97c9-c7b7aa4e5933",
+      "mem": false
     },
     {
       "k": "[人を]送ります",
       "h": "[人を]おくります",
       "r": "사람을 보내다",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "6c324f17-2cea-464a-a6e2-5ca2cef4b1bf",
+      "mem": false
     },
     {
       "k": "演奏",
       "h": "えんそう",
       "r": "연주",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "6c169c19-4f48-4e3d-b5a2-79252633a8ac",
+      "mem": false
     },
     {
       "k": "お礼",
       "h": "おれい",
       "r": "사례",
-      "imp": true
+      "imp": true,
+      "id": "78302e4e-780d-45dc-befb-2941942b0449",
+      "mem": false
     },
     {
       "k": "出産祝い",
       "h": "しゅっさんいわ",
       "r": "출산축하",
       "km": "날 출,,빌축",
-      "imp": true
+      "imp": true,
+      "id": "c4d39bde-61b1-4868-a223-a74a0cb5ee2d",
+      "mem": false
     },
     {
       "k": "子育て",
       "h": "こそだて",
       "r": "육아",
       "km": "아들 자,기를 육",
-      "imp": true
+      "imp": true,
+      "id": "c8c49825-e3d2-4dda-b1fd-0de20cd1a94a",
+      "mem": false
     },
     {
       "k": "早速",
@@ -81,97 +103,125 @@
       "r": "바로,신속",
       "km": ",",
       "ex": "田中さんにメールを送ったら、さっそく へんじ早速 返事がきた。",
-      "imp": true
+      "imp": true,
+      "id": "fbf470df-4b12-44bc-a518-bfe72ce52aa6",
+      "mem": false
     },
     {
       "k": "以内",
       "h": "いない",
       "r": "이내",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "90ec2012-08bd-4b69-93a6-17886a43f589",
+      "mem": false
     },
     {
       "k": "手続き",
       "h": "て つづ",
       "r": "수속,절차",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "8dcc6ab4-88ec-4a6a-96a8-d47a09faf913",
+      "mem": false
     },
     {
       "k": "[店を]やりま す",
       "h": "みせをやりま す",
       "r": "(가게를)운영하다 manage/run",
       "km": "가게점",
-      "imp": true
+      "imp": true,
+      "id": "52bf6411-76b8-4f9f-9d2f-9b32d725f962",
+      "mem": false
     },
     {
       "k": "徒歩",
       "h": "とほ",
       "r": "도보",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "9645d697-88b3-4375-b874-ac98311d948a",
+      "mem": false
     },
     {
       "k": "駐車券",
       "h": "ちゅうしゃけん",
       "r": "주차권",
       "km": "머무를주,수레차,",
-      "imp": true
+      "imp": true,
+      "id": "a0ca997d-0ba6-4fad-b7b7-d8b8a023d7e7",
+      "mem": false
     },
     {
       "k": "ふきだし",
       "h": "",
       "r": "말풍선",
-      "imp": true
+      "imp": true,
+      "id": "17f2dedf-2e11-4526-9a5e-8c3c6eac9b81",
+      "mem": false
     },
     {
       "k": "面会",
       "h": "めんかい",
       "r": "면회",
       "km": "낯면,모을회",
-      "imp": true
+      "imp": true,
+      "id": "9bd3239d-ca60-4d77-88ee-78ba6361346d",
+      "mem": false
     },
     {
       "k": "病室",
       "h": "びょうしつ",
       "r": "병실",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "2508aef5-5078-43c5-91d5-b7a92215323a",
+      "mem": false
     },
     {
       "k": "はんたい",
       "h": "반대",
       "r": "반대",
       "ex": "反対します",
-      "imp": true
+      "imp": true,
+      "id": "eb15f9ce-51b5-43e2-896c-7d0bd0d132bd",
+      "mem": false
     },
     {
       "k": "肩こり",
       "h": "かたこり",
       "r": "어깨결림",
       "km": "어꺠 견",
-      "imp": true
+      "imp": true,
+      "id": "ffcbbb40-4441-4c01-a927-d8c373cef1c7",
+      "mem": false
     },
     {
       "k": "忘年会",
       "h": "ぼうねんかい",
       "r": "망년회",
       "km": "잊을 망,년년,모을회",
-      "imp": true
+      "imp": true,
+      "id": "fbf680b8-47fa-41fa-a65c-3d6a3c7dfc46",
+      "mem": false
     },
     {
       "k": "喫茶店",
       "h": "きっさてん",
       "r": "커피점.다방",
       "km": ",,가게점",
-      "imp": true
+      "imp": true,
+      "id": "3d0e7ee8-ac00-4e22-80e4-94b3125e6f09",
+      "mem": false
     },
     {
       "k": "両親",
       "h": "りょう しん",
       "r": "양친 부모 모두",
       "km": "두량,",
-      "imp": true
+      "imp": true,
+      "id": "dbc80518-6aad-4908-819b-cb3fe626a1a7",
+      "mem": false
     },
     {
       "k": "公務員",
@@ -179,7 +229,9 @@
       "r": "공무원",
       "km": "공평할공,힘쓸 무,인원 원",
       "ex": "公務員として国のために働きます。공무원으로서 국가를 위해 일하겠습니다.",
-      "imp": true
+      "imp": true,
+      "id": "8796bc03-0882-498e-b522-86a151ec5a12",
+      "mem": false
     },
     {
       "k": "性別",
@@ -187,7 +239,9 @@
       "r": "성별",
       "km": "성품 성,다를 별, 나눌 별",
       "ex": "これは性別を表しています。이것은 성별을 나타냅니다.",
-      "imp": true
+      "imp": true,
+      "id": "2953b7f4-a14d-483e-b29b-7ef4d6dd5a5b",
+      "mem": false
     },
     {
       "k": "拭きます",
@@ -195,34 +249,44 @@
       "r": "(땀을)닦다",
       "km": "씻을 식",
       "ex": "땀, 바닥을 닦다",
-      "imp": true
+      "imp": true,
+      "id": "6b29a753-4014-4144-bab3-36001d7d56c9",
+      "mem": false
     },
     {
       "k": "迎えに行きます",
       "h": "むかえにいきます",
       "r": "데리러가다,픽업하러가다",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "e6cf1d5d-59a8-4edb-9352-db6c9e1d5f93",
+      "mem": false
     },
     {
       "k": "[仕事が]あいます",
       "h": "[しごとが]あいます",
       "r": "일이적합하다.",
       "km": "섬길 사,일사",
-      "imp": true
+      "imp": true,
+      "id": "d03af604-7517-4ac9-b8b2-5a5bd85d753c",
+      "mem": false
     },
     {
       "k": "[夢を]もちます",
       "h": "[ゆめを]もちます",
       "r": "꿈을가지다",
-      "imp": true
+      "imp": true,
+      "id": "7811b321-91d2-4e8d-bbbc-5c9d8f7abd6b",
+      "mem": false
     },
     {
       "k": "自由(な)",
       "h": "じゆうな",
       "r": "자유롭게- 나케요시",
       "km": "스스로자,",
-      "imp": true
+      "imp": true,
+      "id": "6331ab27-ba9c-47c7-8ec1-2a29880feb52",
+      "mem": false
     },
     {
       "k": "仕方",
@@ -230,63 +294,81 @@
       "r": "하는방법, 방식,수단",
       "km": "섬길 사,모 방",
       "ex": "一人暮らしをするまで、洗濯の仕方を知らなかった。혼자 살게 될 때까지, 세탁 방법을 몰랐다.",
-      "imp": true
+      "imp": true,
+      "id": "6c772d10-a5c0-4304-b12c-403f616d9b82",
+      "mem": false
     },
     {
       "k": "全員",
       "h": "ぜんいん",
       "r": "전원",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "c6112596-6743-4947-abb6-ecfdacd4cbcc",
+      "mem": false
     },
     {
       "k": "家庭",
       "h": "かてい",
       "r": "가정",
       "km": "가족가,",
-      "imp": true
+      "imp": true,
+      "id": "d49e3e04-43af-4123-a438-4707aa873320",
+      "mem": false
     },
     {
       "k": "立場",
       "h": "たちば",
       "r": "입장",
       "km": "설립,마당장",
-      "imp": true
+      "imp": true,
+      "id": "dbcf91b4-0d6a-4088-972f-590f37f79758",
+      "mem": false
     },
     {
       "k": "習い事",
       "h": "ならいごと",
       "r": "레슨",
       "km": "익힐 습,일사",
-      "imp": true
+      "imp": true,
+      "id": "5d2acc29-9c23-4da0-a2dd-1de342f9058c",
+      "mem": false
     },
     {
       "k": "塾",
       "h": "じゅく",
       "r": "학원",
       "km": "글방 숙",
-      "imp": true
+      "imp": true,
+      "id": "be47924c-d67c-4926-9e1a-9363bb3dbfea",
+      "mem": false
     },
     {
       "k": "新入社員",
       "h": "しんにゅうしゃいん",
       "r": "신입사원",
       "km": "새로울 신,들입,,",
-      "imp": true
+      "imp": true,
+      "id": "52501686-8399-43ff-b1db-1c441f162f04",
+      "mem": false
     },
     {
       "k": "計画",
       "h": "けいかく",
       "r": "계획",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "9aaceac9-999d-4fa0-9716-08e59005a299",
+      "mem": false
     },
     {
       "k": "気に入ります",
       "h": "きにはいります",
       "r": "마음에 들어요",
       "km": "기운기,들입",
-      "imp": true
+      "imp": true,
+      "id": "0ae362bb-b65f-4145-8e43-631c3c416104",
+      "mem": false
     },
     {
       "k": "環境",
@@ -294,56 +376,72 @@
       "r": "환경",
       "km": "고리 환,지경 경",
       "ex": "環境に優しい - やさしい  환경을친화적",
-      "imp": true
+      "imp": true,
+      "id": "2f597060-aed9-4908-8da7-85fb5b61552f",
+      "mem": false
     },
     {
       "k": "新聞社",
       "h": "しんぶんしゃ",
       "r": "신문사",
       "km": ",,",
-      "imp": true
+      "imp": true,
+      "id": "f8ab2938-18a2-4175-9b9e-541831be4800",
+      "mem": false
     },
     {
       "k": "職場",
       "h": "しょくば",
       "r": "직장",
       "km": "직분 직,마당장",
-      "imp": true
+      "imp": true,
+      "id": "b027d75c-ac63-42f2-80d2-5d10872ff317",
+      "mem": false
     },
     {
       "k": "世界遺産",
       "h": "せかいいさん",
       "r": "세계유산",
       "km": ",,,",
-      "imp": true
+      "imp": true,
+      "id": "090d8ecf-46f4-41e5-9d63-35b6da8f6df5",
+      "mem": false
     },
     {
       "k": "経済",
       "h": "けいざい",
       "r": "경제",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "1ed5bd68-2193-4edc-828f-9f0f4b888e06",
+      "mem": false
     },
     {
       "k": "大会",
       "h": "たいかい",
       "r": "시합",
       "km": "큰 대,모을회",
-      "imp": true
+      "imp": true,
+      "id": "eb83bd8b-1817-4eb8-8404-7eeebd907b0b",
+      "mem": false
     },
     {
       "k": "宇宙飛行士",
       "h": "うちゅう ひこうし",
       "r": "우주비행사",
       "km": ",,,,",
-      "imp": true
+      "imp": true,
+      "id": "51463af8-cc53-4bf0-be43-83469fd5c591",
+      "mem": false
     },
     {
       "k": "書道",
       "h": "しょどう",
       "r": "서예",
       "km": "글서,",
-      "imp": true
+      "imp": true,
+      "id": "a6b9aef1-4679-4b5a-a0fe-4689ffe03c29",
+      "mem": false
     },
     {
       "k": "都道府県",
@@ -351,7 +449,9 @@
       "r": "도도부현",
       "km": "도읍도,,,",
       "ex": "도도부현은 일본의 광역지방공공단체인 도, 도, 부, 현을 묶어 이르는 말",
-      "imp": true
+      "imp": true,
+      "id": "75cd2d87-3198-4bcc-95ee-6c5828345830",
+      "mem": false
     },
     {
       "k": "大抵",
@@ -359,109 +459,141 @@
       "r": "거의",
       "km": ",",
       "ex": "週末は大抵、家で何もしません。雨の日は大抵、電車が混みます。",
-      "imp": true
+      "imp": true,
+      "id": "85f2d549-d9d9-4611-8416-af1e1fcb59b0",
+      "mem": false
     },
     {
       "k": "めんどうくさい",
       "h": "",
       "r": "귀찮아지다.",
-      "imp": true
+      "imp": true,
+      "id": "c55036a8-56a1-4469-bd78-34edb6c0be3e",
+      "mem": false
     },
     {
       "k": "[店を]ひらきます",
       "h": "[みせ]ひらきます",
       "r": "(가게)열다",
       "km": "가게점",
-      "imp": true
+      "imp": true,
+      "id": "c672b93f-0a7d-46a2-b7b2-4d952afe1a4f",
+      "mem": false
     },
     {
       "k": "話しかけます",
       "h": "はなしかけます",
       "r": "이야기걸다. 말걸다",
       "km": "말씀화",
-      "imp": true
+      "imp": true,
+      "id": "53be5963-b0c0-4125-9eba-6de46fd91751",
+      "mem": false
     },
     {
       "k": "連休",
       "h": "れんきゅう",
       "r": "연휴",
       "km": ",쉴휴",
-      "imp": true
+      "imp": true,
+      "id": "5cb7e22b-af44-4e1f-b2d3-4c4ae7a45db5",
+      "mem": false
     },
     {
       "k": "うさぎ",
       "h": "",
       "r": "토끼",
-      "imp": true
+      "imp": true,
+      "id": "81a3d088-c762-475e-b8fe-3729889d7f39",
+      "mem": false
     },
     {
       "k": "[嘘を]つきます",
       "h": "[うそを]つきます",
       "r": "거짓말하다",
-      "imp": true
+      "imp": true,
+      "id": "d61dc9ab-1935-4b5b-b31d-a312a5c4229b",
+      "mem": false
     },
     {
       "k": "〜頃",
       "h": "",
       "r": "쯤",
       "ex": "私はこどもの頃、 太っていました。",
-      "imp": true
+      "imp": true,
+      "id": "1e03963d-3f30-4104-9e6e-fff14329ac21",
+      "mem": false
     },
     {
       "k": "たとえば",
       "h": "",
       "r": "예를들면",
       "ex": "日本にはおいしいものがたくさんあります。\nたとえば、すし、ラーメン、すきやきが\nおすすめです!",
-      "imp": true
+      "imp": true,
+      "id": "eece2b69-8253-4e21-9560-5fd5842c44fe",
+      "mem": false
     },
     {
       "k": "集めます",
       "h": "あつめます",
       "r": "모으다.",
       "km": "모을집",
-      "imp": true
+      "imp": true,
+      "id": "c5bb5884-dc35-41bb-9575-41631158ba7e",
+      "mem": false
     },
     {
       "k": "筋肉痛",
       "h": "きんにくつう",
       "r": "근육통",
       "km": ",,",
-      "imp": true
+      "imp": true,
+      "id": "d08e252d-033b-4b43-914d-d7ddc858d807",
+      "mem": false
     },
     {
       "k": "お手伝い",
       "h": "おて つだい",
       "r": "도움",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "6e363c48-07e9-4e7a-8831-01f9c5e4aa54",
+      "mem": false
     },
     {
       "k": "実家",
       "h": "じっか",
       "r": "본가, 고향",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "82bde53b-15d2-45f6-ad07-37e0efb420ae",
+      "mem": false
     },
     {
       "k": "教頭先生",
       "h": "きょうとうせんせい",
       "r": "교감선생님",
       "km": ",,,날생",
-      "imp": true
+      "imp": true,
+      "id": "62120502-712d-4a1c-8518-325c7487ef8c",
+      "mem": false
     },
     {
       "k": "転勤",
       "h": "てんきん",
       "r": "전근",
       "km": "구룰 전,",
-      "imp": true
+      "imp": true,
+      "id": "62189686-8f3d-41c3-bdf3-2762e5113c4f",
+      "mem": false
     },
     {
       "k": "転校生",
       "h": "てんこうせい",
       "r": "전학생",
       "km": "구룰 전,,날생",
-      "imp": true
+      "imp": true,
+      "id": "a80c2ada-da33-49b7-bb7d-e137525d4dc5",
+      "mem": false
     },
     {
       "k": "姉妹",
@@ -469,7 +601,9 @@
       "r": "자매",
       "km": ",",
       "ex": "姉が2人います。\nこの姉妹はとても仲が良いです。",
-      "imp": true
+      "imp": true,
+      "id": "07966f78-4c9c-4228-bf52-f383ad13bb64",
+      "mem": false
     },
     {
       "k": "兄弟",
@@ -477,41 +611,53 @@
       "r": "형제",
       "km": "형 형,아우 제",
       "ex": "私は2人兄弟です。\n兄とけんかをしました。",
-      "imp": true
+      "imp": true,
+      "id": "b4e5c1d7-613c-4cc2-aa77-9f3a7ad4d91d",
+      "mem": false
     },
     {
       "k": "絶対に",
       "h": "ぜったい",
       "r": "절대로",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "609d5173-40bd-4611-9dd7-a36d86066b74",
+      "mem": false
     },
     {
       "k": "うまく",
       "h": "",
       "r": "잘,",
-      "imp": true
+      "imp": true,
+      "id": "bc938c11-5f66-4373-97fd-13af558f779b",
+      "mem": false
     },
     {
       "k": "派手な",
       "h": "はでな",
       "r": "화려한",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "6f1b4175-5e8a-4d82-9c1d-96d923f17ba7",
+      "mem": false
     },
     {
       "k": "気持ちが悪い",
       "h": "",
       "r": "기분이 안좋다",
       "km": "기운기,,악할 악",
-      "imp": true
+      "imp": true,
+      "id": "398b20d0-c63f-418e-8ca9-94074e544f12",
+      "mem": false
     },
     {
       "k": "点滅します",
       "h": "てんめつします",
       "r": "깜박거린다. 점멸",
       "km": "점 점,꺼질 멸",
-      "imp": true
+      "imp": true,
+      "id": "5a7309b5-da9b-4f6f-a560-f8f730e41a78",
+      "mem": false
     },
     {
       "k": "込み合います",
@@ -519,27 +665,35 @@
       "r": "혼잡하다.",
       "km": "담을입,합할합",
       "ex": "현재 전화가 혼잡합니다.\nただ今、電話が込み合っております。",
-      "imp": true
+      "imp": true,
+      "id": "e507dbd0-d72c-4f88-821b-ce5d726c0db5",
+      "mem": false
     },
     {
       "k": "お祈りします",
       "h": "おいのりします",
       "r": "기도합니다.",
-      "imp": true
+      "imp": true,
+      "id": "ea01dd4a-8e48-4529-9286-69f3ff51014e",
+      "mem": false
     },
     {
       "k": "(風が)吹きます",
       "h": "かぜ ふ",
       "r": "(바람이)분다.",
       "km": "바람 풍,",
-      "imp": true
+      "imp": true,
+      "id": "edb7f4ff-2bb7-4962-b9d3-6ddc73d2d9df",
+      "mem": false
     },
     {
       "k": "(力が)入ります",
       "h": "",
       "r": "몸에 힘이들어가다.",
       "km": ",들입",
-      "imp": true
+      "imp": true,
+      "id": "902757eb-45af-4fcc-8ea9-54540e1f9bab",
+      "mem": false
     },
     {
       "k": "散ります",
@@ -547,35 +701,45 @@
       "r": "흩날리다. 떨어지다.",
       "km": "흩을 산",
       "ex": "벚꽃이 떨어지다.\nさくらの花が散る",
-      "imp": true
+      "imp": true,
+      "id": "62081803-8dd7-48ff-afd3-2587fe405a5e",
+      "mem": false
     },
     {
       "k": "担当",
       "h": "たんとう",
       "r": "담당",
       "km": "멜 담,마당할 당",
-      "imp": true
+      "imp": true,
+      "id": "34f22fa4-87ab-44f8-b70f-f7b3c3c0dafa",
+      "mem": false
     },
     {
       "k": "吐き気",
       "h": "はきけ",
       "r": "구토,구역질. 욕지기.",
       "km": ",기운기",
-      "imp": true
+      "imp": true,
+      "id": "a7bbe052-1c06-45d3-98ed-a6ddd6e4ee48",
+      "mem": false
     },
     {
       "k": "針",
       "h": "はり",
       "r": "바늘",
       "ex": "かぎ針 코바늘",
-      "imp": true
+      "imp": true,
+      "id": "e31ff85a-c50a-4515-af9c-a06256a7bd12",
+      "mem": false
     },
     {
       "k": "女優",
       "h": "じょゆう",
       "r": "여배우",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "308a5e05-e2cf-42e6-8e7b-e4355e902c95",
+      "mem": false
     },
     {
       "k": "最新",
@@ -583,21 +747,27 @@
       "r": "최신",
       "km": "가장 최,",
       "kimp": "最",
-      "imp": true
+      "imp": true,
+      "id": "b69bc161-411f-4219-a4b6-2258eeecda18",
+      "mem": false
     },
     {
       "k": "優勝",
       "h": "ゆうしょう",
       "r": "우승",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "bd1281af-d2b8-4bed-b8a6-77fdb9438a12",
+      "mem": false
     },
     {
       "k": "かかります",
       "h": "（時間が）かかります",
       "r": "(돈. 시간 )걸리다.",
       "ex": "（時間が）かかります\n（お金が）かかります",
-      "imp": true
+      "imp": true,
+      "id": "40729161-1532-49d8-8746-4d8964af3ae6",
+      "mem": false
     },
     {
       "k": "鳴きます",
@@ -605,14 +775,18 @@
       "r": "새·벌레·짐승 등이) 소리를 내다, 울다.",
       "km": "울 명",
       "ex": "なく(鳴く·啼く)",
-      "imp": true
+      "imp": true,
+      "id": "3f1a9fa9-b419-494e-b9d2-51b5936a2c91",
+      "mem": false
     },
     {
       "k": "腐ります",
       "h": "くさります",
       "r": "썩다",
       "ex": "くさる [腐る]\n1.\t썩다2.\t상하다3.\t타락하다",
-      "imp": true
+      "imp": true,
+      "id": "e6083242-dd8f-40f8-8e2b-0b6ed27031b1",
+      "mem": false
     },
     {
       "k": "焦げます",
@@ -620,47 +794,61 @@
       "r": "타버릴것같아요. be burned",
       "km": "탈 초",
       "ex": "こげる [焦げる]",
-      "imp": true
+      "imp": true,
+      "id": "6d4e54d2-a079-4714-afd2-de1b64953349",
+      "mem": false
     },
     {
       "k": "焦げ臭い",
       "h": "こげくさい",
       "r": "탄냄새",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "01313e23-519c-43cf-a17f-162b815d6664",
+      "mem": false
     },
     {
       "k": "複雑な",
       "h": "ふくざつな",
       "r": "복잡한",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "1f6f3e5e-6784-4ae8-a355-76bfde452102",
+      "mem": false
     },
     {
       "k": "大勢",
       "h": "おおぜい",
       "r": "여럿. 많은사람",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "cd835318-eec7-47bb-ab43-3617a1188835",
+      "mem": false
     },
     {
       "k": "おでこ",
       "h": "おでこ",
       "r": "이마",
-      "imp": true
+      "imp": true,
+      "id": "55a613f9-b441-4b7a-969e-c98c7cb63316",
+      "mem": false
     },
     {
       "k": "水たまり",
       "h": "みずたまり",
       "r": "물웅덩이",
-      "imp": true
+      "imp": true,
+      "id": "4e38efcb-169e-4ed0-ac54-7bd4972d918f",
+      "mem": false
     },
     {
       "k": "計算",
       "h": "けいさん",
       "r": "계산",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "a23517c6-fa2e-431a-8810-70db66cd3701",
+      "mem": false
     },
     {
       "k": "機械",
@@ -668,7 +856,9 @@
       "r": "기계",
       "km": ",",
       "ex": "（機械が）動うごきます",
-      "imp": true
+      "imp": true,
+      "id": "fabd6287-6a94-4bd1-96c6-9263bba146a7",
+      "mem": false
     },
     {
       "k": "性格",
@@ -676,7 +866,9 @@
       "r": "성격",
       "km": "성품 성,격식 격",
       "ex": "山田さんは、まじめな性格です。",
-      "imp": true
+      "imp": true,
+      "id": "06e19b06-1279-407d-b75b-51494868471d",
+      "mem": false
     },
     {
       "k": "運動",
@@ -684,7 +876,9 @@
       "r": "운동",
       "km": "옮길 운,움직일 동",
       "ex": "はこ(ぶ)",
-      "imp": true
+      "imp": true,
+      "id": "7e50275d-b831-4969-9694-fb200799ded9",
+      "mem": false
     },
     {
       "k": "労働",
@@ -692,7 +886,9 @@
       "r": "노동",
       "km": ",일하다 はたらく",
       "ex": "5月1日のメーデーは働く人のお祭りです。",
-      "imp": true
+      "imp": true,
+      "id": "e94641e3-19ff-4026-a7db-b74f824c2cab",
+      "mem": false
     },
     {
       "k": "洗濯",
@@ -700,60 +896,78 @@
       "r": "세탁 laundry",
       "km": ",",
       "ex": "洗濯物をたたんでいます。\n洗剤を使って掃除をします。",
-      "imp": true
+      "imp": true,
+      "id": "12edd792-0f9d-461b-91f4-7d258f95393b",
+      "mem": false
     },
     {
       "k": "洗剤",
       "h": "せんざい",
       "r": "세재",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "1193f485-fd73-491a-b65e-5e3cd56d9f8e",
+      "mem": false
     },
     {
       "k": "ちょうど",
       "h": "ちょうど",
       "r": "딱. 알맞게.정확히",
-      "imp": true
+      "imp": true,
+      "id": "ae82fb17-cb8c-41a7-90b5-11996439c152",
+      "mem": false
     },
     {
       "k": "通勤",
       "h": "つうきん",
       "r": "통근",
       "km": "통할통,",
-      "imp": true
+      "imp": true,
+      "id": "e22cf19a-0ce7-47fa-88f4-cf80dda4ec8c",
+      "mem": false
     },
     {
       "k": "測ります",
       "h": "はかります",
       "r": "(길이,온도)재다",
-      "imp": true
+      "imp": true,
+      "id": "2b8abb8f-07cd-4a4d-8cc9-1178c746246f",
+      "mem": false
     },
     {
       "k": "缶切り",
       "h": "かんきり",
       "r": "캔따개",
       "km": ",끊을절",
-      "imp": true
+      "imp": true,
+      "id": "787818bf-d639-4174-87aa-54ca8a948008",
+      "mem": false
     },
     {
       "k": "のり",
       "h": "のり",
       "r": "풀",
-      "imp": true
+      "imp": true,
+      "id": "c82ae4f2-a4bb-4e73-ae96-54a6a4e169f4",
+      "mem": false
     },
     {
       "k": "電卓",
       "h": "でんたく",
       "r": "계산기",
       "km": "번개 전,",
-      "imp": true
+      "imp": true,
+      "id": "7b7ea79b-7a1f-4402-b43d-ad3ed93b747c",
+      "mem": false
     },
     {
       "k": "体温計",
       "h": "たいおんけい",
       "r": "체온계",
       "km": "몸 체,,",
-      "imp": true
+      "imp": true,
+      "id": "f8990204-52ea-4eab-b208-2fd2002db399",
+      "mem": false
     },
     {
       "k": "気が強い",
@@ -761,123 +975,159 @@
       "r": "기가세다",
       "km": "기운기,",
       "ex": "息子は気が強くて、けんかは負けまȀん。",
-      "imp": true
+      "imp": true,
+      "id": "3bc852ef-6e4b-4f81-a350-697eaee6c1a9",
+      "mem": false
     },
     {
       "k": "(キーを)打ちます",
       "h": "(キーを)うちます",
       "r": "타자치다.",
       "ex": "うつ(打つ)",
-      "imp": true
+      "imp": true,
+      "id": "1f6bbc2b-6542-4e36-b225-151f45ad3a7f",
+      "mem": false
     },
     {
       "k": "(時間が)ぴったり",
       "h": "(じかん) ぴったり",
       "r": "딱 맞음",
       "km": "때시,",
-      "imp": true
+      "imp": true,
+      "id": "e58d18fd-04f6-40fc-8450-4182bb1a4bd9",
+      "mem": false
     },
     {
       "k": "泊まります",
       "h": "とまります",
       "r": "머물다 stay",
-      "imp": true
+      "imp": true,
+      "id": "fa6337a5-7cdd-49c3-bf5c-3260789be7c4",
+      "mem": false
     },
     {
       "k": "招待します",
       "h": "しょうたいします",
       "r": "초대하다",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "a43d841a-7828-4bac-b8ea-4e16031b0807",
+      "mem": false
     },
     {
       "k": "立派な",
       "h": "りっぱな",
       "r": "훌륭한",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "1a592935-c3c5-4dfa-93ff-8ff663e2951a",
+      "mem": false
     },
     {
       "k": "宣伝",
       "h": "せんでん",
       "r": "제품",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "79631880-7162-4592-b5ab-b10fcd3cf6c4",
+      "mem": false
     },
     {
       "k": "お城",
       "h": "おしろ",
       "r": "성. 캐슬",
-      "imp": true
+      "imp": true,
+      "id": "e8db27f1-7487-4713-b66a-8df0802dfcd1",
+      "mem": false
     },
     {
       "k": "紅葉",
       "h": "こうよう",
       "r": "단풍",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "86e49b1a-bdb0-48d5-b038-b411963a2cc1",
+      "mem": false
     },
     {
       "k": "子犬",
       "h": "こいぬ",
       "r": "강아지",
       "km": "아들 자,개 견",
-      "imp": true
+      "imp": true,
+      "id": "cf99afc3-4487-466c-ba2f-72a2784bdf1c",
+      "mem": false
     },
     {
       "k": "首輪",
       "h": "くびわ",
       "r": "개목줄 목걸이",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "4129bd53-0d93-4cf7-a9b9-310d3db5f145",
+      "mem": false
     },
     {
       "k": "無理な",
       "h": "むりな",
       "r": "무리나",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "a930e02a-ea4a-4631-965b-771893ecb642",
+      "mem": false
     },
     {
       "k": "かげ",
       "h": "かげ",
       "r": "그늘",
-      "imp": true
+      "imp": true,
+      "id": "41f22464-b73e-45a3-949d-b1e098c317b2",
+      "mem": false
     },
     {
       "k": "用意します",
       "h": "ようい",
       "r": "준비하다. 대비하다.prepare",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "1fd56af3-5988-4f04-9eea-e074214bb67a",
+      "mem": false
     },
     {
       "k": "じしん き(地震が)来ます",
       "h": "じしん きます",
       "r": "지진이 오다",
       "km": ",,올 래",
-      "imp": true
+      "imp": true,
+      "id": "c1abffdc-8b85-4690-9d77-4bf0937366ca",
+      "mem": false
     },
     {
       "k": "合格",
       "h": "ごうかく",
       "r": "합격",
       "km": "합할합,",
-      "imp": true
+      "imp": true,
+      "id": "9fd5fd70-3a3c-4fe7-87d1-a942b3337413",
+      "mem": false
     },
     {
       "k": "(免許を)とりま す",
       "h": "とりま す",
       "r": "면허를 따다 [obtain]a license",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "5185d306-2208-4ef0-8f6f-16543aaafe1a",
+      "mem": false
     },
     {
       "k": "国際免許証",
       "h": "こくさい めんきょしょう",
       "r": "국제면허증",
       "km": ",,,,",
-      "imp": true
+      "imp": true,
+      "id": "9619bdf9-0258-4ced-ba13-ee14c472b806",
+      "mem": false
     },
     {
       "k": "貸し出しカード",
@@ -885,81 +1135,105 @@
       "r": "대출카드",
       "km": "빌릴 대,날 출",
       "ex": "書としょの貸かし出だしをする",
-      "imp": true
+      "imp": true,
+      "id": "415ab5a9-b865-44e9-9cb7-23627f3daad7",
+      "mem": false
     },
     {
       "k": "魔法",
       "h": "まほう",
       "r": "마법",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "079ac394-38c3-4f8d-869c-4907e403b4fe",
+      "mem": false
     },
     {
       "k": "消費期限",
       "h": "しょうひきげん",
       "r": "소비기간",
       "km": "사라질소,,,",
-      "imp": true
+      "imp": true,
+      "id": "d820fc29-668e-4e22-b80a-7140ef313074",
+      "mem": false
     },
     {
       "k": "似ている",
       "h": "にている",
       "r": "비슷하다.",
       "km": "닮을사",
-      "imp": true
+      "imp": true,
+      "id": "7f125b5d-01cc-4816-a4b5-2c16914cb359",
+      "mem": false
     },
     {
       "k": "苦い",
       "h": "にがい",
       "r": "쓰다.(맛이)",
       "km": "쓸고",
-      "imp": true
+      "imp": true,
+      "id": "84e16449-39e3-4fc2-9e68-108ecf3fada3",
+      "mem": false
     },
     {
       "k": "(物価が)下がります",
       "h": "さがります",
       "r": "내려가다.",
       "km": "물건물,,아래 하",
-      "imp": true
+      "imp": true,
+      "id": "4503bc9d-30cf-47d2-b679-f823da1d1eeb",
+      "mem": false
     },
     {
       "k": "(物価が)上がります",
       "h": "あがります",
       "r": "상승하다. 오르다. あがる",
       "km": "물건물,,윗 상",
-      "imp": true
+      "imp": true,
+      "id": "1fd46f6d-0028-4c88-8ccd-bb7a555e0cf7",
+      "mem": false
     },
     {
       "k": "(雨が)やみます",
       "h": "やみます",
       "r": "그치다.やむ",
-      "imp": true
+      "imp": true,
+      "id": "0c5cdb38-199f-4f92-8c42-7b171d5cab57",
+      "mem": false
     },
     {
       "k": "検索します",
       "h": "けんさくします",
       "r": "검색하다",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "21b78eb4-a59c-4e6b-8ae6-e326e1a80be7",
+      "mem": false
     },
     {
       "k": "引っ越します",
       "h": "ひっこします",
       "r": "이사하다.",
       "km": "끌 인,",
-      "imp": false
+      "imp": false,
+      "id": "819aea3c-9b70-4cf4-a341-6c66f10a609e",
+      "mem": false
     },
     {
       "k": "暮らします",
       "h": "くらします",
       "r": "살아가다.",
-      "imp": true
+      "imp": true,
+      "id": "f8dca61a-5062-43ed-86ab-310d6b2f9785",
+      "mem": false
     },
     {
       "k": "乾きます",
       "h": "かわきます",
       "r": "말리다 かわく 마르다.",
-      "imp": true
+      "imp": true,
+      "id": "8717f48a-9a1c-4729-a481-c5d94b1b01bd",
+      "mem": false
     },
     {
       "k": "興味",
@@ -967,63 +1241,81 @@
       "r": "흥미",
       "km": "일 흥,맛 미",
       "ex": "興味を持ちます",
-      "imp": true
+      "imp": true,
+      "id": "3f9a7430-3d02-4287-8a55-b22092eec47c",
+      "mem": false
     },
     {
       "k": "見学",
       "h": "けんがく",
       "r": "견학",
       "km": "볼견,배울학",
-      "imp": true
+      "imp": true,
+      "id": "47ff23a9-a611-4195-a7c1-f00f3ac55554",
+      "mem": false
     },
     {
       "k": "人間関係",
       "h": "にんげんかんけい",
       "r": "인간관계",
       "km": ",,,",
-      "imp": true
+      "imp": true,
+      "id": "dbe281c6-9501-479b-a832-783781b5538e",
+      "mem": false
     },
     {
       "k": "自然",
       "h": "しぜん",
       "r": "자연",
       "km": "스스로자,그럴 연",
-      "imp": true
+      "imp": true,
+      "id": "363dd90a-02ed-46ea-9039-92f3d78a2afc",
+      "mem": false
     },
     {
       "k": "都会",
       "h": "とかい",
       "r": "도시",
       "km": "도읍도,모을회",
-      "imp": true
+      "imp": true,
+      "id": "0f108bd1-6709-4337-95ff-2f9f99682faa",
+      "mem": false
     },
     {
       "k": "農業",
       "h": "のうぎょう",
       "r": "농업",
       "km": "농사 농,업 업",
-      "imp": true
+      "imp": true,
+      "id": "649c5c0e-9d0a-4cca-9915-14671591fc57",
+      "mem": false
     },
     {
       "k": "田んぼ",
       "h": "たんぼ",
       "r": "논",
       "km": "밭 전",
-      "imp": true
+      "imp": true,
+      "id": "32244a4e-c011-4671-8f6c-a94d9a60cd98",
+      "mem": false
     },
     {
       "k": "予定",
       "h": "よてい",
       "r": "예정",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "bd8a2df4-13d0-4932-86a1-c7095a870b55",
+      "mem": false
     },
     {
       "k": "出産",
       "h": "しゅっさん",
       "r": "출산",
       "km": "날 출,",
-      "imp": true
+      "imp": true,
+      "id": "ab061239-f37c-4768-b0b1-c2dedf9af307",
+      "mem": false
     },
     {
       "k": "減ります",
@@ -1031,157 +1323,203 @@
       "r": "감소하다",
       "km": "덜 감",
       "ex": "数量すうりょうが減へる 수량이 줄다",
-      "imp": true
+      "imp": true,
+      "id": "1107a417-9a0d-4bc7-984e-f264ddcff92c",
+      "mem": false
     },
     {
       "k": "増えます",
       "h": "ふえます",
       "r": "늘다, 증가하다, 늘어나다.",
       "km": "더할 증",
-      "imp": true
+      "imp": true,
+      "id": "855e8a60-5d1b-4fba-a13f-244243df0611",
+      "mem": false
     },
     {
       "k": "変化します",
       "h": "へんかします",
       "r": "변하다",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "85a47cbe-6c96-41fd-ba78-aa6e7b57f00a",
+      "mem": false
     },
     {
       "k": "比べます",
       "h": "くらべます",
       "r": "비교하다",
-      "imp": true
+      "imp": true,
+      "id": "dd296df6-2093-4502-b3f1-861344e9d1b9",
+      "mem": false
     },
     {
       "k": "通じます",
       "h": "つうじます",
       "r": "통하다.",
       "km": "통할통",
-      "imp": true
+      "imp": true,
+      "id": "97c1bd2d-44ff-4400-ae95-2bde1a98fe86",
+      "mem": false
     },
     {
       "k": "風船",
       "h": "ふうせん",
       "r": "풍선",
       "km": "바람 풍,배 선",
-      "imp": true
+      "imp": true,
+      "id": "0b8c078a-0388-4012-8803-446c38eba5a4",
+      "mem": false
     },
     {
       "k": "雲",
       "h": "くも",
       "r": "구름",
-      "imp": true
+      "imp": true,
+      "id": "d8e3273f-4027-4edc-bd7a-4860205fd19b",
+      "mem": false
     },
     {
       "k": "幸せ(な)",
       "h": "しあわせ(な)",
       "r": "행복한",
-      "imp": true
+      "imp": true,
+      "id": "ba4e276f-7f92-4765-b7ce-33d30f6bd1b9",
+      "mem": false
     },
     {
       "k": "丈夫な",
       "h": "じょうぶ",
       "r": "튼튼한",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "d04bae12-54e2-4ddc-ad18-3840691ba746",
+      "mem": false
     },
     {
       "k": "文化",
       "h": "ぶんか",
       "r": "문화",
       "km": "글월문,",
-      "imp": true
+      "imp": true,
+      "id": "2c27a69e-082c-4782-b383-a569d2b20119",
+      "mem": false
     },
     {
       "k": "目的",
       "h": "もくてき",
       "r": "목적",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "c442a276-980c-430e-bc8f-c31e3f3e33b3",
+      "mem": false
     },
     {
       "k": "来日",
       "h": "らいにち",
       "r": "내일 (일본방문)",
       "km": "올 래,날 일",
-      "imp": true
+      "imp": true,
+      "id": "c2b55bfc-3204-4669-adad-25b57de491a3",
+      "mem": false
     },
     {
       "k": "貯金",
       "h": "ちょきん",
       "r": "저금",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "e2bc4727-9a1a-4655-9642-9187f069b8bd",
+      "mem": false
     },
     {
       "k": "犯人",
       "h": "はんにん",
       "r": "범인",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "ae56e4e0-69f0-4aee-8621-63a73edd8c9e",
+      "mem": false
     },
     {
       "k": "防犯",
       "h": "ぼうはん",
       "r": "보안",
       "km": "막을방,",
-      "imp": true
+      "imp": true,
+      "id": "7d81e4fb-b7ea-45b6-a400-c274f81ad14e",
+      "mem": false
     },
     {
       "k": "塗ります",
       "h": "ぬります",
       "r": "(연고. 선크림, ) 바르다.",
       "ex": "塗ります",
-      "imp": true
+      "imp": true,
+      "id": "44363233-95f2-4461-9699-0e38151a1bcc",
+      "mem": false
     },
     {
       "k": "刺します (虫が〜)",
       "h": "さします (虫が〜)",
       "r": "(벌레에 )찔리다.",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "9dd82c23-ed57-42f8-9ece-a3b7632baf2c",
+      "mem": false
     },
     {
       "k": "盗みます",
       "h": "ぬすみます",
       "r": "훔치다.",
       "km": "훔칠 도",
-      "imp": true
+      "imp": true,
+      "id": "97bd32e6-0685-4f1e-96fa-f8de56c5b92a",
+      "mem": false
     },
     {
       "k": "たたきます",
       "h": "たたきます",
       "r": "두들기다.",
-      "imp": true
+      "imp": true,
+      "id": "9e59e35c-a598-4173-b24b-eacabfa72650",
+      "mem": false
     },
     {
       "k": "とります",
       "h": "とります",
       "r": "가져가다",
       "ex": "とっていきます",
-      "imp": true
+      "imp": true,
+      "id": "bca0f0f6-6a78-49e4-8e86-cbf0135b4ac2",
+      "mem": false
     },
     {
       "k": "嫌(な)",
       "h": "いや",
       "r": "싫다",
       "km": "싫어할 혐",
-      "imp": true
+      "imp": true,
+      "id": "329f011a-ca84-4fcb-be7d-1c4418e3a9d1",
+      "mem": false
     },
     {
       "k": "悪口",
       "h": "わるくち/ぐち",
       "r": "욕",
       "km": "악할 악, 미워할 오,입 구",
-      "imp": true
+      "imp": true,
+      "id": "3ef4ee0e-9027-4887-9615-c1ed8b28c2cf",
+      "mem": false
     },
     {
       "k": "満員",
       "h": "まんいん",
       "r": "만원(버스)",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "0bba6ff0-723b-4443-b09e-94feb1921416",
+      "mem": false
     },
     {
       "k": "途中",
@@ -1189,137 +1527,177 @@
       "r": "도중",
       "km": "길 도,",
       "ex": "退勤たいきん途中とちゅうの交通こうつう事",
-      "imp": true
+      "imp": true,
+      "id": "9a07b706-7925-4553-8469-e5f8abdc4fd1",
+      "mem": false
     },
     {
       "k": "かご",
       "h": "かご",
       "r": "바구니",
-      "imp": true
+      "imp": true,
+      "id": "8c372f7f-7fed-4a2e-b0bd-b562bb9e9863",
+      "mem": false
     },
     {
       "k": "仕方がない",
       "h": "しかたがない",
       "r": "어쩔수없어. 괜찮아.",
       "km": "섬길 사,모 방",
-      "imp": true
+      "imp": true,
+      "id": "87672e7c-64d1-4024-a5ad-e76b603e1611",
+      "mem": false
     },
     {
       "k": "失礼(な)",
       "h": "しつれい",
       "r": "예의없는",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "f791ba4b-a9e3-4ff9-8295-b01bd22adeb2",
+      "mem": false
     },
     {
       "k": "がっかりします",
       "h": "",
       "r": "실망하다.",
       "ex": "がっかり 실망",
-      "imp": true
+      "imp": true,
+      "id": "a78f3294-7a4a-4740-b569-ddf894de6037",
+      "mem": false
     },
     {
       "k": "可能性",
       "h": "かのうせい",
       "r": "가능성",
       "km": ",,",
-      "imp": true
+      "imp": true,
+      "id": "a93771c6-9cba-4015-a7d5-8e95b97e6bf4",
+      "mem": false
     },
     {
       "k": "価格",
       "h": "かかく",
       "r": "가격",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "1cc912f6-e5eb-4367-b239-2b13299717bc",
+      "mem": false
     },
     {
       "k": "値引き",
       "h": "ねびき",
       "r": "깍아줌. 싸게함.할인",
       "km": "값 치,끌 인",
-      "imp": true
+      "imp": true,
+      "id": "dcee239b-f531-4d9d-83cd-2aa6091ee014",
+      "mem": false
     },
     {
       "k": "驚き",
       "h": "おどろき",
       "r": "놀람",
       "km": "놀랄경",
-      "imp": true
+      "imp": true,
+      "id": "44d13bf6-690f-4fc2-aa38-342310da3268",
+      "mem": false
     },
     {
       "k": "落ち込む",
       "h": "おちこむ",
       "r": "우울해지다.침울해지다.",
       "km": ",담을입",
-      "imp": true
+      "imp": true,
+      "id": "bda2f66b-9ea7-48a0-881c-87ae7bdd2346",
+      "mem": false
     },
     {
       "k": "育てます",
       "h": "そだてます",
       "r": "bring up 기르다. 키우다.",
-      "imp": true
+      "imp": true,
+      "id": "44a70830-a3ac-4af9-a792-d2f502bb9da0",
+      "mem": false
     },
     {
       "k": "社員",
       "h": "しゃいん",
       "r": "사원(회사원)",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "ba750c56-d5a6-4539-b4cb-c187afa174ec",
+      "mem": false
     },
     {
       "k": "味方",
       "h": "みかた",
       "r": "내편. 아군. 지원자 서포터.",
       "km": "맛 미,모 방",
-      "imp": true
+      "imp": true,
+      "id": "d7b5fd6c-8cdf-4dce-8a9e-3c4c8746047e",
+      "mem": false
     },
     {
       "k": "持ちます",
       "h": "も",
       "r": "(자신감을)가지다.",
       "ex": "〔自信を〜〕have [confidence]",
-      "imp": true
+      "imp": true,
+      "id": "9116dbdb-2ea3-4156-a1e5-807f9c1752d5",
+      "mem": false
     },
     {
       "k": "希望します",
       "h": "きぼうします",
       "r": "기원하다",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "335f4203-a05f-40bf-8cac-5df768a9f9ab",
+      "mem": false
     },
     {
       "k": "中止",
       "h": "ちゅうし",
       "r": "중지",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "5c60a06c-7d27-45a8-9663-c52ccd35910e",
+      "mem": false
     },
     {
       "k": "離婚",
       "h": "りこん",
       "r": "이혼",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "253381ae-a959-49c8-9649-a4e13326fcab",
+      "mem": false
     },
     {
       "k": "勝ちます",
       "h": "かちます",
       "r": "이기다",
-      "imp": true
+      "imp": true,
+      "id": "adac14b6-5802-4d56-bbd8-3eeedb31f53c",
+      "mem": false
     },
     {
       "k": "選手",
       "h": "せんしゅ",
       "r": "선수",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "21f742ea-e878-4176-9d6a-610657eb0038",
+      "mem": false
     },
     {
       "k": "部活",
       "h": "ぶかつ",
       "r": "부활동",
       "km": "떼 부,살 활",
-      "imp": true
+      "imp": true,
+      "id": "96267259-3319-4df0-9399-94f78b126622",
+      "mem": false
     },
     {
       "k": "元日",
@@ -1327,14 +1705,18 @@
       "r": "1월1일",
       "km": "으뜸 원,날 일",
       "ex": "元日はお雑煮(ぞうに)を 食べてから、初詣に出かけます。",
-      "imp": true
+      "imp": true,
+      "id": "1ac724c0-9703-47af-87a3-144ec41721ed",
+      "mem": false
     },
     {
       "k": "お 好み焼き",
       "h": "おこのみやき",
       "r": "오코노미야키",
       "km": "좋을 호,불사를 소",
-      "imp": true
+      "imp": true,
+      "id": "23bbc042-3ba1-4549-93a1-9b5dd00aafa4",
+      "mem": false
     },
     {
       "k": "足 元",
@@ -1342,20 +1724,26 @@
       "r": "발밑",
       "km": "발 족,으뜸 원",
       "ex": "足元に気を付けて、ご乗車ください。\n발밑을 조심하시고 탑승해 주세요.",
-      "imp": true
+      "imp": true,
+      "id": "602b749c-a31b-440c-90a6-3a66f12d6b5b",
+      "mem": false
     },
     {
       "k": "郵便局",
       "h": "ゆうびんきょく",
       "r": "우체국",
       "km": "우편 우,편할 편, 똥우좀변,판 국",
-      "imp": true
+      "imp": true,
+      "id": "4e3a3186-405a-4a6b-b970-72ba9ae54c92",
+      "mem": false
     },
     {
       "k": "お便り",
       "h": "おたより",
       "r": "편지,소식",
-      "imp": true
+      "imp": true,
+      "id": "7c7ea634-6089-4570-be07-11eba09841b3",
+      "mem": false
     },
     {
       "k": "知り合う",
@@ -1363,7 +1751,9 @@
       "r": "서로알다. 아는사이가되다.",
       "km": "알지,합할합",
       "ex": "旅先で知り合った人 여행지에서 알게 된 사람",
-      "imp": true
+      "imp": true,
+      "id": "9ac35743-1fb2-4164-a6a5-5868085c7999",
+      "mem": false
     },
     {
       "k": "終電",
@@ -1371,14 +1761,18 @@
       "r": "막차. (그날의) 마지막 전차.",
       "km": "마칠 종,번개 전",
       "ex": "さいわい終電しゅうでんに間まに合あった. 다행히 막차 시간에 대었다[도착했다]",
-      "imp": true
+      "imp": true,
+      "id": "8a49b212-1f57-410c-bc26-19d3f0804490",
+      "mem": false
     },
     {
       "k": "後輩",
       "h": "こうはい",
       "r": "후배",
       "km": "뒤 후,무리 배",
-      "imp": true
+      "imp": true,
+      "id": "56e4f265-02b8-4af4-8706-f47272df1610",
+      "mem": false
     },
     {
       "k": "先輩",
@@ -1386,7 +1780,9 @@
       "r": "선배",
       "km": ",무리 배",
       "ex": "大学だいがくの先輩",
-      "imp": true
+      "imp": true,
+      "id": "46452858-bd7b-47b1-aae8-5b2ea1792d09",
+      "mem": false
     },
     {
       "k": "信賴する",
@@ -1394,28 +1790,36 @@
       "r": "신뢰하다",
       "km": "믿을 신,의지할 뢰",
       "ex": "信頼しんらいが置おけない  신뢰할 수 없다",
-      "imp": true
+      "imp": true,
+      "id": "e04e1b19-3f5b-4191-8400-3ffe00f5e547",
+      "mem": false
     },
     {
       "k": "上司",
       "h": "じょうし",
       "r": "상사",
       "km": "윗 상,맡을 사",
-      "imp": true
+      "imp": true,
+      "id": "228edcbd-67e1-4ab8-abce-a7ad541e0ad4",
+      "mem": false
     },
     {
       "k": "部下",
       "h": "ぶか",
       "r": "부하",
       "km": "떼 부,아래 하",
-      "imp": true
+      "imp": true,
+      "id": "35f50614-e345-4e2c-9e97-3143db1b68b7",
+      "mem": false
     },
     {
       "k": "数字",
       "h": "すうじ",
       "r": "숫자",
       "km": "셀 수,글자 자",
-      "imp": true
+      "imp": true,
+      "id": "8390dbf7-58b8-406b-91ca-9383f701b318",
+      "mem": false
     },
     {
       "k": "叱る",
@@ -1423,7 +1827,9 @@
       "r": "꾸짖다. 야단치다. 혼내다.",
       "km": "꾸짖을 질",
       "ex": "生徒せいとを叱しかる \n\n학생을 꾸짖다",
-      "imp": true
+      "imp": true,
+      "id": "84620c87-0062-47ed-89aa-9266f47dd1c6",
+      "mem": false
     },
     {
       "k": "起こす",
@@ -1431,14 +1837,18 @@
       "r": "(눕거나 앉은 상태에서) 일으켜 세우다.",
       "km": "일어날기",
       "ex": "会社(かいしゃ)を起(お)こす. 회사를 세우다",
-      "imp": true
+      "imp": true,
+      "id": "389cf4ab-ae17-49c3-9c9b-31185efc26de",
+      "mem": false
     },
     {
       "k": "断る",
       "h": "とわる",
       "r": "거절하다",
       "km": "끊을단",
-      "imp": true
+      "imp": true,
+      "id": "06b14f38-3af4-4e4d-b12b-0c106231165e",
+      "mem": false
     },
     {
       "k": "頼む",
@@ -1446,7 +1856,9 @@
       "r": "부탁하다",
       "km": "의지할뢰",
       "ex": "頼みます",
-      "imp": true
+      "imp": true,
+      "id": "ba471a18-d82e-46a3-b79b-36c6895728f0",
+      "mem": false
     },
     {
       "k": "契約",
@@ -1454,7 +1866,9 @@
       "r": "계약",
       "km": "맺을계,맺을약",
       "ex": "けいやくしょ 契約書  계약서\n契約が交(か)わされる. 계약이 이루어지다[성사되다]",
-      "imp": true
+      "imp": true,
+      "id": "1a9bc0f5-953c-43d3-a9bb-d78039773cd5",
+      "mem": false
     },
     {
       "k": "やる気",
@@ -1463,7 +1877,9 @@
       "km": "기운기",
       "kimp": "気",
       "ex": "やるきまんまん 하고자 하는 마음으로 차 있음\n出ます〔やる気が〜〕",
-      "imp": true
+      "imp": true,
+      "id": "a5c244c8-6972-4ea7-ba25-0c0e2275cb2c",
+      "mem": false
     },
     {
       "k": "褒める",
@@ -1471,14 +1887,18 @@
       "r": "칭찬하다",
       "km": "기릴포",
       "ex": "褒める / 칭찬라자. 찬양하다.",
-      "imp": true
+      "imp": true,
+      "id": "175c5ea9-af85-4b42-9ad7-eb63f6ca72a0",
+      "mem": false
     },
     {
       "k": "(事故が)あいます",
       "h": "じこがあいます",
       "r": "(사고가) 납니다.",
       "km": "일사,연고고",
-      "imp": true
+      "imp": true,
+      "id": "6e1d6e3a-4091-4a61-a28a-5e8a6df15597",
+      "mem": false
     },
     {
       "k": "封筒",
@@ -1486,82 +1906,106 @@
       "r": "봉투",
       "km": "봉할봉,통통",
       "ex": "封筒ふうとうに書類しょるいを入いれる \n\n봉투에 서류를 넣다",
-      "imp": true
+      "imp": true,
+      "id": "a9d21d8d-c78c-42e4-b310-a8a274a4c65e",
+      "mem": false
     },
     {
       "k": "文",
       "h": "ぶん",
       "r": "문장.글",
       "km": "글월문",
-      "imp": true
+      "imp": true,
+      "id": "d96c14b5-e5be-4b18-83e7-bab5fe6966cd",
+      "mem": false
     },
     {
       "k": "ゴム手袋",
       "h": "ゴムてぶくろ.",
       "r": "고무장갑",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "308f8ea8-ed85-4e97-a42c-02cdfdb30125",
+      "mem": false
     },
     {
       "k": "消毒する",
       "h": "しょうどくする",
       "r": "소독하다",
       "km": "사라질소,",
-      "imp": true
+      "imp": true,
+      "id": "7c4a7f3f-6ac4-4ff5-b45e-be9c6bce3720",
+      "mem": false
     },
     {
       "k": "うつる",
       "h": "うつります",
       "r": "(병을) 옯기다.전염되다.",
       "ex": "病気がうつります",
-      "imp": true
+      "imp": true,
+      "id": "893c3da1-ba4f-4f56-a29a-f67d18780d40",
+      "mem": false
     },
     {
       "k": "防災マップ",
       "h": "ぼうさいマップ",
       "r": "방재지도",
       "km": "막을방,",
-      "imp": true
+      "imp": true,
+      "id": "5c9bb5e2-c50e-423a-a048-a72f8491f14b",
+      "mem": false
     },
     {
       "k": "避難所",
       "h": "ひなんじょ",
       "r": "피난처",
       "km": ",,바 소",
-      "imp": true
+      "imp": true,
+      "id": "e2be585b-7c3e-4526-b32a-a8de68cf2446",
+      "mem": false
     },
     {
       "k": "壁",
       "h": "かべ",
       "r": "벽",
-      "imp": true
+      "imp": true,
+      "id": "e2e8832c-8df5-47b2-b373-180fa8ac1e73",
+      "mem": false
     },
     {
       "k": "決めます",
       "h": "きめます",
       "r": "정하다. 결정하다.",
-      "imp": true
+      "imp": true,
+      "id": "44936cb1-09e2-47fb-9d07-4fbbf622817c",
+      "mem": false
     },
     {
       "k": "持ち出します",
       "h": "もちだします",
       "r": "들고나가다 carry out",
       "km": ",날 출",
-      "imp": true
+      "imp": true,
+      "id": "8b675f25-a871-46c6-9277-6e5c4ac11454",
+      "mem": false
     },
     {
       "k": "様子",
       "h": "ようす",
       "r": "모양, 상태. 모습. 기미. 징조..",
       "km": "모양양,",
-      "imp": true
+      "imp": true,
+      "id": "92d645dd-2c92-4097-9a9a-e43afdc4f8a6",
+      "mem": false
     },
     {
       "k": "入学式",
       "h": "にゅうがくしき",
       "r": "입학식",
       "km": "들입,,",
-      "imp": true
+      "imp": true,
+      "id": "83e818aa-6e5b-43ad-9b08-0d2a093f7ee8",
+      "mem": false
     },
     {
       "k": "かけます[迷惑を~]",
@@ -1569,7 +2013,9 @@
       "r": "(폐를)끼치다.",
       "km": ",",
       "ex": "かける(掛ける)",
-      "imp": true
+      "imp": true,
+      "id": "0c6f3160-f17f-4a7b-a0cb-5a7aa0758bf4",
+      "mem": false
     },
     {
       "k": "駄目な",
@@ -1577,77 +2023,99 @@
       "r": "안 돼. 안되다",
       "km": ",",
       "ex": "계산대로 안되다\n計算どおりに行かない",
-      "imp": true
+      "imp": true,
+      "id": "b6fa4bbc-e332-495a-ad9c-80b5132b13e1",
+      "mem": false
     },
     {
       "k": "集まります",
       "h": "あつまります",
       "r": "모이다. 집합하다.",
       "km": "모을집",
-      "imp": true
+      "imp": true,
+      "id": "522de315-bd7b-452a-9d7c-c142668c9ed3",
+      "mem": false
     },
     {
       "k": "校庭",
       "h": "こうてい",
       "r": "교정. 학교마당",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "286279d7-f1fb-47c2-ae49-00fdaf0451b3",
+      "mem": false
     },
     {
       "k": "しっかり 確り",
       "h": "しっかり",
       "r": "꼼꼼히, 단단히, 꼭, 꽉, 튼튼히.",
       "ex": "しっかりした建物 - 견고한[튼튼한] 건물 確り",
-      "imp": true
+      "imp": true,
+      "id": "8bad5da3-1711-480e-9f91-8c96aa22bcf6",
+      "mem": false
     },
     {
       "k": "凄い",
       "h": "すごい",
       "r": "굉장하다, 지독하다, 대단하다.",
       "ex": "미연형\n凄すごかろう\n부정형\n凄すごくない\nて형\n凄すごくて\n과거형\n凄すごかった\n가정형\n凄すごければ\n정중형\n凄すごいです\n더보기\n악센트\t2음절 강조 すごい",
-      "imp": true
+      "imp": true,
+      "id": "b8471819-a739-43ac-b489-15f79af9e674",
+      "mem": false
     },
     {
       "k": "揺れます",
       "h": "ゆれます",
       "r": "흔들립니다",
       "ex": "ゆれる(揺れる",
-      "imp": true
+      "imp": true,
+      "id": "b148764a-4107-4f72-a91c-d4581c1c6ee5",
+      "mem": false
     },
     {
       "k": "飲酒運転",
       "h": "いんしゅうんてん",
       "r": "음주운전,만취운전",
       "km": ",,,구룰 전",
-      "imp": true
+      "imp": true,
+      "id": "3c46d977-eb6c-4700-af47-f1c946ccfdc1",
+      "mem": false
     },
     {
       "k": "思いやり",
       "h": "おもいやり",
       "r": "생각함, 동정, 배려.남의 심정이나 입장을) 생각함[헤아림], 동정(심), 배려.",
       "ex": "思いやりの心\n남을 헤아리는 마음",
-      "imp": true
+      "imp": true,
+      "id": "8115c973-1eac-455d-96ad-617c4d2e29b0",
+      "mem": false
     },
     {
       "k": "ポイ捨て",
       "h": "ぽいすて",
       "r": "물건을 함부로 버리는 일.",
       "ex": "ぽい- 휙 버리는\n友だちを見残して逃げる- 친구를 버리고 (혼자) 달아나다",
-      "imp": true
+      "imp": true,
+      "id": "db0b830b-c743-411e-9513-1ed7d1c8a3ec",
+      "mem": false
     },
     {
       "k": "真面目(な)",
       "h": "ま じ め(な)",
       "r": "성실한. 진지한. 노잼 - FM",
       "km": "참진,낯면,",
-      "imp": true
+      "imp": true,
+      "id": "fea20ff8-0e06-4761-9968-ced344e32655",
+      "mem": false
     },
     {
       "k": "問題",
       "h": "もんだい",
       "r": "문제",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "30abeb8f-5927-42ab-84b0-fc212ae4005b",
+      "mem": false
     },
     {
       "k": "間違います",
@@ -1655,35 +2123,45 @@
       "r": "틀렸어요",
       "km": ",",
       "ex": "計算を間違える - 계산을 틀리다",
-      "imp": true
+      "imp": true,
+      "id": "5fb9aaa7-97ae-4b68-82c4-018073c92f1b",
+      "mem": false
     },
     {
       "k": "正しい",
       "h": "ただしい",
       "r": "맞다. 옳다.바르다.",
       "ex": "心こころの正ただしい人  - 마음이 곧은 사람",
-      "imp": true
+      "imp": true,
+      "id": "298cff3d-6fb2-4cc7-a1eb-507e2f7520d0",
+      "mem": false
     },
     {
       "k": "輸出する",
       "h": "ゆしゅつする",
       "r": "수출하다",
       "km": "보낼 수,날 출",
-      "imp": true
+      "imp": true,
+      "id": "69a9a722-de67-4f6d-b770-90c40a33c912",
+      "mem": false
     },
     {
       "k": "輸入します",
       "h": "ゆにゅうします",
       "r": "수입하다",
       "km": "보낼 수,들입",
-      "imp": true
+      "imp": true,
+      "id": "658ac37f-65ef-489f-9b85-cf243bddec6c",
+      "mem": false
     },
     {
       "k": "工場",
       "h": "こうじょう",
       "r": "공장",
       "km": "장인 공,마당장",
-      "imp": true
+      "imp": true,
+      "id": "103e8632-e8df-4034-8500-91c97513363a",
+      "mem": false
     },
     {
       "k": "活動",
@@ -1691,27 +2169,35 @@
       "r": "활동",
       "km": "살 활,움직일 동",
       "ex": "ボランティア活動etc.",
-      "imp": true
+      "imp": true,
+      "id": "b4336769-8087-4bba-b685-35e67a90f465",
+      "mem": false
     },
     {
       "k": "〜周",
       "h": "しゅう",
       "r": "주. 바퀴 한 사이클",
-      "imp": true
+      "imp": true,
+      "id": "b0ad2262-07f0-4ff3-8060-fdabf4473044",
+      "mem": false
     },
     {
       "k": "(資格を〜)と 取ります",
       "h": "とります",
       "r": "면허에붙다",
       "km": ",,가질취",
-      "imp": true
+      "imp": true,
+      "id": "cb0e8751-50f2-4b7b-b5b3-c4c53f30567f",
+      "mem": false
     },
     {
       "k": "転職します",
       "h": "てんしょくします",
       "r": "이직하다",
       "km": "구룰 전,직분 직",
-      "imp": true
+      "imp": true,
+      "id": "42e774b2-fc35-4845-9b42-b677483d6adf",
+      "mem": false
     },
     {
       "k": "就職",
@@ -1719,28 +2205,36 @@
       "r": "취직",
       "km": "나아갈 취,직분 직",
       "ex": "銀行ぎんこうに就職しゅうしょくする",
-      "imp": true
+      "imp": true,
+      "id": "097d23fa-ac1d-477d-8177-9b6f6d316131",
+      "mem": false
     },
     {
       "k": "将来",
       "h": "しょうらい",
       "r": "장래",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "bfef90a4-1b88-4fa9-a761-cdb960f56409",
+      "mem": false
     },
     {
       "k": "専門学校",
       "h": "せんもんがっこう",
       "r": "전문학교",
       "km": ",,,",
-      "imp": true
+      "imp": true,
+      "id": "34fa73c9-087d-4733-a441-681a9320100e",
+      "mem": false
     },
     {
       "k": "少年、少女",
       "h": "しょうねん、しょうじょ",
       "r": "소년-소녀",
       "km": ",,",
-      "imp": true
+      "imp": true,
+      "id": "dc5ccbb6-0998-4565-9067-2f86fab47a76",
+      "mem": false
     },
     {
       "k": "多数",
@@ -1748,33 +2242,43 @@
       "r": "다수",
       "km": ",셀 수",
       "ex": "メンバーは少数だけど、\nみんながんばっています。\n\n少数- しょうすう",
-      "imp": true
+      "imp": true,
+      "id": "859ffc50-af6c-44ee-80cd-c05de821a756",
+      "mem": false
     },
     {
       "k": "しゃもじ",
       "h": "",
       "r": "밥주걱",
-      "imp": true
+      "imp": true,
+      "id": "99234223-2620-43d1-a343-4718709231a9",
+      "mem": false
     },
     {
       "k": "あわだてき",
       "h": "あわだてき",
       "r": "거품기",
       "ex": "あわ-거품",
-      "imp": true
+      "imp": true,
+      "id": "c494fc59-2e77-4d9b-8ef4-4dccc8b02226",
+      "mem": false
     },
     {
       "k": "おたま",
       "h": "",
       "r": "국자",
-      "imp": true
+      "imp": true,
+      "id": "023fa794-3a87-459f-827c-575a44cfe63c",
+      "mem": false
     },
     {
       "k": "大さじ",
       "h": "おおさじ",
       "r": "숟가락",
       "ex": "큰 숟가락. (→요리용의 계량(計量) 스푼으로는 15ml들이. (↔小さじ))小さじ(5cc)",
-      "imp": true
+      "imp": true,
+      "id": "9a5a414f-61ef-4df1-8add-0fce3b270466",
+      "mem": false
     },
     {
       "k": "(ご飯を)炊く",
@@ -1782,7 +2286,9 @@
       "r": "밥을짓다.",
       "km": ",",
       "ex": "炊飯器 / すいはんき- 밥솥",
-      "imp": true
+      "imp": true,
+      "id": "d41856f1-3835-452c-8f2e-e53fa35e5726",
+      "mem": false
     },
     {
       "k": "焼きます",
@@ -1790,7 +2296,9 @@
       "r": "굽다",
       "km": "불사를 소",
       "ex": "魚を 焼きます。",
-      "imp": true
+      "imp": true,
+      "id": "3edebd05-ae9f-45d3-91fd-0fda03e8b843",
+      "mem": false
     },
     {
       "k": "蒸します",
@@ -1798,14 +2306,18 @@
       "r": "찌다",
       "km": "찔 증",
       "ex": "肉まんを 蒸します。",
-      "imp": true
+      "imp": true,
+      "id": "3edef7f0-703b-4a36-b63f-6b410e3f8a31",
+      "mem": false
     },
     {
       "k": "ゆでます",
       "h": "ゆでます",
       "r": "삶다",
       "ex": "枝豆を ゆでます。",
-      "imp": true
+      "imp": true,
+      "id": "0d675029-f3b7-47d3-adb6-27ceb8adb4d0",
+      "mem": false
     },
     {
       "k": "煮ます",
@@ -1813,41 +2325,53 @@
       "r": "끓이다",
       "km": "삶을 자",
       "ex": "煮込みます。 오래끓이다.",
-      "imp": true
+      "imp": true,
+      "id": "b598bffd-851f-45fd-92a3-6a7488fb9127",
+      "mem": false
     },
     {
       "k": "取れます",
       "h": "とれます",
       "r": "(피곤이 )사라지다",
       "km": "가질취",
-      "imp": true
+      "imp": true,
+      "id": "6a5a9598-7812-4d8d-9835-81b75eede63e",
+      "mem": false
     },
     {
       "k": "体操",
       "h": "たいそう",
       "r": "체조",
       "km": "몸 체,잡을  조",
-      "imp": true
+      "imp": true,
+      "id": "38a028aa-3f9a-43b7-b2ae-d56c5fb99e93",
+      "mem": false
     },
     {
       "k": "筋肉",
       "h": "きんにく",
       "r": "근육",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "45ced702-0997-49be-8005-2764075a64af",
+      "mem": false
     },
     {
       "k": "量",
       "h": "りょう",
       "r": "분량을 되는 용기.",
       "km": "헤아릴 량(양)",
-      "imp": true
+      "imp": true,
+      "id": "3b826282-b351-4d4f-b748-5868ca1966c6",
+      "mem": false
     },
     {
       "k": "伸ばします",
       "h": "のばします",
       "r": "펴다. 늘리다. 곧바르게 하다",
-      "imp": true
+      "imp": true,
+      "id": "de88d660-efa2-4812-94ae-cd66c2b28b38",
+      "mem": false
     },
     {
       "k": "息",
@@ -1855,7 +2379,9 @@
       "r": "숨",
       "km": "쉴 식",
       "ex": "息を吐きます/ いきをはきます",
-      "imp": true
+      "imp": true,
+      "id": "92a41545-524e-4e48-b7b0-35d1047fbe92",
+      "mem": false
     },
     {
       "k": "踏切",
@@ -1863,7 +2389,9 @@
       "r": "건널목",
       "km": ",끊을절",
       "ex": "railroad crossing",
-      "imp": true
+      "imp": true,
+      "id": "0ecd3cc7-597e-4a00-bbe7-6bb74fbfc724",
+      "mem": false
     },
     {
       "k": "炒めます",
@@ -1871,7 +2399,9 @@
       "r": "볶다",
       "km": "볶을 초",
       "ex": "肉と野菜を炒めます。",
-      "imp": true
+      "imp": true,
+      "id": "d57bbe35-f80e-4924-8f0d-c46a427a25a4",
+      "mem": false
     },
     {
       "k": "揚げます",
@@ -1879,7 +2409,9 @@
       "r": "튀기다",
       "km": "날릴 양",
       "ex": "天ぷらを 揚げます。",
-      "imp": true
+      "imp": true,
+      "id": "ea8141ab-5f5f-43b6-b3dd-dba91f64b954",
+      "mem": false
     },
     {
       "k": "微塵切り",
@@ -1888,7 +2420,9 @@
       "km": "작을 미,티끌진,끊을절",
       "ex": "みじん切りにする . 다진다.",
       "kimp": "",
-      "imp": true
+      "imp": true,
+      "id": "2e183e41-a582-4104-be13-fc062bd3ab35",
+      "mem": false
     },
     {
       "k": "細かい",
@@ -1896,14 +2430,18 @@
       "r": "잘다.",
       "km": "細かく切る",
       "ex": "細かく切る 잘게 썰다.",
-      "imp": true
+      "imp": true,
+      "id": "e0c6c650-10d4-429a-931d-2172e2926cb8",
+      "mem": false
     },
     {
       "k": "近所",
       "h": "きんじょ",
       "r": "근처, 근방",
       "km": "가까울 근,바 소",
-      "imp": true
+      "imp": true,
+      "id": "bea1d108-4fee-4052-87c9-356e8582116c",
+      "mem": false
     },
     {
       "k": "遠慮ください",
@@ -1911,7 +2449,9 @@
       "r": "사양,삼가해 주세요.",
       "km": "멀 원,생각할 려",
       "ex": "この席での飲食はご遠慮ください。",
-      "imp": true
+      "imp": true,
+      "id": "b7009109-6f26-4021-8149-36fe9f2789c2",
+      "mem": false
     },
     {
       "k": "替える",
@@ -1919,28 +2459,36 @@
       "r": "바꾸다",
       "km": "바꿀체",
       "ex": "チャンネルを替えます 채널을 바꿉니다",
-      "imp": true
+      "imp": true,
+      "id": "6bc66768-4535-4da6-96f3-81cc85ad9ba3",
+      "mem": false
     },
     {
       "k": "商店街",
       "h": "しょうてんがい",
       "r": "상점가",
       "km": "장사상,가게점,거리가",
-      "imp": true
+      "imp": true,
+      "id": "8b216957-a015-4afb-9d8f-a292444cf1e0",
+      "mem": false
     },
     {
       "k": "看板",
       "h": "かんばん",
       "r": "간판, signboard",
       "km": "볼간,널판",
-      "imp": true
+      "imp": true,
+      "id": "31fd48a4-cfae-42f2-a48c-4a60aec14393",
+      "mem": false
     },
     {
       "k": "取り替えます",
       "h": "とりかえます",
       "r": "바꾸다, 교환하다,(다른 것으로) 갈다, 교체하다.",
       "km": "가질취,바꿀체",
-      "imp": true
+      "imp": true,
+      "id": "09d9d56c-dacd-4446-b0b9-b3f7b6643045",
+      "mem": false
     },
     {
       "k": "合います",
@@ -1948,14 +2496,18 @@
       "r": "맞다",
       "km": "합할합",
       "ex": "1.(두 가지 이상의 것이) 합쳐지다, 합류하다.\n2.조화를 이루다, 적합하다.",
-      "imp": true
+      "imp": true,
+      "id": "bc19cab7-b836-4dc3-9f33-0c26c6cfea1b",
+      "mem": false
     },
     {
       "k": "千円札",
       "h": "せんえんさつ",
       "r": "천엔권, 지폐",
       "km": ",,편지찰",
-      "imp": true
+      "imp": true,
+      "id": "97731172-edd1-40d9-b571-ac37d0a18e77",
+      "mem": false
     },
     {
       "k": "両替",
@@ -1963,42 +2515,54 @@
       "r": "환전하다. 돈을바꾸다",
       "km": "두량,바꿀체",
       "ex": "환전(換錢), 돈을 바꿈.",
-      "imp": true
+      "imp": true,
+      "id": "e34d7126-27ab-4131-82b7-5ad704abcde1",
+      "mem": false
     },
     {
       "k": "理由",
       "h": "りゆう",
       "r": "이유",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "ed98603f-fecf-4db1-b0b0-da5e1607b03e",
+      "mem": false
     },
     {
       "k": "～倍",
       "h": "ばい",
       "r": "~배 (곱절)",
       "km": "곱 배",
-      "imp": true
+      "imp": true,
+      "id": "52bf96cf-24c7-4b4f-a842-f8546c140f63",
+      "mem": false
     },
     {
       "k": "値段",
       "h": "ねだん",
       "r": "가격, 값",
       "km": "값치,층계단",
-      "imp": true
+      "imp": true,
+      "id": "f1ddff4c-c2e9-420a-8b3e-4988a54c4345",
+      "mem": false
     },
     {
       "k": "品物",
       "h": "しなもの",
       "r": "물건, 물품",
       "km": "믈건품,물건물",
-      "imp": true
+      "imp": true,
+      "id": "e5813e9a-826b-4177-96c1-b91df8e94044",
+      "mem": false
     },
     {
       "k": "配達",
       "h": "はいたつ",
       "r": "배달",
       "km": "나눌배,통달할달",
-      "imp": true
+      "imp": true,
+      "id": "72286e51-3083-4070-ba68-574fc17abf48",
+      "mem": false
     },
     {
       "k": "煙",
@@ -2006,21 +2570,27 @@
       "r": "연기",
       "km": "연기연",
       "ex": "焼き鳥は美味しいけど、、煙はいやだ。\n야키토리는 맛있지만 연기는 싫어",
-      "imp": true
+      "imp": true,
+      "id": "0a774878-dc7a-452c-8e02-e92e3381d196",
+      "mem": false
     },
     {
       "k": "火事",
       "h": "かじ",
       "r": "화재",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "09920f18-53a4-414a-b979-735efd4dc1e1",
+      "mem": false
     },
     {
       "k": "屋上",
       "h": "おくじょう",
       "r": "옥상",
       "km": "집옥,",
-      "imp": false
+      "imp": false,
+      "id": "d454df32-69ee-41dd-9270-3556f0770c37",
+      "mem": false
     },
     {
       "k": "消防車",
@@ -2028,34 +2598,44 @@
       "r": "소방차",
       "km": "사라질소,막을방,수레차",
       "ex": "어젯밤에 난니가 미워졌어",
-      "imp": true
+      "imp": true,
+      "id": "1ada6d30-7d83-46f7-a52c-05802fb80c91",
+      "mem": false
     },
     {
       "k": "席",
       "h": "せき",
       "r": "자리",
       "km": "자리석",
-      "imp": true
+      "imp": true,
+      "id": "1cf8b731-0a78-40df-b796-663d96975394",
+      "mem": false
     },
     {
       "k": "最安値",
       "h": "さいやすね",
       "r": "최저가",
       "km": "가장최,편안안,값치",
-      "imp": true
+      "imp": true,
+      "id": "d30a7649-29c2-4efd-a47d-6890a56a5461",
+      "mem": false
     },
     {
       "k": "魚介類",
       "h": "ぎょかいるい",
       "r": "어패류",
-      "km": "물고기어,낄개,무리류"
+      "km": "물고기어,낄개,무리류",
+      "id": "cf81d191-0288-4bb4-ae53-01c47cad4b76",
+      "mem": false
     },
     {
       "k": "申し込む",
       "h": "もうしこむ",
       "r": "신청하다",
       "km": "납신,담을입",
-      "imp": true
+      "imp": true,
+      "id": "c3806d6a-ca05-428a-84aa-56a78193a395",
+      "mem": false
     },
     {
       "k": "真っ暗",
@@ -2063,21 +2643,27 @@
       "r": "새까만",
       "km": "참진,어두울암",
       "ex": "真っ赤　まっか 새빨간\n真白　ましろ 새하얀",
-      "imp": true
+      "imp": true,
+      "id": "e7abdef1-1288-4cc7-8796-e5a90a913587",
+      "mem": false
     },
     {
       "k": "研修",
       "h": "けんしゅう",
       "r": "연수",
       "km": "갈연,닦을수",
-      "imp": true
+      "imp": true,
+      "id": "1046b14f-75c5-4b1e-9d2a-cc4dfb7ae464",
+      "mem": false
     },
     {
       "k": "説明書",
       "h": "せつめいしょ",
       "r": "설명서",
       "km": "말씀설,,글서",
-      "imp": true
+      "imp": true,
+      "id": "977b3c91-f7a6-47cb-a3cc-88da94347cc5",
+      "mem": false
     },
     {
       "k": "開ける",
@@ -2085,7 +2671,9 @@
       "r": "열다",
       "km": "열개",
       "ex": "窓を開けてくれ！창문열어줘",
-      "imp": true
+      "imp": true,
+      "id": "290d5fbe-489b-46ab-bc32-6d26edf3623c",
+      "mem": false
     },
     {
       "k": "開く",
@@ -2093,103 +2681,133 @@
       "r": "열리다",
       "km": "열개",
       "ex": "ドアが開きます。문이 열립니다",
-      "imp": true
+      "imp": true,
+      "id": "abf6f7b0-1a61-43b7-8b9c-99a05eee996e",
+      "mem": false
     },
     {
       "k": "文章",
       "h": "ぶんしょう",
       "r": "문장",
       "km": "글월문,글장",
-      "imp": true
+      "imp": true,
+      "id": "d180334a-676d-4332-b79f-3e9a17c73906",
+      "mem": false
     },
     {
       "k": "書類",
       "h": "しょるい",
       "r": "서류",
       "km": "글서,무리류",
-      "imp": true
+      "imp": true,
+      "id": "621f05ea-75ae-485e-be81-0eed2f55e09c",
+      "mem": false
     },
     {
       "k": "作曲",
       "h": "さっきょく",
       "r": "작곡",
       "km": ",굽을곡",
-      "imp": true
+      "imp": true,
+      "id": "192a71f6-2d71-4020-8c3a-e22322a3feb8",
+      "mem": false
     },
     {
       "k": "わたあめ",
       "h": "",
       "r": "솜사탕",
-      "imp": true
+      "imp": true,
+      "id": "9fa423cf-7b54-4115-9461-d8cf6ec98efe",
+      "mem": false
     },
     {
       "k": "大体",
       "h": "だいたい",
       "r": "대체로",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "fdcb265d-724b-4736-b6b4-88debc20fb51",
+      "mem": false
     },
     {
       "k": "改札口",
       "h": "かいさつぐち",
       "r": "개찰구",
       "km": "고칠개,편지찰,",
-      "imp": true
+      "imp": true,
+      "id": "c48c86db-b644-40e5-be4b-b0ce6163667a",
+      "mem": false
     },
     {
       "k": "作文",
       "h": "さくぶん",
       "r": "작문",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "88173109-bb6b-4a1b-86e0-86997de58de7",
+      "mem": false
     },
     {
       "k": "横断歩道",
       "h": "おうだんほどう",
       "r": "횡단보도",
       "km": "가로횡,끊을단,,",
-      "imp": true
+      "imp": true,
+      "id": "fc0182dd-f185-4d05-bcea-3b1b40583b20",
+      "mem": false
     },
     {
       "k": "やっと",
       "h": "",
       "r": "겨우 간신히",
-      "imp": true
+      "imp": true,
+      "id": "2e397e86-ada4-44a9-b40e-358fc268ec9b",
+      "mem": false
     },
     {
       "k": "誘う",
       "h": "さそう",
       "r": "권하다",
       "km": "꾈유",
-      "imp": true
+      "imp": true,
+      "id": "7c144067-2850-42f4-875e-99f90ed808e2",
+      "mem": false
     },
     {
       "k": "治る",
       "h": "なおる",
       "r": "회복하다",
       "km": "다스릴치",
-      "imp": true
+      "imp": true,
+      "id": "2480a125-6511-4ae0-9a1b-e089b6e9dc5e",
+      "mem": false
     },
     {
       "k": "匂い",
       "h": "におい",
       "r": "냄새",
       "km": "향내내",
-      "imp": true
+      "imp": true,
+      "id": "d1d6a3f7-1eb1-46e7-8b9d-c6dacd0679a2",
+      "mem": false
     },
     {
       "k": "用事",
       "h": "ようじ",
       "r": "용무 볼일",
       "km": ",",
-      "imp": true
+      "imp": true,
+      "id": "f1962821-067a-46ca-80ee-5370d46b50da",
+      "mem": false
     },
     {
       "k": "再来年",
       "h": "さらいねん",
       "r": "내후년",
       "km": "두재,,",
-      "imp": true
+      "imp": true,
+      "id": "8554275d-60b6-43b4-8246-91884212248c",
+      "mem": false
     },
     {
       "k": "似る",
@@ -2197,21 +2815,27 @@
       "r": "닮다",
       "km": "닮을사",
       "ex": "似ている",
-      "imp": true
+      "imp": true,
+      "id": "4a91e42d-7509-48b1-aac4-f4466682d326",
+      "mem": false
     },
     {
       "k": "服装",
       "h": "ふくそう",
       "r": "복장",
       "km": "옷복,꾸밀장",
-      "imp": true
+      "imp": true,
+      "id": "1ec6bfc1-ff7f-453c-ba83-d070dce25423",
+      "mem": false
     },
     {
       "k": "集合",
       "h": "しゅうごう",
       "r": "집합",
       "km": "모을집,합할합",
-      "imp": true
+      "imp": true,
+      "id": "68579900-204f-4d9c-a7a5-8dd068838b1d",
+      "mem": false
     },
     {
       "k": "集まる",
@@ -2219,55 +2843,71 @@
       "r": "모이다",
       "km": "모을집",
       "kimp": "集",
-      "imp": true
+      "imp": true,
+      "id": "3d6f13b0-83e8-4a03-9261-2e59f8897d78",
+      "mem": false
     },
     {
       "k": "お知らせ",
       "h": "おしらせ",
       "r": "공지",
       "km": "알지",
-      "imp": true
+      "imp": true,
+      "id": "9fd0e763-3d8c-4739-acdc-de822a0184d9",
+      "mem": false
     },
     {
       "k": "レジ",
       "h": "",
       "r": "계산대",
-      "imp": true
+      "imp": true,
+      "id": "e45f5f3a-7efc-4184-875b-87a5dcc4fcfb",
+      "mem": false
     },
     {
       "k": "昼寝",
       "h": "ひるね",
       "r": "낮잠",
       "km": "낮주,잠잘침",
-      "imp": true
+      "imp": true,
+      "id": "343bee20-fc87-4b99-a6bc-a8ef7d736912",
+      "mem": false
     },
     {
       "k": "遅い",
       "h": "おそい",
       "r": "늦다",
       "km": "늦을지",
-      "imp": true
+      "imp": true,
+      "id": "906c1d14-c81e-44d1-a23e-cce0ae22520e",
+      "mem": false
     },
     {
       "k": "必ず",
       "h": "かならず",
       "r": "반드시",
       "km": "반드시필",
-      "imp": true
+      "imp": true,
+      "id": "dc0e88e1-9d19-463e-a51b-0a9dba8f48bb",
+      "mem": false
     },
     {
       "k": "着替える",
       "h": "きがえる",
       "r": "옷갈아입다",
       "km": "붙을착,바꿀체",
-      "imp": true
+      "imp": true,
+      "id": "1c135ef0-1962-4813-86e9-d1b4de543f95",
+      "mem": false
     },
     {
       "k": "水筒",
       "h": "すいとう",
       "r": "물통",
       "km": ",통통",
-      "imp": true
+      "imp": true,
+      "id": "99209c73-a904-4abb-86ed-56c71999ea28",
+      "mem": false
     },
     {
       "k": "片付ける",
@@ -2275,63 +2915,81 @@
       "r": "정리하다",
       "km": "조각편,부칠부",
       "ex": "食器を片付ける 식기를정리하다",
-      "imp": true
+      "imp": true,
+      "id": "a62b2f80-633d-4a8a-80e8-8d80f4fc8646",
+      "mem": false
     },
     {
       "k": "駐車場",
       "h": "ちゅうしゃじょう",
       "r": "주차장",
       "km": "머무를주,수레차,마당장",
-      "imp": true
+      "imp": true,
+      "id": "e7c23eb3-8d0e-4d9d-b65a-38d0ceed360e",
+      "mem": false
     },
     {
       "k": "広場",
       "h": "ひろば",
       "r": "광장",
       "km": "넓을광,마당장",
-      "imp": true
+      "imp": true,
+      "id": "cb28dc1a-e661-4b1d-8852-6a8dcfad523c",
+      "mem": false
     },
     {
       "k": "現金",
       "h": "げんきん",
       "r": "현금",
       "km": "나타날현,",
-      "imp": true
+      "imp": true,
+      "id": "56f9cbbc-96d4-4cef-9d8b-49a18a0134ca",
+      "mem": false
     },
     {
       "k": "小説",
       "h": "しょうせつ",
       "r": "소설",
       "km": ",말씀설",
-      "imp": false
+      "imp": false,
+      "id": "34bd3384-1d94-4b22-b580-e95a001b4012",
+      "mem": false
     },
     {
       "k": "受け取る",
       "h": "うけとる",
       "r": "수령하다",
       "km": "받을수,가질취",
-      "imp": true
+      "imp": true,
+      "id": "33e8647f-af1f-4728-a39f-d3860e95c6d6",
+      "mem": false
     },
     {
       "k": "受ける",
       "h": "うける",
       "r": "받다",
       "km": "받을수",
-      "imp": true
+      "imp": true,
+      "id": "84062949-0231-4949-a098-b68ec884337e",
+      "mem": false
     },
     {
       "k": "歴史",
       "h": "れきし",
       "r": "역사",
       "km": "지낼력,사기사",
-      "imp": true
+      "imp": true,
+      "id": "cfe4a3e7-d456-4137-b7c5-836ec27d6a73",
+      "mem": false
     },
     {
       "k": "見付ける",
       "h": "みつける",
       "r": "찾아내다",
       "km": "볼견,부칠부",
-      "imp": true
+      "imp": true,
+      "id": "be1d8c29-b54a-43c8-b5ed-49527c9f0c41",
+      "mem": false
     },
     {
       "k": "宅配",
@@ -2339,174 +2997,226 @@
       "r": "택배",
       "km": "댁댁,나눌배",
       "ex": "宅配を預けます。택배를 맡기다",
-      "imp": true
+      "imp": true,
+      "id": "abd75cf7-3196-4248-9fde-c13e7aa3f716",
+      "mem": false
     },
     {
       "k": "芝生",
       "h": "しばふ",
       "r": "잔디",
       "km": "지초지,날생",
-      "imp": false
+      "imp": false,
+      "id": "ced02aca-652d-4646-8bbe-c99704015444",
+      "mem": false
     },
     {
       "k": "夜景",
       "h": "やけい",
       "r": "야경",
       "km": "밤야,볕경",
-      "imp": true
+      "imp": true,
+      "id": "63e26f0b-74f1-4f0c-8e2c-22c51c5d5799",
+      "mem": false
     },
     {
       "k": "預ける",
       "h": "あずける",
       "r": "맡기다",
       "km": "맡길예",
-      "imp": true
+      "imp": true,
+      "id": "81fb591e-ba87-43aa-baa6-a4b0e40828c6",
+      "mem": false
     },
     {
       "k": "美容師",
       "h": "びようし",
       "r": "미용사",
       "km": ",얼굴용,스승사",
-      "imp": true
+      "imp": true,
+      "id": "4a219e6b-095d-49a9-bdd0-49b0364ce891",
+      "mem": false
     },
     {
       "k": "通訳",
       "h": "つうやく",
       "r": "통역",
       "km": "통할통,통변할역",
-      "imp": true
+      "imp": true,
+      "id": "0b4877d4-dc6a-476c-80c1-fe577e20d62d",
+      "mem": false
     },
     {
       "k": "面接",
       "h": "めんせつ",
       "r": "면접",
       "km": "낯면,이을접",
-      "imp": true
+      "imp": true,
+      "id": "70268fdb-7e84-4103-8a16-9ee87c218e37",
+      "mem": false
     },
     {
       "k": "楽器",
       "h": "がっき",
       "r": "악기",
       "km": "즐길락,그릇기",
-      "imp": true
+      "imp": true,
+      "id": "91bd126a-420b-4a92-9fce-2522e1c4a599",
+      "mem": false
     },
     {
       "k": "日常会話",
       "h": "にちじょうかいわ",
       "r": "일상대화",
       "km": ",떳떳할상,모을회,말씀화",
-      "imp": true
+      "imp": true,
+      "id": "f62f3cec-cc52-42db-9def-8bb17873af22",
+      "mem": false
     },
     {
       "k": "自分で",
       "h": "じぶんで",
       "r": "스스로",
-      "km": "스스로자,나눌분"
+      "km": "스스로자,나눌분",
+      "id": "436cb913-bb23-46c2-adf1-6dcfcf842036",
+      "mem": false
     },
     {
       "k": "払う",
       "h": "はらう",
       "r": "지불하다",
       "km": "떨칠부",
-      "imp": true
+      "imp": true,
+      "id": "a5101ba0-f362-4b4c-8342-3e05b5f85a94",
+      "mem": false
     },
     {
       "k": "渡す",
       "h": "わたす",
       "r": "건네주다",
       "km": "건널도",
-      "imp": true
+      "imp": true,
+      "id": "a3adc733-d841-47f1-bdbe-8581fb380a39",
+      "mem": false
     },
     {
       "k": "残業",
       "h": "ざんぎょう",
       "r": "잔업 야근",
-      "km": "해칠잔,"
+      "km": "해칠잔,",
+      "id": "1d60286d-309d-4897-af9e-452e2abd7642",
+      "mem": false
     },
     {
       "k": "苦手",
       "h": "にがて",
       "r": "잘하지못함. 싫어함",
       "km": "쓸고,",
-      "imp": true
+      "imp": true,
+      "id": "79dc5c78-6637-4ce7-a865-6c9b75b59899",
+      "mem": false
     },
     {
       "k": "毎月",
       "h": "まいつき",
       "r": "매달",
       "km": "매양매,",
-      "imp": true
+      "imp": true,
+      "id": "92f866fd-f920-4d0c-a571-93ef9d4ef417",
+      "mem": false
     },
     {
       "k": "ひとりぐらし",
       "h": "",
-      "r": "자취"
+      "r": "자취",
+      "id": "a9000ec0-6df2-44c7-b683-e35745fcb020",
+      "mem": false
     },
     {
       "k": "廊下",
       "h": "ろうか",
       "r": "복도",
       "km": "사랑채랑,",
-      "imp": true
+      "imp": true,
+      "id": "bb4f0b0a-cfbe-437c-bb37-99639b95de79",
+      "mem": false
     },
     {
       "k": "脱ぐ",
       "h": "ぬぐ",
       "r": "벗다",
       "km": "벗을탈",
-      "imp": false
+      "imp": false,
+      "id": "6e4cb155-eef2-4437-a379-4afa13a89c2a",
+      "mem": false
     },
     {
       "k": "歯医者",
       "h": "はいしゃ",
       "r": "치과의사",
-      "km": "이치,의원의,"
+      "km": "이치,의원의,",
+      "id": "194af8e7-768f-4810-8943-6f78e4523272",
+      "mem": false
     },
     {
       "k": "喜ぶ",
       "h": "よろこぶ",
       "r": "기뻐하다",
       "km": "기쁠희",
-      "imp": true
+      "imp": true,
+      "id": "f04a6cfc-0fd0-43e4-9624-7e146cacd7d0",
+      "mem": false
     },
     {
       "k": "お年寄り",
       "h": "おとしより",
       "r": "노인",
       "km": ",부칠기",
-      "imp": true
+      "imp": true,
+      "id": "a1265509-d012-4409-82e5-b0072a2ef93c",
+      "mem": false
     },
     {
       "k": "時給",
       "h": "じきゅう",
       "r": "시급",
       "km": "때시,줄급",
-      "imp": true
+      "imp": true,
+      "id": "1a51c9ec-dae1-439f-88f2-88b37567946f",
+      "mem": false
     },
     {
       "k": "左右",
       "h": "さゆう",
       "r": "좌우",
-      "km": ","
+      "km": ",",
+      "id": "7c0fca2f-ab52-4b1e-b6e3-363a330489c2",
+      "mem": false
     },
     {
       "k": "今晩",
       "h": "こんばん",
       "r": "오늘밤",
-      "km": "이제금,늦을만"
+      "km": "이제금,늦을만",
+      "id": "a9be5b94-f4fa-427f-b5df-4fa42e7eaec1",
+      "mem": false
     },
     {
       "k": "横になる",
       "h": "よこになる",
       "r": "눕다",
       "km": "가로횡",
-      "imp": false
+      "imp": false,
+      "id": "e7503466-026d-4598-8352-5630b19d155e",
+      "mem": false
     },
     {
       "k": "",
       "h": "かまいません。",
       "r": "상관없어요",
-      "imp": true
+      "imp": true,
+      "id": "c7205ea5-5a55-4537-aebc-49c007b3c7d5",
+      "mem": false
     },
     {
       "k": "曲がる",
@@ -2514,7 +3224,9 @@
       "r": "방향을틀다",
       "km": "굽을곡",
       "ex": "右に曲がります。\n오른쪽으로 돕니다.(우회전)",
-      "imp": true
+      "imp": true,
+      "id": "76080c75-8986-4950-8e88-a0d13d223b67",
+      "mem": false
     },
     {
       "k": "都合",
@@ -2522,13 +3234,17 @@
       "r": "형편 사정",
       "km": "도읍도,합할합",
       "ex": "都合が良ければ、\n一緒にランチはいかがですか\n사정이 괜찮다면 함께 런치 어때요?",
-      "imp": true
+      "imp": true,
+      "id": "3eb90851-0cc3-4d24-8539-23d284f592e5",
+      "mem": false
     },
     {
       "k": "太る",
       "h": "ふとる",
       "r": "살찌다",
-      "imp": true
+      "imp": true,
+      "id": "8a537ed8-ccdd-4cb7-b3ed-1d8bdbc29dc3",
+      "mem": false
     },
     {
       "k": "痩せる",
@@ -2536,7 +3252,9 @@
       "r": "살빠지다",
       "km": "파리할수",
       "ex": "以前太っていたが、\n今は運動のおかげで痩せた\n예전에 살쪘었는데, 지금은 운동 덕에 살빠졌다.",
-      "imp": true
+      "imp": true,
+      "id": "e5ebc19a-63c8-4bce-bfc6-7ab7f9bf22fd",
+      "mem": false
     },
     {
       "k": "消える",
@@ -2544,49 +3262,65 @@
       "r": "꺼지다",
       "km": "사라질소",
       "ex": "エアコンはすでに消えている\n에어컨은 이미 꺼져있다",
-      "imp": true
+      "imp": true,
+      "id": "8bd1726c-0cdb-4564-b938-d936fc7dd579",
+      "mem": false
     },
     {
       "k": "祝日",
       "h": "しゅくじつ",
       "r": "축일 공휴일",
-      "km": "빌축,"
+      "km": "빌축,",
+      "id": "684bcb92-d75f-4c6e-80e2-b3f2142bb14d",
+      "mem": false
     },
     {
       "k": "休日",
       "h": "きゅうじつ",
       "r": "휴일",
-      "km": "쉴휴,"
+      "km": "쉴휴,",
+      "id": "337f7d99-9778-4041-9b6a-43e8f7d780fc",
+      "mem": false
     },
     {
       "k": "平日",
       "h": "へいじつ",
       "r": "평일",
-      "km": "평평할평,"
+      "km": "평평할평,",
+      "id": "b0590c76-2567-44ab-97e0-b9d14be04f55",
+      "mem": false
     },
     {
       "k": "処方せん",
       "h": "しょほうせん",
       "r": "처방전",
-      "km": "곳처,모방"
+      "km": "곳처,모방",
+      "id": "442e0b66-a01d-4894-bcb8-08f9b397b33a",
+      "mem": false
     },
     {
       "k": "故障する",
       "h": "こしょうする",
       "r": "고장나다",
-      "km": "연고고,막을장"
+      "km": "연고고,막을장",
+      "id": "e1176b20-e94a-4d4b-9d8d-707609e18e49",
+      "mem": false
     },
     {
       "k": "受付",
       "h": "うけつけ",
       "r": "접수",
-      "km": ","
+      "km": ",",
+      "id": "d078979d-4082-4f7c-bf1b-d7cd0ad00d5d",
+      "mem": false
     },
     {
       "k": "生年月日",
       "h": "せいねんがっぴ",
       "r": "생년월일",
-      "km": ",,,"
+      "km": ",,,",
+      "id": "03a42ff2-283b-4abe-a591-94d18aa4cd90",
+      "mem": false
     },
     {
       "k": "消す",
@@ -2594,7 +3328,9 @@
       "r": "지우다 끄다",
       "km": "사라질소",
       "ex": "エアコン消して！에어컨 꺼!",
-      "imp": true
+      "imp": true,
+      "id": "64679616-8792-4bd5-9dac-2d5794b6f49f",
+      "mem": false
     }
   ],
   "memorized": [
