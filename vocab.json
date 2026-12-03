@@ -40,7 +40,7 @@
       "mem": true,
       "notes": "",
       "r": "자세[태세]를 갖추다, 경계하며 대하다.",
-      "imp": true
+      "imp": false
     },
     {
       "ex": "",
@@ -5810,5 +5810,5 @@
     false,
     false
   ],
-  "savedAt": 1796297761952
+  "savedAt": 1796298372424
 }
