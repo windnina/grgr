@@ -2,15 +2,17 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject var store: VocabStore
+    @EnvironmentObject var tabBarState: TabBarStateManager
 
     @State private var token = ""
     @State private var owner = ""
     @State private var repo = ""
     @State private var googleTtsKey = ""
-    @State private var showToken = false
     @State private var showTtsKey = false
     @State private var isSyncing = false
     @State private var syncResult: SyncResult? = nil
+    @State private var toastMessage: String? = nil
+
 
     enum SyncResult {
         case success(String)
@@ -27,129 +29,163 @@ struct SettingsView: View {
         !repo.trimmingCharacters(in: .whitespaces).isEmpty
     }
 
+    private var userInitials: String {
+        store.settings.currentUser == "kony" ? "kony" : "YD"
+    }
+
     var body: some View {
         NavigationStack {
-            Form {
-                // Status
-                Section {
-                    HStack {
-                        Text("연동 상태")
+            ZStack(alignment: .top) {
+                // ── 스크롤 콘텐츠 ──────────────────────────────
+                ScrollView {
+                    // 타이틀 행 (다른 탭과 동일)
+                    HStack(alignment: .center) {
+                        Text("설정")
+                            .font(.system(size: 34, weight: .bold))
                         Spacer()
-                        if store.settings.isConfigured {
-                            Label("연결됨", systemImage: "checkmark.circle.fill")
-                                .foregroundStyle(.green)
-                                .font(.subheadline)
-                        } else {
-                            Label("미설정", systemImage: "exclamationmark.circle.fill")
-                                .foregroundStyle(.orange)
-                                .font(.subheadline)
-                        }
+                        userProfileMenu
                     }
-                } header: {
-                    Text("GitHub")
-                }
+                    .padding(.horizontal, 16)
+                    .padding(.top, 6)
+                    .padding(.bottom, 8)
 
-                // Credentials
-                Section {
-                    HStack {
-                        Group {
-                            if showToken {
-                                TextField("Personal Access Token", text: $token)
-                            } else {
-                                SecureField("Personal Access Token", text: $token)
-                            }
-                        }
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
-
-                        Button {
-                            showToken.toggle()
-                        } label: {
-                            Image(systemName: showToken ? "eye.slash" : "eye")
-                                .foregroundStyle(.secondary)
-                        }
-                        .buttonStyle(.plain)
-                    }
-
-                    TextField("Owner (유저명 또는 조직명)", text: $owner)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
-
-                    TextField("Repository 이름", text: $repo)
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
-                } header: {
-                    Text("계정 정보")
-                } footer: {
-                    Text("github.com/[owner]/[repo] 형식으로 입력하세요")
-                }
-
-                // Google TTS
-                Section {
-                    HStack {
-                        Group {
-                            if showTtsKey {
-                                TextField("API Key", text: $googleTtsKey)
-                            } else {
-                                SecureField("API Key", text: $googleTtsKey)
-                            }
-                        }
-                        .autocorrectionDisabled()
-                        .textInputAutocapitalization(.never)
-
-                        Button {
-                            showTtsKey.toggle()
-                        } label: {
-                            Image(systemName: showTtsKey ? "eye.slash" : "eye")
-                                .foregroundStyle(.secondary)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                } header: {
-                    Text("Google TTS (선택)")
-                } footer: {
-                    Text("입력 시 자연스러운 Neural 음성으로 재생. 미입력 시 기기 기본 음성 사용.")
-                }
-
-                // Save & Sync
-                Section {
-                    Button(action: saveAndSync) {
+                    // Status
+                    settingsSection(header: "GitHub") {
                         HStack {
+                            Text("연동 상태")
                             Spacer()
-                            if isSyncing {
-                                ProgressView().padding(.trailing, 6)
-                                Text("동기화 중…")
+                            if store.settings.isConfigured {
+                                Label("연결됨", systemImage: "checkmark.circle.fill")
+                                    .foregroundStyle(.green)
+                                    .font(.subheadline)
                             } else {
-                                Text("저장 및 동기화")
-                                    .fontWeight(.semibold)
+                                Label("미설정", systemImage: "exclamationmark.circle.fill")
+                                    .foregroundStyle(.orange)
+                                    .font(.subheadline)
                             }
-                            Spacer()
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                    }
+
+                    // Credentials
+                    settingsSection(header: "계정 정보", footer: "github.com/[owner]/[repo] 형식으로 입력하세요") {
+                        Group {
+                            // 토큰: 편집 중에만 보임, 저장 후 마스킹, 복사 불가
+                            tokenField
+
+                            Divider().padding(.leading, 16)
+
+                            TextField("Owner (유저명 또는 조직명)", text: $owner)
+                                .autocorrectionDisabled()
+                                .textInputAutocapitalization(.never)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 12)
+
+                            Divider().padding(.leading, 16)
+
+                            TextField("Repository 이름", text: $repo)
+                                .autocorrectionDisabled()
+                                .textInputAutocapitalization(.never)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 12)
                         }
                     }
-                    .disabled(!canSave || isSyncing)
-                }
 
-                // Sync result
-                if let result = syncResult {
-                    Section {
-                        Label(result.message,
-                              systemImage: result.isSuccess ? "checkmark.circle.fill" : "xmark.circle.fill")
-                            .foregroundStyle(result.isSuccess ? .green : .red)
-                            .font(.subheadline)
-                    }
-                }
+                    // Google TTS
+                    settingsSection(header: "Google TTS (선택)",
+                                    footer: "입력 시 자연스러운 Neural 음성으로 재생. 미입력 시 기기 기본 음성 사용.") {
+                        HStack {
+                            Group {
+                                if showTtsKey {
+                                    TextField("API Key", text: $googleTtsKey)
+                                } else {
+                                    SecureField("API Key", text: $googleTtsKey)
+                                }
+                            }
+                            .autocorrectionDisabled()
+                            .textInputAutocapitalization(.never)
 
-                // Data stats
-                if store.settings.isConfigured {
-                    Section("데이터 현황") {
-                        stat("단어", icon: "book.fill",       count: store.words.count)
-                        stat("한자", icon: "character",        count: store.kanjis.count)
-                        stat("문장", icon: "text.bubble.fill", count: store.sentences.count)
+                            Button { showTtsKey.toggle() } label: {
+                                Image(systemName: showTtsKey ? "eye.slash" : "eye")
+                                    .foregroundStyle(.secondary)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
                     }
+
+                    // Save & Sync
+                    settingsSection(header: nil, footer: nil) {
+                        Button(action: saveAndSync) {
+                            HStack {
+                                Spacer()
+                                if isSyncing {
+                                    ProgressView().padding(.trailing, 6)
+                                    Text("동기화 중…")
+                                } else {
+                                    Text("저장 및 동기화")
+                                        .fontWeight(.semibold)
+                                }
+                                Spacer()
+                            }
+                        }
+                        .disabled(!canSave || isSyncing)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                    }
+
+                    // Sync result
+                    if let result = syncResult {
+                        settingsSection(header: nil, footer: nil) {
+                            Label(result.message,
+                                  systemImage: result.isSuccess ? "checkmark.circle.fill" : "xmark.circle.fill")
+                                .foregroundStyle(result.isSuccess ? .green : .red)
+                                .font(.subheadline)
+                                .padding(.horizontal, 16)
+                                .padding(.vertical, 12)
+                        }
+                    }
+
+                    // Data stats
+                    if store.settings.isConfigured {
+                        settingsSection(header: "데이터 현황", footer: nil) {
+                            Group {
+                                statRow("단어", icon: "book.fill",       count: store.words.count)
+                                Divider().padding(.leading, 16)
+                                statRow("한자", icon: "character",        count: store.kanjis.count)
+                                Divider().padding(.leading, 16)
+                                statRow("문장", icon: "text.bubble.fill", count: store.sentences.count)
+                            }
+                        }
+                    }
+
+                    Spacer(minLength: 32)
+                }
+                .onScrollGeometryChange(for: Double.self, of: { $0.contentOffset.y }) { old, new in
+                    if new > old + 10 { tabBarState.scrolledDown() }
+                    else if new < old - 10 { tabBarState.scrolledUp() }
+                }
+                .scrollDismissesKeyboard(.immediately)
+
+                // ── 유저 전환 토스트 ────────────────────────────
+                if let msg = toastMessage {
+                    Text(msg)
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(.primary)
+                        .padding(.horizontal, 20)
+                        .padding(.vertical, 10)
+                        .background(.regularMaterial, in: Capsule())
+                        .shadow(color: .black.opacity(0.12), radius: 8, y: 3)
+                        .padding(.top, 16)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .zIndex(10)
                 }
             }
-            .scrollDismissesKeyboard(.immediately)
-            .navigationTitle("설정")
+            .background(Color(.systemGroupedBackground).ignoresSafeArea())
+            .animation(.spring(response: 0.35, dampingFraction: 0.75), value: toastMessage)
+            .toolbar(.hidden, for: .navigationBar)
             .onAppear {
                 token        = store.settings.githubToken
                 owner        = store.settings.githubOwner
@@ -159,16 +195,101 @@ struct SettingsView: View {
         }
     }
 
-    // MARK: - Helpers
+    // MARK: - Token Field (항상 마스킹, 편집 가능)
 
     @ViewBuilder
-    private func stat(_ label: String, icon: String, count: Int) -> some View {
+    private var tokenField: some View {
+        SecureField("Personal Access Token", text: $token)
+            .autocorrectionDisabled()
+            .textInputAutocapitalization(.never)
+            .textSelection(.disabled)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+    }
+
+    // MARK: - User Profile Menu
+
+    private var userProfileMenu: some View {
+        Menu {
+            Section("사용자 선택") {
+                Button {
+                    switchToUser("yd", displayName: "YD")
+                } label: {
+                    Label("YD", systemImage: store.settings.currentUser == "yd" ? "checkmark" : "person")
+                }
+
+                Button {
+                    switchToUser("kony", displayName: "kony")
+                } label: {
+                    Label("kony", systemImage: store.settings.currentUser == "kony" ? "checkmark" : "person")
+                }
+            }
+        } label: {
+            Text(userInitials)
+                .font(.system(size: userInitials.count > 2 ? 11 : 14, weight: .semibold))
+                .foregroundStyle(.primary)
+                .frame(width: 36, height: 36)
+                .glassEffect(in: Circle())
+        }
+    }
+
+    // MARK: - Switch User + Toast
+
+    private func switchToUser(_ user: String, displayName: String) {
+        guard store.settings.currentUser != user else { return }
+        withAnimation { toastMessage = "\(displayName)로 전환되었습니다" }
+        Task {
+            await store.switchUser(to: user)
+            try? await Task.sleep(nanoseconds: 2_000_000_000)
+            withAnimation { toastMessage = nil }
+        }
+    }
+
+    // MARK: - Section Builder
+
+    @ViewBuilder
+    private func settingsSection<Content: View>(
+        header: String? = nil,
+        footer: String? = nil,
+        @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let header {
+                Text(header.uppercased())
+                    .font(.system(size: 12, weight: .regular))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 6)
+            }
+            VStack(spacing: 0) { content() }
+                .background(Color(.secondarySystemGroupedBackground))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+            if let footer {
+                Text(footer)
+                    .font(.system(size: 12))
+                    .foregroundStyle(.secondary)
+                    .padding(.horizontal, 16)
+                    .padding(.top, 6)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 16)
+    }
+
+    // MARK: - Stat Row
+
+    @ViewBuilder
+    private func statRow(_ label: String, icon: String, count: Int) -> some View {
         HStack {
             Label(label, systemImage: icon)
             Spacer()
             Text("\(count)개").foregroundStyle(.secondary)
         }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
     }
+
+    // MARK: - Save & Sync
 
     private func saveAndSync() {
         store.settings.githubToken  = token.trimmingCharacters(in: .whitespaces)

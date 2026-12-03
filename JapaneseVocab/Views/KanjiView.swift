@@ -9,13 +9,15 @@ struct WordDerivedKanji: Identifiable {
 
 struct KanjiView: View {
     @EnvironmentObject var store: VocabStore
+    @EnvironmentObject var tabBarState: TabBarStateManager
     @State private var showAdd = false
     @State private var searchText = ""
     @State private var showSearch = false
     @State private var filterImportant = false
+    @State private var expandedKanji: String? = nil
     @FocusState private var searchFocused: Bool
 
-    private let buttonAreaHeight: CGFloat = 60
+    private let buttonAreaHeight: CGFloat = 44
 
     private func extractKanjiChars(from text: String) -> [String] {
         var seen = Set<String>()
@@ -45,7 +47,6 @@ struct KanjiView: View {
         // 2) 단어에서 파생 — japanese 한자 추출 + kimp 명시 한자 보완
         for word in store.words {
             var chars = extractKanjiChars(from: word.japanese)
-            // japanese 가 히라가나전용일 때 kimp(중요한자 필드)로 보완
             let kimpChars = word.kimp.split(separator: ",")
                 .map { String($0).trimmingCharacters(in: .whitespaces) }
                 .filter { !$0.isEmpty }
@@ -69,7 +70,10 @@ struct KanjiView: View {
             }
         }
 
-        return map.values.sorted { $0.id < $1.id }
+        // 훈음 없는 한자 제외
+        return map.values
+            .filter { !$0.meaning.isEmpty }
+            .sorted { $0.id < $1.id }
     }
 
     var filtered: [WordDerivedKanji] {
@@ -98,7 +102,7 @@ struct KanjiView: View {
                         Spacer()
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, 2)
+                    .padding(.top, 6)
 
                     HStack(spacing: 10) {
                         FilterPill(label: "전체", count: "\(totalKanjiCount)", icon: nil, isSelected: !filterImportant) {
@@ -110,35 +114,8 @@ struct KanjiView: View {
                         Spacer()
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, 10)
+                    .padding(.top, 7)
                     .padding(.bottom, 4)
-
-                    if showSearch {
-                        HStack(spacing: 10) {
-                            HStack(spacing: 6) {
-                                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                                TextField("한자·읽기·뜻 검색", text: $searchText)
-                                    .focused($searchFocused)
-                                    .autocorrectionDisabled()
-                                    .textInputAutocapitalization(.never)
-                                if !searchText.isEmpty {
-                                    Button { searchText = "" } label: {
-                                        Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
-                                    }.buttonStyle(PressScaleStyle())
-                                }
-                            }
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 8)
-                            .background(Color(.systemGray6))
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-
-                            Button("취소") {
-                                searchText = ""; showSearch = false; searchFocused = false
-                            }.foregroundStyle(.blue).buttonStyle(PressScaleStyle())
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 8)
-                    }
 
                     if store.isLoading {
                         ProgressView("불러오는 중…").padding(.top, 60)
@@ -154,92 +131,204 @@ struct KanjiView: View {
                         )
                         .padding(.top, 40)
                     } else {
-                        LazyVStack(spacing: 0) {
+                        LazyVStack(spacing: 10) {
                             ForEach(filtered) { kanji in
-                                DerivedKanjiRow(kanji: kanji)
-                                    .padding(.horizontal, 16)
-                                Divider().padding(.leading, 84)
+                                KanjiCard(
+                                    kanji: kanji,
+                                    isExpanded: expandedKanji == kanji.id,
+                                    onTap: {
+                                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
+                                            expandedKanji = expandedKanji == kanji.id ? nil : kanji.id
+                                        }
+                                    }
+                                )
                             }
                         }
-                        .background(Color.white)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .shadow(color: .black.opacity(0.05), radius: 6, x: 0, y: 2)
                         .padding(.horizontal, 16)
                         .padding(.top, 8)
                         .padding(.bottom, 20)
                     }
                 }
+                .onScrollGeometryChange(for: Double.self, of: { $0.contentOffset.y }) { old, new in
+                    if new > old + 10 { tabBarState.scrolledDown() }
+                    else if new < old - 10 { tabBarState.scrolledUp() }
+                }
                 .refreshable {
                     await store.loadData()
                 }
 
-                // ── 고정 버튼 (우측 상단, 배경 없음) ─────────────
-                HStack {
-                    Spacer()
-                    HStack(spacing: 8) {
-                        Button {
-                            showSearch.toggle()
-                            if showSearch { searchFocused = true }
-                            else { searchText = ""; searchFocused = false }
-                        } label: {
-                            Image(systemName: "magnifyingglass")
-                                .font(.system(size: 17, weight: .medium))
-                                .foregroundStyle(.primary)
-                                .frame(width: 44, height: 44)
-                                .glassEffect(in: Circle())
-                        }
-                        .buttonStyle(PressScaleStyle())
+                // ── 고정 버튼 (우측 상단) — 검색 시 가로로 펼쳐짐 ─────────────
+                HStack(spacing: 0) {
+                    if showSearch {
+                        HStack(spacing: 10) {
+                            HStack(spacing: 6) {
+                                Image(systemName: "magnifyingglass")
+                                    .font(.system(size: 15))
+                                    .foregroundStyle(.secondary)
+                                TextField("한자·훈음 검색", text: $searchText)
+                                    .focused($searchFocused)
+                                    .autocorrectionDisabled()
+                                    .textInputAutocapitalization(.never)
+                                if !searchText.isEmpty {
+                                    Button { searchText = "" } label: {
+                                        Image(systemName: "xmark.circle.fill")
+                                            .foregroundStyle(.secondary)
+                                    }.buttonStyle(PressScaleStyle())
+                                }
+                            }
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 10)
+                            .glassEffect(in: RoundedRectangle(cornerRadius: 22))
 
-                        Button { showAdd = true } label: {
-                            Image(systemName: "plus")
-                                .font(.system(size: 17, weight: .medium))
-                                .foregroundStyle(.primary)
-                                .frame(width: 44, height: 44)
-                                .glassEffect(in: Circle())
+                            Button("취소") {
+                                searchText = ""
+                                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                                    showSearch = false
+                                }
+                                searchFocused = false
+                            }
+                            .foregroundStyle(.blue)
+                            .buttonStyle(PressScaleStyle())
                         }
-                        .buttonStyle(PressScaleStyle())
+                        .padding(.horizontal, 16)
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
+                    } else {
+                        Spacer()
+                        HStack(spacing: 8) {
+                            Button {
+                                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                                    showSearch = true
+                                }
+                            } label: {
+                                Image(systemName: "magnifyingglass")
+                                    .font(.system(size: 17, weight: .medium))
+                                    .foregroundStyle(.primary)
+                                    .frame(width: 44, height: 44)
+                                    .glassEffect(in: Circle())
+                            }
+                            .buttonStyle(PressScaleStyle())
+
+                            Button { showAdd = true } label: {
+                                Image(systemName: "plus")
+                                    .font(.system(size: 17, weight: .medium))
+                                    .foregroundStyle(.primary)
+                                    .frame(width: 44, height: 44)
+                                    .glassEffect(in: Circle())
+                            }
+                            .buttonStyle(PressScaleStyle())
+                        }
+                        .padding(.trailing, 16)
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
                     }
-                    .padding(.trailing, 16)
                 }
                 .frame(height: buttonAreaHeight)
                 .padding(.top, 4)
+                .onChange(of: showSearch) { _, v in if v { searchFocused = true } }
             }
-            .background(Color(hex: "f2f2f6").ignoresSafeArea())
+            .background(Color(hex: "eff0f4").ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .sheet(isPresented: $showAdd) { AddKanjiView() }
         }
     }
 }
 
-// MARK: - Row
+// MARK: - KanjiCard
 
-// 단어에서 파생된 한자 행 (read-only 별표)
-struct DerivedKanjiRow: View {
+struct KanjiCard: View {
     let kanji: WordDerivedKanji
+    let isExpanded: Bool
+    let onTap: () -> Void
+    @EnvironmentObject var store: VocabStore
+    @State private var isPressed = false
+
+    // 이 한자가 포함된 단어 목록
+    var relatedWords: [Word] {
+        store.words.filter { $0.japanese.contains(kanji.id) }
+    }
 
     var body: some View {
-        HStack(spacing: 16) {
-            Text(kanji.id)
-                .font(.system(size: 40, weight: .bold))
-                .frame(width: 52, alignment: .center)
+        VStack(spacing: 0) {
+            // ── 한자 메인 행 ──
+            Button(action: onTap) {
+                HStack(spacing: 10) {
+                    Text(kanji.id)
+                        .font(.system(size: 40, weight: .bold))
+                        .foregroundStyle(.primary)
+                        .frame(width: 44, alignment: .center)
 
-            VStack(alignment: .leading, spacing: 3) {
-                if !kanji.meaning.isEmpty {
-                    Text(kanji.meaning).font(.headline)
+                    Text(kanji.meaning)
+                        .font(.system(size: 16, weight: .regular))
+                        .foregroundStyle(.primary)
+
+                    Spacer()
+
+                    if !relatedWords.isEmpty {
+                        Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
+                            .font(.system(size: 12, weight: .semibold))
+                            .foregroundStyle(Color(hex: "dadae2"))
+                    }
                 }
+                .padding(.leading, 17)
+                .padding(.trailing, 14)
+                .padding(.vertical, 13)
+                .contentShape(Rectangle())
             }
+            .buttonStyle(.plain)
 
-            Spacer()
+            // ── 관련 단어 (펼침) ──
+            if isExpanded && !relatedWords.isEmpty {
+                Divider()
+                    .padding(.leading, 17)
+                    .padding(.trailing, 14)
 
-            Image(systemName: kanji.isImportant ? "star.fill" : "star")
-                .font(.system(size: 18))
-                .foregroundStyle(kanji.isImportant ? .blue : Color.secondary.opacity(0.5))
+                VStack(spacing: 0) {
+                    ForEach(relatedWords) { word in
+                        Button {
+                            TTSManager.shared.speak(word.japanese, googleApiKey: store.settings.googleTtsKey)
+                        } label: {
+                            HStack(spacing: 6) {
+                                Text(word.japanese)
+                                    .font(.system(size: 16, weight: .semibold))
+                                    .foregroundStyle(.primary)
+                                if !word.reading.isEmpty {
+                                    Text(word.reading)
+                                        .font(.footnote)
+                                        .foregroundStyle(.secondary)
+                                }
+                                Text(word.meaning)
+                                    .font(.subheadline)
+                                    .foregroundStyle(.secondary)
+                                    .lineLimit(1)
+                                Spacer()
+                            }
+                            .padding(.leading, 17)
+                            .padding(.trailing, 14)
+                            .padding(.vertical, 10)
+                        }
+                        .buttonStyle(PressScaleStyle())
+
+                        if word.id != relatedWords.last?.id {
+                            Divider().padding(.horizontal, 17)
+                        }
+                    }
+                }
+                .padding(.bottom, 8)
+            }
         }
-        .padding(.vertical, 12)
+        .background(Color.white)
+        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .shadow(color: .black.opacity(0.01), radius: 8, x: 0, y: 2)
+        // 카드 전체 눌림 피드백 — 스크롤과 충돌 없이 press 상태만 감지
+        .scaleEffect(isPressed ? 0.97 : 1.0)
+        .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isPressed)
+        .onLongPressGesture(minimumDuration: 99, maximumDistance: 20) { } onPressingChanged: { pressing in
+            isPressed = pressing
+        }
     }
 }
 
-// 기존 KanjiRow (AddKanjiView 등 호환용으로 유지)
+// MARK: - 기존 KanjiRow (AddKanjiView 호환용)
+
 struct KanjiRow: View {
     let kanji: Kanji
     @EnvironmentObject var store: VocabStore
@@ -267,9 +356,9 @@ struct KanjiRow: View {
             Button {
                 Task { await store.toggleMemorizedKanji(kanji) }
             } label: {
-                Image(systemName: kanji.memorized ? "star.fill" : "star")
+                Image(systemName: "star.fill")
                     .font(.system(size: 18))
-                    .foregroundStyle(kanji.memorized ? .blue : Color.secondary.opacity(0.5))
+                    .foregroundStyle(kanji.memorized ? .blue : Color.secondary)
             }
             .buttonStyle(PressScaleStyle())
         }

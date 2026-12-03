@@ -1,198 +1,582 @@
 import SwiftUI
 
+// MARK: - Quiz Data Models
+
+private struct QuizQuestion: Identifiable {
+    let id = UUID()
+    let prompt: String
+    let hint: String
+    let correctAnswer: String
+    let options: [String]
+    let reviewFront: String
+    let reviewReading: String
+    let reviewBack: String
+    // Source tracking for ★ toggle
+    let sourceWordId: String?
+    let sourceKanjiId: UUID?
+    let sourceSentenceId: String?
+}
+
+private enum QuizCategory: String, CaseIterable {
+    case words = "단어", kanji = "한자", sentences = "문장"
+}
+private enum QuizDirection: String, CaseIterable {
+    case jpToKr = "일→한", krToJp = "한→일"
+}
+private enum QuizScope: String, CaseIterable {
+    case all = "전체", important = "중요만"
+}
+
+// MARK: - QuizView
+
 struct QuizView: View {
     @EnvironmentObject var store: VocabStore
+    @EnvironmentObject var tabBarState: TabBarStateManager
 
-    enum QuizMode: String, CaseIterable {
-        case words    = "단어"
-        case kanji    = "한자"
-        case sentences = "문장"
+    @State private var category: QuizCategory = .words
+    @State private var direction: QuizDirection = .krToJp
+    @State private var countSliderValue: Double = 0  // 0=전체, 10, 20, 30
+    @State private var scope: QuizScope = .all
+
+    private enum Screen { case setup, quiz, result }
+    @State private var screen: Screen = .setup
+    @State private var questions: [QuizQuestion] = []
+    @State private var currentIndex = 0
+    @State private var selectedOption: String? = nil
+    @State private var showHint = false
+    @State private var correctCount = 0
+    @State private var wrongQuestions: [QuizQuestion] = []
+    @State private var tooFewItems = false
+    @State private var showQuitAlert = false
+
+    private var currentQuestion: QuizQuestion? {
+        guard currentIndex < questions.count else { return nil }
+        return questions[currentIndex]
     }
-
-    struct Card: Identifiable {
-        let id = UUID()
-        let front: String
-        let hint: String
-        let back: String
+    private var answerIsCorrect: Bool? {
+        guard let sel = selectedOption, let q = currentQuestion else { return nil }
+        return sel == q.correctAnswer
     }
-
-    @State private var mode: QuizMode = .words
-    @State private var deck: [Card] = []
-    @State private var index = 0
-    @State private var revealed = false
-
-    private var current: Card? {
-        guard index < deck.count else { return nil }
-        return deck[index]
+    private var sliderLimit: Int? {
+        countSliderValue == 0 ? nil : Int(countSliderValue)
+    }
+    private var sliderLimitLabel: String {
+        countSliderValue == 0 ? "전체" : "\(Int(countSliderValue))문제"
+    }
+    private var currentQuestionIsMemorized: Bool {
+        guard let q = currentQuestion else { return false }
+        if let id = q.sourceWordId {
+            return store.words.first { $0.id == id }?.memorized ?? false
+        } else if let id = q.sourceKanjiId {
+            return store.kanjis.first { $0.id == id }?.memorized ?? false
+        } else if let id = q.sourceSentenceId {
+            return store.sentences.first { $0.id == id }?.memorized ?? false
+        }
+        return false
     }
 
     var body: some View {
         NavigationStack {
-            VStack(spacing: 0) {
-                // Mode picker
-                Picker("모드", selection: $mode) {
-                    ForEach(QuizMode.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-                }
-                .pickerStyle(.segmented)
-                .padding()
-                .onChange(of: mode) { _, _ in shuffle() }
-
-                if deck.isEmpty {
-                    ContentUnavailableView(
-                        "\(mode.rawValue)가 없어요",
-                        systemImage: "questionmark.circle",
-                        description: Text("먼저 \(mode.rawValue) 탭에서 항목을 추가하세요")
-                    )
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else if index >= deck.count {
-                    finishedView
-                } else if let card = current {
-                    cardView(card)
+            Group {
+                switch screen {
+                case .setup:  setupScreen
+                case .quiz:   quizScreen
+                case .result: resultScreen
                 }
             }
-            .navigationTitle("시험")
-            .onAppear { if deck.isEmpty { shuffle() } }
+            .background(Color(hex: "eff0f4").ignoresSafeArea())
+            .toolbar(.hidden, for: .navigationBar)
+        }
+        .onChange(of: screen) { _, newScreen in
+            switch newScreen {
+            case .quiz:
+                tabBarState.enterQuiz()
+            case .setup, .result:
+                tabBarState.exitQuiz()
+            }
+        }
+        .onDisappear {
+            tabBarState.exitQuiz()
         }
     }
 
-    // MARK: - Card view
+    // MARK: - Setup Screen
+
+    private var setupScreen: some View {
+        ScrollView {
+            VStack(spacing: 20) {
+
+                // Header
+                VStack(spacing: 6) {
+                    Text("\(category.rawValue) 시험")
+                        .font(.system(size: 26, weight: .bold))
+                    Text(direction == .jpToKr
+                         ? "일본어를 보고 맞는 한국어를 고르세요."
+                         : "한국어 뜻을 보고 맞는 일본어를 고르세요.")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
+                .padding(.top, 24)
+
+                // Settings card
+                VStack(spacing: 0) {
+
+                    // 유형
+                    settingRow(label: "유형") {
+                        Picker("유형", selection: $category) {
+                            ForEach(QuizCategory.allCases, id: \.self) { cat in
+                                Text(cat.rawValue).tag(cat)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                    }
+
+                    // 방향
+                    settingRow(label: "방향") {
+                        Picker("방향", selection: $direction) {
+                            ForEach(QuizDirection.allCases, id: \.self) { dir in
+                                Text(dir.rawValue).tag(dir)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                    }
+
+                    // 범위
+                    settingRow(label: "범위") {
+                        Picker("범위", selection: $scope) {
+                            ForEach(QuizScope.allCases, id: \.self) { sc in
+                                Text(sc.rawValue).tag(sc)
+                            }
+                        }
+                        .pickerStyle(.segmented)
+                    }
+
+                    // 문제 수
+                    VStack(spacing: 10) {
+                        HStack {
+                            Text("문제 수")
+                                .font(.system(size: 15))
+                            Spacer()
+                            Text(sliderLimitLabel)
+                                .font(.system(size: 15, weight: .medium))
+                                .foregroundStyle(.secondary)
+                                .monospacedDigit()
+                        }
+                        HStack(spacing: 8) {
+                            Text("전체").font(.caption2).foregroundStyle(.secondary)
+                            Slider(value: $countSliderValue, in: 0...30, step: 10)
+                            Text("30").font(.caption2).foregroundStyle(.secondary)
+                        }
+                    }
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 14)
+                }
+                .background(Color(UIColor.systemBackground))
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+
+                if tooFewItems {
+                    Text("항목이 4개 이상 필요해요. \(category.rawValue) 탭에서 더 추가하세요.")
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 4)
+                }
+
+                // Start button — blue liquid glass
+                Button { startQuiz() } label: {
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 50)
+                            .fill(Color.blue.opacity(0.55))
+                        Text("시작하기")
+                            .font(.system(size: 17, weight: .semibold))
+                            .foregroundStyle(.white)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 54)
+                    .glassEffect(in: RoundedRectangle(cornerRadius: 50))
+                }
+                .buttonStyle(PressScaleStyle())
+                .padding(.bottom, 28)
+            }
+            .padding(.horizontal, 20)
+        }
+    }
 
     @ViewBuilder
-    private func cardView(_ card: Card) -> some View {
-        VStack(spacing: 20) {
-            // Progress bar
+    private func settingRow<Content: View>(label: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(label)
+                .font(.system(size: 13))
+                .foregroundStyle(.secondary)
+            content()
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+    }
+
+    // MARK: - Quiz Screen
+
+    private var quizScreen: some View {
+        VStack(spacing: 0) {
             VStack(spacing: 6) {
-                ProgressView(value: Double(index), total: Double(deck.count))
+                ProgressView(value: Double(currentIndex), total: Double(questions.count))
+                    .tint(Color(hex: "1a1a2e"))
+                    .padding(.top, 20)
                 HStack {
-                    Text("\(index + 1) / \(deck.count)")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    Text("\(currentIndex + 1) / \(questions.count)")
+                        .font(.caption).foregroundStyle(.secondary)
                     Spacer()
+                    Button { showQuitAlert = true } label: {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundStyle(.secondary)
+                    }
+                    .alert("시험을 종료합니다", isPresented: $showQuitAlert) {
+                        Button("취소", role: .cancel) { }
+                        Button("종료", role: .destructive) { screen = .setup }
+                    } message: {
+                        Text("진행 중인 시험을 종료하시겠어요?")
+                    }
                 }
             }
-            .padding(.horizontal)
-
-            Spacer()
-
-            // Flash card
-            VStack(spacing: 20) {
-                Text(card.front)
-                    .font(.system(size: 52, weight: .bold))
-                    .multilineTextAlignment(.center)
-                    .minimumScaleFactor(0.5)
-
-                if !card.hint.trimmingCharacters(in: .whitespaces).isEmpty {
-                    Text(card.hint)
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
-                }
-
-                if revealed {
-                    Divider().padding(.horizontal, 20)
-
-                    Text(card.back)
-                        .font(.title2.weight(.medium))
-                        .multilineTextAlignment(.center)
-                        .transition(.opacity.combined(with: .move(edge: .bottom)))
-                }
-            }
-            .padding(32)
-            .frame(maxWidth: .infinity)
-            .background(.regularMaterial)
-            .clipShape(RoundedRectangle(cornerRadius: 24))
-            .shadow(color: .black.opacity(0.06), radius: 12, y: 4)
             .padding(.horizontal, 20)
-            .animation(.spring(duration: 0.3), value: revealed)
+            .padding(.bottom, 16)
 
-            Spacer()
+            ScrollView {
+                if let q = currentQuestion {
+                    VStack(spacing: 24) {
+                        // Question area (minHeight 2x) + ★ star toggle overlay
+                        ZStack(alignment: .topTrailing) {
+                            VStack(spacing: 10) {
+                                Text(q.prompt)
+                                    .font(.system(size: 42, weight: .bold))
+                                    .multilineTextAlignment(.center)
+                                    .minimumScaleFactor(0.45)
+                                    .padding(.horizontal, 48)
+                                    .fixedSize(horizontal: false, vertical: true)
 
-            // Action buttons
-            Group {
-                if !revealed {
-                    Button {
-                        withAnimation { revealed = true }
-                    } label: {
-                        Text("정답 보기")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(.blue)
-                            .foregroundStyle(.white)
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                                if !q.hint.isEmpty {
+                                    Button {
+                                        withAnimation(.easeInOut(duration: 0.2)) { showHint.toggle() }
+                                    } label: {
+                                        Text(showHint ? q.hint : "히라가나 보기")
+                                            .font(.subheadline)
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                            }
+                            .frame(maxWidth: .infinity, minHeight: 200)
+
+                            // ★ 중요 표시 토글
+                            Button {
+                                toggleMemorized(for: q)
+                            } label: {
+                                Image(systemName: currentQuestionIsMemorized ? "star.fill" : "star")
+                                    .font(.system(size: 22, weight: .medium))
+                                    .foregroundStyle(currentQuestionIsMemorized ? Color.yellow : Color.secondary)
+                                    .padding(10)
+                            }
+                            .buttonStyle(PressScaleStyle())
+                        }
+
+                        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+                            ForEach(q.options, id: \.self) { opt in
+                                optionButton(opt, question: q)
+                            }
+                        }
+                        .padding(.horizontal, 16)
+
+                        if let correct = answerIsCorrect, !correct {
+                            Button { goToNext() } label: {
+                                Text("다음 문제")
+                                    .font(.system(size: 16, weight: .semibold))
+                                    .foregroundStyle(.white)
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 16)
+                                    .background(Color.blue)
+                                    .clipShape(RoundedRectangle(cornerRadius: 14))
+                            }
+                            .buttonStyle(PressScaleStyle())
+                            .padding(.horizontal, 16)
+                            .transition(.opacity.combined(with: .move(edge: .bottom)))
+                            .animation(.spring(response: 0.3), value: answerIsCorrect)
+                        }
                     }
-                } else {
-                    Button {
-                        revealed = false
-                        index += 1
-                    } label: {
-                        Label("다음", systemImage: "arrow.right")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding()
-                            .background(.blue)
-                            .foregroundStyle(.white)
-                            .clipShape(RoundedRectangle(cornerRadius: 14))
-                    }
+                    .padding(.bottom, 24)
                 }
             }
-            .padding(.horizontal, 40)
+
+            HStack(spacing: 32) {
+                if currentIndex > 0 {
+                    Button {
+                        currentIndex -= 1; selectedOption = nil; showHint = false
+                    } label: {
+                        Text("이전문제").font(.subheadline).foregroundStyle(.secondary)
+                    }
+                }
+                Button { startQuiz() } label: {
+                    Text("다시하기").font(.subheadline).foregroundStyle(.secondary)
+                }
+            }
             .padding(.bottom, 20)
         }
     }
 
-    // MARK: - Finished view
-
-    private var finishedView: some View {
-        VStack(spacing: 24) {
-            Spacer()
-            Image(systemName: "checkmark.seal.fill")
-                .font(.system(size: 72))
-                .foregroundStyle(.yellow)
-
-            Text("완료!")
-                .font(.largeTitle.bold())
-
-            Text("\(deck.count)개 전부 풀었어요")
-                .font(.title3)
-                .foregroundStyle(.secondary)
-
-            Button {
-                shuffle()
-            } label: {
-                Label("다시 시작", systemImage: "arrow.clockwise")
-                    .font(.headline)
-                    .padding()
-                    .frame(maxWidth: .infinity)
-                    .background(.blue)
-                    .foregroundStyle(.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 14))
+    @ViewBuilder
+    private func optionButton(_ option: String, question: QuizQuestion) -> some View {
+        let st = optionState(option, question: question)
+        Button {
+            guard selectedOption == nil else { return }
+            withAnimation(.easeInOut(duration: 0.15)) { selectedOption = option }
+            showHint = false
+            if option == question.correctAnswer {
+                correctCount += 1
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) { goToNext() }
+            } else {
+                wrongQuestions.append(question)
             }
-            .padding(.horizontal, 60)
-            Spacer()
+        } label: {
+            Text(option)
+                .font(.system(size: option.count > 8 ? 14 : 17, weight: .medium))
+                .multilineTextAlignment(.center)
+                .minimumScaleFactor(0.65)
+                .lineLimit(3)
+                .frame(maxWidth: .infinity, minHeight: 70)
+                .padding(12)
+                .background(st.bg)
+                .foregroundStyle(st.fg)
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .overlay(RoundedRectangle(cornerRadius: 14).stroke(st.border, lineWidth: 2))
+        }
+        .buttonStyle(PressScaleStyle())
+        .disabled(selectedOption != nil)
+    }
+
+    private struct OptionStyle {
+        var bg: Color; var fg: Color; var border: Color
+    }
+    private func optionState(_ opt: String, question: QuizQuestion) -> OptionStyle {
+        guard let sel = selectedOption else {
+            return OptionStyle(bg: .white, fg: .primary, border: .clear)
+        }
+        if opt == question.correctAnswer {
+            return OptionStyle(bg: Color(hex: "e6f4ea"), fg: Color(hex: "1e7e34"), border: Color(hex: "4caf50"))
+        }
+        if opt == sel {
+            return OptionStyle(bg: Color(hex: "fce8e6"), fg: Color(hex: "c62828"), border: Color(hex: "f44336"))
+        }
+        return OptionStyle(bg: .white, fg: Color.primary.opacity(0.35), border: .clear)
+    }
+
+    private func goToNext() {
+        selectedOption = nil; showHint = false
+        if currentIndex + 1 >= questions.count { screen = .result }
+        else { currentIndex += 1 }
+    }
+
+    private func toggleMemorized(for question: QuizQuestion) {
+        Task {
+            if let id = question.sourceWordId,
+               let word = store.words.first(where: { $0.id == id }) {
+                await store.toggleMemorized(word)
+            } else if let id = question.sourceKanjiId,
+                      let kanji = store.kanjis.first(where: { $0.id == id }) {
+                await store.toggleMemorizedKanji(kanji)
+            } else if let id = question.sourceSentenceId,
+                      let sent = store.sentences.first(where: { $0.id == id }) {
+                await store.toggleMemorizedSentence(sent)
+            }
         }
     }
 
-    // MARK: - Helpers
+    // MARK: - Result Screen
 
-    private func shuffle() {
-        let cards: [Card]
-        switch mode {
-        case .words:
-            cards = store.words.map {
-                Card(front: $0.japanese, hint: $0.reading, back: $0.meaning)
+    private var resultScreen: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+
+                VStack(spacing: 16) {
+                    HStack(alignment: .lastTextBaseline, spacing: 4) {
+                        Text("\(correctCount)")
+                            .font(.system(size: 72, weight: .bold))
+                        Text("/ \(questions.count)")
+                            .font(.system(size: 24)).foregroundStyle(.secondary)
+                    }
+
+                    let pct = questions.count > 0 ? Double(correctCount) / Double(questions.count) : 0
+                    VStack(spacing: 4) {
+                        Text(resultEmoji(pct) + "  " + resultTitle(pct))
+                            .font(.system(size: 20, weight: .bold))
+                        Text(resultSub(pct))
+                            .font(.subheadline).foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+
+                    HStack(spacing: 12) {
+                        resultBox("\(correctCount)", label: "정답", color: .blue)
+                        resultBox("\(questions.count - correctCount)", label: "오답", color: .red)
+                    }
+                }
+                .padding(28)
+                .frame(maxWidth: .infinity)
+                .background(Color.white)
+                .clipShape(RoundedRectangle(cornerRadius: 20))
+                .padding(.top, 20)
+
+                if !wrongQuestions.isEmpty {
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(spacing: 6) {
+                            Image(systemName: "xmark.circle.fill").foregroundStyle(.red)
+                            Text("틀린 \(category.rawValue) 복습")
+                                .font(.system(size: 15, weight: .bold))
+                        }
+                        .padding(.bottom, 14)
+
+                        ForEach(Array(wrongQuestions.enumerated()), id: \.element.id) { i, q in
+                            if i > 0 { Divider().padding(.vertical, 8) }
+                            HStack(alignment: .center, spacing: 0) {
+                                Text(q.reviewFront)
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .frame(minWidth: 60, alignment: .leading)
+                                if !q.reviewReading.isEmpty {
+                                    Text(q.reviewReading)
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .padding(.leading, 8)
+                                }
+                                Spacer()
+                                Text("→ \(q.reviewBack)")
+                                    .font(.system(size: 14))
+                                    .foregroundStyle(Color(hex: "2980b9"))
+                                    .multilineTextAlignment(.trailing)
+                            }
+                        }
+                    }
+                    .padding(20)
+                    .background(Color.white)
+                    .clipShape(RoundedRectangle(cornerRadius: 20))
+                }
+
+                HStack(spacing: 12) {
+                    Button { screen = .setup } label: {
+                        Text("처음으로")
+                            .font(.system(size: 15, weight: .semibold))
+                            .foregroundStyle(.primary)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16)
+                            .background(Color.white)
+                            .clipShape(RoundedRectangle(cornerRadius: 50))
+                            .overlay(RoundedRectangle(cornerRadius: 50).stroke(Color(hex: "d0d0d8"), lineWidth: 1.5))
+                    }
+                    .buttonStyle(PressScaleStyle())
+
+                    Button { startQuiz() } label: {
+                        Text("다시 시험보기  →")
+                            .font(.system(size: 15, weight: .bold))
+                            .foregroundStyle(.white)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 16)
+                            .background(Color(hex: "1a1a2e"))
+                            .clipShape(RoundedRectangle(cornerRadius: 50))
+                    }
+                    .buttonStyle(PressScaleStyle())
+                }
+                .padding(.bottom, 28)
             }
+            .padding(.horizontal, 16)
+        }
+    }
+
+    @ViewBuilder
+    private func resultBox(_ val: String, label: String, color: Color) -> some View {
+        VStack(spacing: 4) {
+            Text(val).font(.system(size: 32, weight: .bold)).foregroundStyle(color)
+            Text(label).font(.caption).foregroundStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 14)
+        .background(Color(hex: "f5f5f7"))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    private func resultEmoji(_ p: Double) -> String {
+        if p >= 0.9 { return "🎉" }; if p >= 0.7 { return "👏" }
+        if p >= 0.5 { return "💪" }; return "📚"
+    }
+    private func resultTitle(_ p: Double) -> String {
+        if p >= 0.9 { return "완벽해요!" }; if p >= 0.7 { return "잘했어요!" }
+        if p >= 0.5 { return "다시 도전해봐요!" }; return "더 외워봐요!"
+    }
+    private func resultSub(_ p: Double) -> String {
+        if p >= 0.9 { return "최고예요. 모든 항목을 외웠군요!" }
+        if p >= 0.7 { return "조금만 더 하면 완벽해요." }
+        if p >= 0.5 { return "항목을 더 외운 뒤 다시 시험을 봐요." }
+        return "항목장을 다시 복습해보세요."
+    }
+
+    // MARK: - Quiz Build
+
+    private func startQuiz() {
+        tooFewItems = false
+
+        struct PoolItem {
+            let front: String
+            let hint: String
+            let back: String
+            let reading: String
+            let wordId: String?
+            let kanjiId: UUID?
+            let sentenceId: String?
+        }
+
+        var pool: [PoolItem]
+
+        switch category {
+        case .words:
+            let src = scope == .important ? store.words.filter { $0.memorized } : store.words
+            pool = src.map { PoolItem(front: $0.japanese, hint: $0.reading, back: $0.meaning, reading: $0.reading, wordId: $0.id, kanjiId: nil, sentenceId: nil) }
         case .kanji:
-            cards = store.kanjis.map {
-                let reading = [$0.onyomi, $0.kunyomi].filter { !$0.isEmpty }.joined(separator: " / ")
-                return Card(front: $0.character, hint: reading, back: $0.meaning)
+            let src = scope == .important ? store.kanjis.filter { $0.memorized } : store.kanjis
+            pool = src.map { k in
+                let r = [k.onyomi, k.kunyomi].filter { !$0.isEmpty }.joined(separator: " / ")
+                return PoolItem(front: k.character, hint: r, back: k.meaning, reading: r, wordId: nil, kanjiId: k.id, sentenceId: nil)
             }
         case .sentences:
-            cards = store.sentences.map {
-                Card(front: $0.japanese, hint: $0.reading, back: $0.meaning)
-            }
+            let src = scope == .important ? store.sentences.filter { $0.memorized } : store.sentences
+            pool = src.map { PoolItem(front: $0.japanese, hint: $0.reading, back: $0.meaning, reading: $0.reading, wordId: nil, kanjiId: nil, sentenceId: $0.id) }
         }
-        deck = cards.shuffled()
-        index = 0
-        revealed = false
+
+        guard pool.count >= 4 else { tooFewItems = true; return }
+
+        var shuffled = pool.shuffled()
+        if let lim = sliderLimit, lim < shuffled.count { shuffled = Array(shuffled.prefix(lim)) }
+
+        questions = shuffled.map { item -> QuizQuestion in
+            let prompt: String
+            let hintText: String
+            let correct: String
+            let wrongPool: [String]
+
+            if direction == .jpToKr {
+                prompt = item.front; hintText = ""; correct = item.back
+                wrongPool = pool.filter { $0.back != item.back }.map { $0.back }
+            } else {
+                prompt = item.back; hintText = item.hint; correct = item.front
+                wrongPool = pool.filter { $0.front != item.front }.map { $0.front }
+            }
+
+            let opts = ([correct] + Array(wrongPool.shuffled().prefix(3))).shuffled()
+            return QuizQuestion(
+                prompt: prompt, hint: hintText, correctAnswer: correct, options: opts,
+                reviewFront: item.front, reviewReading: item.reading, reviewBack: item.back,
+                sourceWordId: item.wordId, sourceKanjiId: item.kanjiId, sourceSentenceId: item.sentenceId
+            )
+        }
+
+        currentIndex = 0; selectedOption = nil; showHint = false
+        correctCount = 0; wrongQuestions = []
+        screen = .quiz
     }
 }

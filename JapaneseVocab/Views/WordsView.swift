@@ -1,72 +1,119 @@
 import SwiftUI
 import AVFoundation
 
-// MARK: - Speech
-private let speechSynthesizer = AVSpeechSynthesizer()
-private var ttsPlayer: AVAudioPlayer? = nil
+// MARK: - TTSManager
+// 재생 상태를 추적해 겹침 방지. AVSpeechSynthesizerDelegate + AVAudioPlayerDelegate로 종료 감지.
+@Observable
+final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
+    static let shared = TTSManager()
 
-// AVSpeech 폴백 (Google TTS 키 없을 때)
-private func speakJapanese(_ text: String) {
-    let session = AVAudioSession.sharedInstance()
-    try? session.setCategory(.playback, mode: .default, options: .duckOthers)
-    try? session.setActive(true)
+    var isPlaying = false
 
-    speechSynthesizer.stopSpeaking(at: .immediate)
-    let utterance = AVSpeechUtterance(string: text)
-    utterance.voice = AVSpeechSynthesisVoice(language: "ja-JP")
-    utterance.rate = 0.45
-    utterance.volume = 1.0
-    speechSynthesizer.speak(utterance)
-}
+    private let synthesizer = AVSpeechSynthesizer()
+    private var player: AVAudioPlayer?
 
-// Google Neural TTS (웹과 동일한 ja-JP-Neural2-B 음성)
-func speakWithTTS(_ text: String, googleApiKey: String) {
-    guard !text.isEmpty else { return }
-
-    // 이전 재생 중지
-    speechSynthesizer.stopSpeaking(at: .immediate)
-    ttsPlayer?.stop()
-    ttsPlayer = nil
-
-    guard !googleApiKey.isEmpty else {
-        speakJapanese(text)
-        return
+    override init() {
+        super.init()
+        synthesizer.delegate = self
     }
 
-    Task {
-        guard let url = URL(string: "https://texttospeech.googleapis.com/v1/text:synthesize?key=\(googleApiKey)") else {
-            await MainActor.run { speakJapanese(text) }
+    // MARK: AVSpeechSynthesizerDelegate
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        isPlaying = false
+    }
+    func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        isPlaying = false
+    }
+
+    // MARK: AVAudioPlayerDelegate
+    func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+        isPlaying = false
+    }
+    func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
+        isPlaying = false
+    }
+
+    // MARK: - Speak (재생 중이면 무시)
+    func speak(_ text: String, googleApiKey: String = "") {
+        guard !text.isEmpty, !isPlaying else { return }
+
+        synthesizer.stopSpeaking(at: .immediate)
+        player?.stop()
+        player = nil
+        isPlaying = true
+
+        guard !googleApiKey.isEmpty else {
+            speakOnDevice(text)
             return
         }
-        let body: [String: Any] = [
-            "input": ["text": text],
-            "voice": ["languageCode": "ja-JP", "name": "ja-JP-Neural2-B"],
-            "audioConfig": ["audioEncoding": "MP3", "speakingRate": 0.9]
-        ]
-        guard let bodyData = try? JSONSerialization.data(withJSONObject: body) else { return }
-        var req = URLRequest(url: url)
-        req.httpMethod = "POST"
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.httpBody = bodyData
 
-        do {
-            let (data, _) = try await URLSession.shared.data(for: req)
-            guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let audioContent = json["audioContent"] as? String,
-                  let audioData = Data(base64Encoded: audioContent) else {
-                await MainActor.run { speakJapanese(text) }
+        Task {
+            guard let url = URL(string: "https://texttospeech.googleapis.com/v1/text:synthesize?key=\(googleApiKey)") else {
+                await MainActor.run { speakOnDevice(text) }
                 return
             }
-            await MainActor.run {
-                let session = AVAudioSession.sharedInstance()
-                try? session.setCategory(.playback, mode: .default, options: .duckOthers)
-                try? session.setActive(true)
-                ttsPlayer = try? AVAudioPlayer(data: audioData, fileTypeHint: AVFileType.mp3.rawValue)
-                ttsPlayer?.play()
+            let body: [String: Any] = [
+                "input": ["text": text],
+                "voice": ["languageCode": "ja-JP", "name": "ja-JP-Neural2-B"],
+                "audioConfig": ["audioEncoding": "MP3", "speakingRate": 0.9]
+            ]
+            guard let bodyData = try? JSONSerialization.data(withJSONObject: body) else {
+                await MainActor.run { speakOnDevice(text) }
+                return
             }
-        } catch {
-            await MainActor.run { speakJapanese(text) }
+            var req = URLRequest(url: url)
+            req.httpMethod = "POST"
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.httpBody = bodyData
+
+            do {
+                let (data, _) = try await URLSession.shared.data(for: req)
+                guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                      let audioContent = json["audioContent"] as? String,
+                      let audioData = Data(base64Encoded: audioContent) else {
+                    await MainActor.run { speakOnDevice(text) }
+                    return
+                }
+                await MainActor.run {
+                    let session = AVAudioSession.sharedInstance()
+                    try? session.setCategory(.playback, mode: .default, options: .duckOthers)
+                    try? session.setActive(true)
+                    guard let newPlayer = try? AVAudioPlayer(data: audioData, fileTypeHint: AVFileType.mp3.rawValue) else {
+                        speakOnDevice(text)
+                        return
+                    }
+                    newPlayer.delegate = self
+                    player = newPlayer
+                    newPlayer.play()
+                }
+            } catch {
+                await MainActor.run { speakOnDevice(text) }
+            }
         }
+    }
+
+    // premium > enhanced > default 순으로 최고 품질 on-device 음성 사용
+    private func speakOnDevice(_ text: String) {
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .default, options: .duckOthers)
+        try? session.setActive(true)
+
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.rate = 0.47
+        utterance.volume = 1.0
+
+        let japaneseVoices = AVSpeechSynthesisVoice.speechVoices()
+            .filter { $0.language.hasPrefix("ja") }
+
+        if let premium = japaneseVoices.first(where: { $0.quality == .premium }) {
+            utterance.voice = premium
+        } else if let enhanced = japaneseVoices.first(where: { $0.quality == .enhanced }) {
+            utterance.voice = enhanced
+        } else {
+            utterance.voice = AVSpeechSynthesisVoice(language: "ja-JP")
+        }
+
+        synthesizer.speak(utterance)
     }
 }
 
@@ -85,15 +132,15 @@ struct FilterPill: View {
                 if let icon {
                     Image(systemName: icon)
                         .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(isSelected ? Color.white : Color.secondary.opacity(0.5))
+                        .foregroundStyle(isSelected ? Color.white : Color.primary)
                 }
                 Text(label)
                     .font(.system(size: 15, weight: .medium))
                     .foregroundStyle(isSelected ? Color.white : Color.primary)
                 if !count.isEmpty {
                     Text(count)
-                        .font(.system(size: 14, weight: .regular))
-                        .foregroundStyle(isSelected ? Color.white.opacity(0.5) : Color(hex: "afafaf"))
+                        .font(.system(size: 15, weight: .medium))
+                        .foregroundStyle(isSelected ? Color.white : Color.primary)
                 }
             }
             .padding(.horizontal, 18)
@@ -123,6 +170,7 @@ extension Color {
 
 struct WordsView: View {
     @EnvironmentObject var store: VocabStore
+    @EnvironmentObject var tabBarState: TabBarStateManager
     @State private var showAdd = false
     @State private var editWord: Word? = nil
     @State private var searchText = ""
@@ -132,7 +180,7 @@ struct WordsView: View {
     @FocusState private var searchFocused: Bool
 
     private let pageSize = 20
-    private let buttonAreaHeight: CGFloat = 60
+    private let buttonAreaHeight: CGFloat = 44
 
     var filtered: [Word] {
         let base: [Word] = searchText.isEmpty ? store.words : store.words.filter {
@@ -171,7 +219,7 @@ struct WordsView: View {
                         Spacer()
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, 10)
+                    .padding(.top, 6)
 
                     // 필터 (스크롤됨)
                     HStack(spacing: 10) {
@@ -184,35 +232,8 @@ struct WordsView: View {
                         Spacer()
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, 10)
+                    .padding(.top, 7)
                     .padding(.bottom, 4)
-                    // 검색바 (스크롤됨, 활성 시 표시)
-                    if showSearch {
-                        HStack(spacing: 10) {
-                            HStack(spacing: 6) {
-                                Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                                TextField("일본어·읽기·뜻 검색", text: $searchText)
-                                    .focused($searchFocused)
-                                    .autocorrectionDisabled()
-                                    .textInputAutocapitalization(.never)
-                                if !searchText.isEmpty {
-                                    Button { searchText = "" } label: {
-                                        Image(systemName: "xmark.circle.fill").foregroundStyle(.secondary)
-                                    }.buttonStyle(PressScaleStyle())
-                                }
-                            }
-                            .padding(.horizontal, 10)
-                            .padding(.vertical, 8)
-                            .background(Color(.systemGray6))
-                            .clipShape(RoundedRectangle(cornerRadius: 10))
-
-                            Button("취소") {
-                                searchText = ""; showSearch = false; searchFocused = false
-                            }.foregroundStyle(.blue).buttonStyle(PressScaleStyle())
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.bottom, 4)
-                    }
 
                     // 빈 상태
                     if store.isLoading {
@@ -243,42 +264,83 @@ struct WordsView: View {
                         }
                     }
                 }
+                .onScrollGeometryChange(for: Double.self, of: { $0.contentOffset.y }) { old, new in
+                    if new > old + 10 { tabBarState.scrolledDown() }
+                    else if new < old - 10 { tabBarState.scrolledUp() }
+                }
                 .refreshable {
                     await store.loadData()
                 }
 
-                // ── 고정 버튼 (우측 상단, 배경 없음) ─────────────
-                HStack {
-                    Spacer()
-                    HStack(spacing: 8) {
-                        Button {
-                            showSearch.toggle()
-                            if showSearch { searchFocused = true }
-                            else { searchText = ""; searchFocused = false }
-                        } label: {
-                            Image(systemName: "magnifyingglass")
-                                .font(.system(size: 17, weight: .medium))
-                                .foregroundStyle(.primary)
-                                .frame(width: 44, height: 44)
-                                .glassEffect(in: Circle())
-                        }
-                        .buttonStyle(PressScaleStyle())
+                // ── 고정 버튼 (우측 상단) — 검색 시 가로로 펼쳐짐 ─────────────
+                HStack(spacing: 0) {
+                    if showSearch {
+                        HStack(spacing: 10) {
+                            HStack(spacing: 6) {
+                                Image(systemName: "magnifyingglass")
+                                    .font(.system(size: 15))
+                                    .foregroundStyle(.secondary)
+                                TextField("일본어·읽기·뜻 검색", text: $searchText)
+                                    .focused($searchFocused)
+                                    .autocorrectionDisabled()
+                                    .textInputAutocapitalization(.never)
+                                if !searchText.isEmpty {
+                                    Button { searchText = "" } label: {
+                                        Image(systemName: "xmark.circle.fill")
+                                            .foregroundStyle(.secondary)
+                                    }.buttonStyle(PressScaleStyle())
+                                }
+                            }
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 10)
+                            .glassEffect(in: RoundedRectangle(cornerRadius: 22))
 
-                        Button { showAdd = true } label: {
-                            Image(systemName: "plus")
-                                .font(.system(size: 17, weight: .medium))
-                                .foregroundStyle(.primary)
-                                .frame(width: 44, height: 44)
-                                .glassEffect(in: Circle())
+                            Button("취소") {
+                                searchText = ""
+                                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                                    showSearch = false
+                                }
+                                searchFocused = false
+                            }
+                            .foregroundStyle(.blue)
+                            .buttonStyle(PressScaleStyle())
                         }
-                        .buttonStyle(PressScaleStyle())
+                        .padding(.horizontal, 16)
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
+                    } else {
+                        Spacer()
+                        HStack(spacing: 8) {
+                            Button {
+                                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                                    showSearch = true
+                                }
+                            } label: {
+                                Image(systemName: "magnifyingglass")
+                                    .font(.system(size: 17, weight: .medium))
+                                    .foregroundStyle(.primary)
+                                    .frame(width: 44, height: 44)
+                                    .glassEffect(in: Circle())
+                            }
+                            .buttonStyle(PressScaleStyle())
+
+                            Button { showAdd = true } label: {
+                                Image(systemName: "plus")
+                                    .font(.system(size: 17, weight: .medium))
+                                    .foregroundStyle(.primary)
+                                    .frame(width: 44, height: 44)
+                                    .glassEffect(in: Circle())
+                            }
+                            .buttonStyle(PressScaleStyle())
+                        }
+                        .padding(.trailing, 16)
+                        .transition(.move(edge: .trailing).combined(with: .opacity))
                     }
-                    .padding(.trailing, 16)
                 }
                 .frame(height: buttonAreaHeight)
                 .padding(.top, 4)
+                .onChange(of: showSearch) { _, v in if v { searchFocused = true } }
             }
-            .background(Color(hex: "f2f2f6").ignoresSafeArea())
+            .background(Color(hex: "eff0f4").ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
             .onChange(of: searchText) { _, _ in currentPage = 0 }
             .sheet(isPresented: $showAdd) {
@@ -358,77 +420,90 @@ struct WordCard: View {
     let word: Word
     var onEdit: (() -> Void)? = nil
     @EnvironmentObject var store: VocabStore
+    @State private var isPressed = false
 
     var body: some View {
-        HStack(alignment: .center, spacing: 12) {
+        HStack(alignment: .center, spacing: 6) {
 
-            // 텍스트 영역 — 탭하면 사운드 재생 + 눌림 피드백
+            // 텍스트 영역 — 탭하면 사운드 재생 (재생 중 추가 탭 차단)
             Button {
-                speakWithTTS(word.japanese, googleApiKey: store.settings.googleTtsKey)
+                TTSManager.shared.speak(word.japanese, googleApiKey: store.settings.googleTtsKey)
             } label: {
                 VStack(alignment: .leading, spacing: 4) {
-                    // 1행: 일본어(굵게) + 히라가나(작게) 한 줄
-                    HStack(alignment: .firstTextBaseline, spacing: 6) {
-                        Text(word.japanese)
-                            .font(.title3.weight(.semibold))
-                            .foregroundStyle(.primary)
-                        if !word.reading.isEmpty {
-                            Text(word.reading)
+                    // 1행: 일본어 + 히라가나 인라인 (줄바꿈 시 히라가나가 자연스럽게 이어짐)
+                    Group {
+                        if word.reading.isEmpty {
+                            Text(word.japanese)
+                                .font(.system(size: 26, weight: .semibold))
+                                .foregroundStyle(.primary)
+                        } else {
+                            Text(word.japanese)
+                                .font(.system(size: 26, weight: .semibold))
+                                .foregroundStyle(.primary)
+                            + Text("  " + word.reading)
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                         }
-                        Spacer()
                     }
-                    // 2행: 한국어뜻 + 한자훈음(옅게)
-                    HStack(alignment: .firstTextBaseline, spacing: 4) {
-                        Text(word.meaning)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
+                    // 2행: 한국어뜻 + 한자훈음 인라인 (동일 사이즈, 뜻 끝에 바로 이어짐)
+                    Group {
                         let kmParts = word.km.split(separator: ",")
                             .map { String($0).trimmingCharacters(in: .whitespaces) }
                             .filter { !$0.isEmpty }
-                        if !kmParts.isEmpty && word.km != word.meaning {
-                            Text("(\(kmParts.joined(separator: "·")))")
-                                .font(.caption)
-                                .foregroundStyle(.tertiary)
-                        }
+                        let kmSuffix = (kmParts.isEmpty || word.km == word.meaning)
+                            ? ""
+                            : " (\(kmParts.joined(separator: "·")))"
+                        (Text(word.meaning).foregroundStyle(Color(hex: "333333"))
+                         + Text(kmSuffix).foregroundStyle(Color(hex: "aaaaaa")))
+                            .font(.subheadline)
                     }
                     if !word.notes.isEmpty {
-                        Text(word.notes).font(.caption2).foregroundStyle(.tertiary).lineLimit(1)
+                        Text(word.notes).font(.caption2).foregroundStyle(.tertiary)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .buttonStyle(PressScaleStyle())
+            .buttonStyle(.plain)
+            .allowsHitTesting(!TTSManager.shared.isPlaying)
 
             // 우측 버튼 영역
-            HStack(spacing: 12) {
-                // 별표 (중요)
-                Button {
-                    Task { await store.toggleMemorized(word) }
-                } label: {
-                    Image(systemName: word.memorized ? "star.fill" : "star")
-                        .font(.system(size: 18))
-                        .foregroundStyle(word.memorized ? .blue : Color.secondary.opacity(0.5))
-                }
-                .buttonStyle(PressScaleStyle())
-
-                // 편집 버튼 (바로 열기)
+            HStack(spacing: 0) {
+                // 편집 버튼
                 Button {
                     onEdit?()
                 } label: {
                     Image(systemName: "ellipsis")
-                        .font(.system(size: 16))
-                        .foregroundStyle(.secondary)
-                        .frame(width: 44, height: 44)
+                        .font(.system(size: 15))
+                        .foregroundStyle(Color(hex: "dadae2"))
+                        .frame(width: 36, height: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressScaleStyle())
+
+                // 별표 (중요)
+                Button {
+                    Task { await store.toggleMemorized(word) }
+                } label: {
+                    Image(systemName: "star.fill")
+                        .font(.system(size: 17))
+                        .foregroundStyle(word.memorized ? .blue : Color(hex: "dadae2"))
+                        .frame(width: 36, height: 44)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(PressScaleStyle())
             }
         }
-        .padding(14)
+        .padding(.vertical, 14)
+        .padding(.leading, 17)
+        .padding(.trailing, 6)
         .background(Color.white)
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .shadow(color: .black.opacity(0.07), radius: 8, x: 0, y: 2)
+        .clipShape(RoundedRectangle(cornerRadius: 18))
+        .shadow(color: .black.opacity(0.01), radius: 8, x: 0, y: 2)
+        // 카드 전체 눌림 피드백 — 스크롤과 충돌 없이 press 상태만 감지
+        .scaleEffect(isPressed ? 0.97 : 1.0)
+        .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isPressed)
+        .onLongPressGesture(minimumDuration: 99, maximumDistance: 20) { } onPressingChanged: { pressing in
+            isPressed = pressing
+        }
     }
 }
