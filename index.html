@@ -1406,7 +1406,9 @@ async function writeToGitHub(manual) {
   const { token, owner, repo } = githubConfig;
   const timeout = setTimeout(() => { _ghSyncing = false; }, 15000);
   try {
-    const payload = JSON.stringify({ vocab: VOCAB, memorized, savedAt: Date.now() }, null, 2);
+    // memorized를 항상 현재 imp 상태 기준 [String] 형식으로 저장 (boolean 배열 아님)
+    const memKeys = VOCAB.filter(v => v.imp).map(v => v.k || v.h);
+    const payload = JSON.stringify({ vocab: VOCAB, memorized: memKeys, savedAt: Date.now() }, null, 2);
     await ghPut(token, owner, repo, VOCAB_FILE, payload, '단어 데이터 업데이트');
     if (manual) alert('✓ ' + VOCAB_FILE + ' 저장 완료! (' + VOCAB.length + '개 단어)');
     else showStatus('✓ 동기화 완료', '', 2000);
