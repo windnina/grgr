@@ -4030,9 +4030,20 @@ async function pullFromGitHub() {
     // localSavedAt이 0이면(초기/빈 상태) GitHub 데이터 무조건 사용
     if (ghSavedAt > localSavedAt || localSavedAt === 0) {
       VOCAB = json.vocab.map(v => Object.assign({}, v));
-      memorized = new Array(VOCAB.length).fill(false);
-      if (Array.isArray(json.memorized)) {
-        json.memorized.forEach((v, i) => { if (i < memorized.length) memorized[i] = !!v; });
+      // iOS의 mem 필드 → 웹 imp 필드로 반영
+      VOCAB.forEach(w => { if (w.mem && !w.imp) w.imp = true; });
+      memorized = VOCAB.map(v => !!v.imp);
+
+      // memorized 배열: 신버전=[String](단어키), 구버전=[Bool](인덱스별)
+      if (Array.isArray(json.memorized) && json.memorized.length > 0) {
+        if (typeof json.memorized[0] === 'string') {
+          // 신버전: 단어 키 배열로 imp 설정 (소스 오브 트루스)
+          const memSet = new Set(json.memorized);
+          VOCAB.forEach((v, i) => { v.imp = memSet.has(v.k); memorized[i] = v.imp; });
+        } else {
+          // 구버전: boolean 인덱스 배열
+          json.memorized.forEach((v, i) => { if (i < memorized.length) { memorized[i] = !!v; VOCAB[i].imp = !!v; } });
+        }
       }
       saveData();
       buildVocabTable();
