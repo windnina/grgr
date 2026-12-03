@@ -1388,7 +1388,7 @@ async function writeToGitHub(manual) {
   const timeout = setTimeout(() => { _ghSyncing = false; }, 15000);
   try {
     // memorized를 string 배열(일본어 단어)로 저장 → 앱과 호환
-    const memorizedWords = VOCAB.filter((w, i) => memorized[i]).map(w => w.k);
+    const memorizedWords = VOCAB.filter(v => v.imp).map(v => v.k); // 중요(★) 단어 → iOS memorized 호환
     const vocabWithMem = VOCAB.map(v => Object.assign({}, v, { mem: !!v.imp }));
     const payload = JSON.stringify({ vocab: vocabWithMem, memorized: memorizedWords, savedAt: new Date().toISOString() }, null, 2);
     await ghPut(token, owner, repo, VOCAB_FILE, payload, '단어 데이터 업데이트');
