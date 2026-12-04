@@ -226,7 +226,6 @@ struct QuizView: View {
                                     .minimumScaleFactor(0.45)
                                     .padding(.horizontal, 48)
                                     .fixedSize(horizontal: false, vertical: true)
-                                    .onTapGesture { speakJapanese(q.prompt) }
 
                                 if !q.hint.isEmpty {
                                     Button {
@@ -240,7 +239,7 @@ struct QuizView: View {
                                 }
 
                                 // 한자뜻 보기
-                                if !kanjiDetailsForPrompt(q.prompt).isEmpty {
+                                if containsKanji(q.prompt) {
                                     Button {
                                         withAnimation(.easeInOut(duration: 0.2)) {
                                             showKanjiDetails.toggle()
@@ -284,18 +283,22 @@ struct QuizView: View {
                                 }
                             }
                             .frame(maxWidth: .infinity, minHeight: 200)
+                            .contentShape(Rectangle())
+                            .onTapGesture { speakJapanese(q.prompt) }
 
-                            // ★ 중요 표시 토글 (단어카드 스타일과 통일)
+                            // ★ 중요 표시 토글
                             Button {
                                 toggleMemorized(for: q)
                             } label: {
                                 Image(systemName: "star.fill")
-                                    .font(.system(size: 17))
+                                    .font(.system(size: 26))
                                     .foregroundStyle(currentQuestionIsMemorized ? Color.blue : Color(hex: "dadae2"))
-                                    .frame(width: 36, height: 44)
+                                    .frame(width: 44, height: 44)
                                     .contentShape(Rectangle())
                             }
                             .buttonStyle(PressScaleStyle())
+                            .padding(.top, 4)
+                            .padding(.trailing, 20)
                         }
 
                         LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
@@ -366,12 +369,13 @@ struct QuizView: View {
             }
         } label: {
             Text(option)
-                .font(.system(size: option.count > 8 ? 14 : 17, weight: .medium))
+                .font(.system(size: 20, weight: .medium))
                 .multilineTextAlignment(.center)
-                .minimumScaleFactor(0.65)
-                .lineLimit(3)
-                .frame(maxWidth: .infinity, minHeight: 70)
-                .padding(12)
+                .lineLimit(nil)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 18)
+                .padding(.horizontal, 12)
                 .background(st.bg)
                 .foregroundStyle(st.fg)
                 .clipShape(RoundedRectangle(cornerRadius: 14))
@@ -553,6 +557,13 @@ struct QuizView: View {
         synthesizer.speak(utterance)
     }
 
+    private func containsKanji(_ text: String) -> Bool {
+        text.unicodeScalars.contains {
+            let v = $0.value
+            return (v >= 0x4E00 && v <= 0x9FFF) || (v >= 0x3400 && v <= 0x4DBF)
+        }
+    }
+
     private func kanjiDetailsForPrompt(_ text: String) -> [(char: String, meaning: String)] {
         var seen = Set<String>()
         var result: [(char: String, meaning: String)] = []
@@ -562,9 +573,9 @@ struct QuizView: View {
                 let ch = String(scalar)
                 if !seen.contains(ch) {
                     seen.insert(ch)
-                    if let k = store.kanjis.first(where: { $0.character == ch }) {
-                        result.append((char: ch, meaning: k.meaning))
-                    }
+                    // store에 있으면 뜻 사용, 없으면 character만
+                    let meaning = store.kanjis.first(where: { $0.character == ch })?.meaning ?? ""
+                    result.append((char: ch, meaning: meaning))
                 }
             }
         }
