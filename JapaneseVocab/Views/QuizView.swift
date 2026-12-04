@@ -1,3 +1,4 @@
+import AVFoundation
 import SwiftUI
 
 // MARK: - Quiz Data Models
@@ -52,6 +53,8 @@ struct QuizView: View {
     @State private var wrongQuestions: [QuizQuestion] = []
     @State private var tooFewItems = false
     @State private var showQuitAlert = false
+    @State private var showKanjiDetails = false
+    @State private var synthesizer = AVSpeechSynthesizer()
 
     private var currentQuestion: QuizQuestion? {
         guard currentIndex < questions.count else { return nil }
@@ -216,12 +219,14 @@ struct QuizView: View {
                         // Question area (minHeight 2x) + ★ star toggle overlay
                         ZStack(alignment: .topTrailing) {
                             VStack(spacing: 10) {
+                                // 탭으로 TTS 재생
                                 Text(q.prompt)
                                     .font(.system(size: 42, weight: .bold))
                                     .multilineTextAlignment(.center)
                                     .minimumScaleFactor(0.45)
                                     .padding(.horizontal, 48)
                                     .fixedSize(horizontal: false, vertical: true)
+                                    .onTapGesture { speakJapanese(q.prompt) }
 
                                 if !q.hint.isEmpty {
                                     Button {
@@ -232,6 +237,50 @@ struct QuizView: View {
                                             .foregroundStyle(.secondary)
                                     }
                                     .buttonStyle(.plain)
+                                }
+
+                                // 한자뜻 보기
+                                if !kanjiDetailsForPrompt(q.prompt).isEmpty {
+                                    Button {
+                                        withAnimation(.easeInOut(duration: 0.2)) {
+                                            showKanjiDetails.toggle()
+                                        }
+                                    } label: {
+                                        HStack(spacing: 4) {
+                                            Text(showKanjiDetails ? "한자뜻 접기" : "한자뜻 보기")
+                                            Image(systemName: showKanjiDetails ? "chevron.up" : "chevron.down")
+                                                .font(.system(size: 10))
+                                        }
+                                        .font(.caption)
+                                        .foregroundStyle(.secondary)
+                                        .padding(.horizontal, 10)
+                                        .padding(.vertical, 4)
+                                        .background(Color(hex: "ebebf0"))
+                                        .clipShape(Capsule())
+                                    }
+                                    .buttonStyle(.plain)
+
+                                    if showKanjiDetails {
+                                        VStack(alignment: .leading, spacing: 8) {
+                                            ForEach(kanjiDetailsForPrompt(q.prompt), id: \.char) { item in
+                                                HStack(spacing: 10) {
+                                                    Text(item.char)
+                                                        .font(.system(size: 16, weight: .bold))
+                                                        .frame(width: 26, alignment: .center)
+                                                    Text(item.meaning)
+                                                        .font(.system(size: 14))
+                                                        .foregroundStyle(.secondary)
+                                                }
+                                            }
+                                        }
+                                        .padding(.horizontal, 16)
+                                        .padding(.vertical, 12)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .background(Color(hex: "f0f0f5"))
+                                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                                        .padding(.horizontal, 20)
+                                        .transition(.opacity.combined(with: .scale(scale: 0.95, anchor: .top)))
+                                    }
                                 }
                             }
                             .frame(maxWidth: .infinity, minHeight: 200)
@@ -259,11 +308,11 @@ struct QuizView: View {
                         // 이전문제 버튼
                         if currentIndex > 0 {
                             Button {
-                                currentIndex -= 1; selectedOption = nil; showHint = false
+                                currentIndex -= 1; selectedOption = nil; showHint = false; showKanjiDetails = false
                             } label: {
                                 Text("이전 문제")
                                     .font(.subheadline)
-                                    .foregroundStyle(.secondary)
+                                    .foregroundStyle(Color(UIColor.tertiaryLabel))
                             }
                         }
 
@@ -289,7 +338,7 @@ struct QuizView: View {
 
             HStack(spacing: 32) {
                 Button { showQuitAlert = true } label: {
-                    Text("종료하기").font(.subheadline).foregroundStyle(.secondary)
+                    Text("종료하기").font(.subheadline).foregroundStyle(Color(UIColor.tertiaryLabel))
                 }
                 .alert("시험을 종료합니다", isPresented: $showQuitAlert) {
                     Button("취소", role: .cancel) { }
@@ -349,7 +398,7 @@ struct QuizView: View {
     }
 
     private func goToNext() {
-        selectedOption = nil; showHint = false
+        selectedOption = nil; showHint = false; showKanjiDetails = false
         if currentIndex + 1 >= questions.count { screen = .result }
         else { currentIndex += 1 }
     }
@@ -494,6 +543,34 @@ struct QuizView: View {
         return "항목장을 다시 복습해보세요."
     }
 
+    // MARK: - TTS & Kanji Helpers
+
+    private func speakJapanese(_ text: String) {
+        synthesizer.stopSpeaking(at: .immediate)
+        let utterance = AVSpeechUtterance(string: text)
+        utterance.voice = AVSpeechSynthesisVoice(language: "ja-JP")
+        utterance.rate = 0.42
+        synthesizer.speak(utterance)
+    }
+
+    private func kanjiDetailsForPrompt(_ text: String) -> [(char: String, meaning: String)] {
+        var seen = Set<String>()
+        var result: [(char: String, meaning: String)] = []
+        for scalar in text.unicodeScalars {
+            let v = scalar.value
+            if (v >= 0x4E00 && v <= 0x9FFF) || (v >= 0x3400 && v <= 0x4DBF) {
+                let ch = String(scalar)
+                if !seen.contains(ch) {
+                    seen.insert(ch)
+                    if let k = store.kanjis.first(where: { $0.character == ch }) {
+                        result.append((char: ch, meaning: k.meaning))
+                    }
+                }
+            }
+        }
+        return result
+    }
+
     // MARK: - Quiz Build
 
     private func startQuiz() {
@@ -538,7 +615,7 @@ struct QuizView: View {
             let wrongPool: [String]
 
             if direction == .jpToKr {
-                prompt = item.front; hintText = ""; correct = item.back
+                prompt = item.front; hintText = item.hint; correct = item.back
                 wrongPool = pool.filter { $0.back != item.back }.map { $0.back }
             } else {
                 prompt = item.back; hintText = item.hint; correct = item.front
@@ -553,7 +630,7 @@ struct QuizView: View {
             )
         }
 
-        currentIndex = 0; selectedOption = nil; showHint = false
+        currentIndex = 0; selectedOption = nil; showHint = false; showKanjiDetails = false
         correctCount = 0; wrongQuestions = []
         screen = .quiz
     }
