@@ -260,15 +260,29 @@ struct QuizView: View {
                                     .buttonStyle(.plain)
 
                                     if showKanjiDetails {
-                                        VStack(alignment: .leading, spacing: 8) {
+                                        VStack(alignment: .leading, spacing: 10) {
                                             ForEach(kanjiDetailsForPrompt(q.prompt), id: \.char) { item in
-                                                HStack(spacing: 10) {
+                                                HStack(alignment: .top, spacing: 12) {
                                                     Text(item.char)
-                                                        .font(.system(size: 16, weight: .bold))
-                                                        .frame(width: 26, alignment: .center)
-                                                    Text(item.meaning)
-                                                        .font(.system(size: 14))
-                                                        .foregroundStyle(.secondary)
+                                                        .font(.system(size: 20, weight: .bold))
+                                                        .frame(width: 28, alignment: .center)
+                                                    VStack(alignment: .leading, spacing: 2) {
+                                                        if !item.meaning.isEmpty {
+                                                            Text(item.meaning)
+                                                                .font(.system(size: 14, weight: .medium))
+                                                                .foregroundStyle(.primary)
+                                                        }
+                                                        if !item.reading.isEmpty {
+                                                            Text(item.reading)
+                                                                .font(.system(size: 12))
+                                                                .foregroundStyle(.secondary)
+                                                        }
+                                                        if item.meaning.isEmpty && item.reading.isEmpty {
+                                                            Text("한자 정보 미등록")
+                                                                .font(.system(size: 12))
+                                                                .foregroundStyle(.tertiary)
+                                                        }
+                                                    }
                                                 }
                                             }
                                         }
@@ -301,9 +315,18 @@ struct QuizView: View {
                             .padding(.trailing, 20)
                         }
 
-                        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
-                            ForEach(q.options, id: \.self) { opt in
-                                optionButton(opt, question: q)
+                        VStack(spacing: 12) {
+                            if q.options.count >= 2 {
+                                HStack(spacing: 12) {
+                                    optionButton(q.options[0], question: q)
+                                    optionButton(q.options[1], question: q)
+                                }
+                            }
+                            if q.options.count >= 4 {
+                                HStack(spacing: 12) {
+                                    optionButton(q.options[2], question: q)
+                                    optionButton(q.options[3], question: q)
+                                }
                             }
                         }
                         .padding(.horizontal, 16)
@@ -372,10 +395,9 @@ struct QuizView: View {
                 .font(.system(size: 20, weight: .medium))
                 .multilineTextAlignment(.center)
                 .lineLimit(nil)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity)
                 .padding(.vertical, 18)
                 .padding(.horizontal, 12)
+                .frame(maxWidth: .infinity, minHeight: 70, maxHeight: .infinity)
                 .background(st.bg)
                 .foregroundStyle(st.fg)
                 .clipShape(RoundedRectangle(cornerRadius: 14))
@@ -564,18 +586,20 @@ struct QuizView: View {
         }
     }
 
-    private func kanjiDetailsForPrompt(_ text: String) -> [(char: String, meaning: String)] {
+    private func kanjiDetailsForPrompt(_ text: String) -> [(char: String, meaning: String, reading: String)] {
         var seen = Set<String>()
-        var result: [(char: String, meaning: String)] = []
+        var result: [(char: String, meaning: String, reading: String)] = []
         for scalar in text.unicodeScalars {
             let v = scalar.value
             if (v >= 0x4E00 && v <= 0x9FFF) || (v >= 0x3400 && v <= 0x4DBF) {
                 let ch = String(scalar)
                 if !seen.contains(ch) {
                     seen.insert(ch)
-                    // store에 있으면 뜻 사용, 없으면 character만
-                    let meaning = store.kanjis.first(where: { $0.character == ch })?.meaning ?? ""
-                    result.append((char: ch, meaning: meaning))
+                    let k = store.kanjis.first(where: { $0.character == ch })
+                    let reading = [k?.onyomi, k?.kunyomi]
+                        .compactMap { $0 }.filter { !$0.isEmpty }
+                        .joined(separator: " · ")
+                    result.append((char: ch, meaning: k?.meaning ?? "", reading: reading))
                 }
             }
         }
