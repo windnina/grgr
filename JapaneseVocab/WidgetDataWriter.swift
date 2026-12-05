@@ -1,0 +1,55 @@
+import Foundation
+import WidgetKit
+
+// MARK: - WidgetDataWriter
+// 위젯이 읽을 수 있도록 App Group 컨테이너에 단어 데이터를 저장합니다.
+//
+// ⚠️ 사용 전 반드시:
+//   1. Xcode → 프로젝트 → Signing & Capabilities → + → App Groups 추가 (메인앱 + 위젯 타겟 양쪽)
+//   2. 아래 appGroupSuite 값을 실제 App Group ID로 교체하세요
+//      (예: "group.com.yourname.JapaneseVocab")
+
+let appGroupSuite = "group.JapaneseVocab"   // ← 실제 App Group ID로 교체
+
+// 위젯과 공유하는 직렬화 모델 (앱 / 위젯 양쪽에서 동일 구조 사용)
+struct WidgetWordData: Codable {
+    let japanese: String
+    let reading:  String
+    let correct:  String
+    let options:  [String]   // correct 포함 4개, shuffled
+    let wordId:   String     // 딥링크용 단어 ID
+}
+
+enum WidgetDataWriter {
+    /// 중요표시 단어로 위젯 엔트리를 만들어 App Group에 저장
+    static func write(words: [Word]) {
+        guard let ud = UserDefaults(suiteName: appGroupSuite) else { return }
+
+        let memorized = words.filter { $0.memorized }
+        guard memorized.count >= 4 else {
+            ud.removeObject(forKey: "widgetEntries")
+            WidgetCenter.shared.reloadAllTimelines()
+            return
+        }
+
+        let entries: [WidgetWordData] = memorized.shuffled().prefix(50).map { word in
+            let wrongPool = memorized
+                .filter { $0.id != word.id }
+                .shuffled().prefix(3)
+                .map { $0.meaning }
+            let options = ([word.meaning] + Array(wrongPool)).shuffled()
+            return WidgetWordData(
+                japanese: word.japanese,
+                reading:  word.reading,
+                correct:  word.meaning,
+                options:  options,
+                wordId:   word.id
+            )
+        }
+
+        if let data = try? JSONEncoder().encode(entries) {
+            ud.set(data, forKey: "widgetEntries")
+        }
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+}
