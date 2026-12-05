@@ -274,12 +274,12 @@ struct WordsView: View {
                             loadedCount = 50
                         } label: {
                             HStack(spacing: 5) {
+                                Image(systemName: sortOrder == .random ? "shuffle" : "list.number")
+                                    .font(.system(size: 13, weight: .medium))
                                 Text(sortOrder == .random ? "랜덤순" : "등록순")
                                     .font(.system(size: 15, weight: .medium))
-                                Image(systemName: sortOrder == .random ? "shuffle" : "line.3.decreasing")
-                                    .font(.system(size: 13, weight: .medium))
                             }
-                            .foregroundStyle(sortOrder == .random ? Color.blue : Color.secondary)
+                            .foregroundStyle(Color.secondary)
                         }
                         .buttonStyle(PressScaleStyle())
                     }
