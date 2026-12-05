@@ -247,9 +247,15 @@ struct SentencesView: View {
                             }
                         } label: {
                             HStack(spacing: 5) {
-                                Image(systemName: sortOrder == .random ? "shuffle" : "text.alignleft")
-                                    .font(.system(size: 13, weight: .medium))
-                                    .frame(width: 16)
+                                Group {
+                                    if sortOrder == .random {
+                                        Image(systemName: "shuffle")
+                                            .font(.system(size: 13, weight: .medium))
+                                    } else {
+                                        SortOrderIcon()
+                                    }
+                                }
+                                .frame(width: 16)
                                 Text(sortOrder == .random ? "랜덤순" : "등록순")
                                     .font(.system(size: 15, weight: .medium))
                             }

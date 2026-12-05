@@ -188,6 +188,18 @@ extension Color {
     }
 }
 
+// MARK: - SortOrderIcon (등록순: 길이가 다른 3줄)
+
+struct SortOrderIcon: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Capsule().frame(width: 16, height: 2.5)
+            Capsule().frame(width: 11, height: 2.5)
+            Capsule().frame(width: 7,  height: 2.5)
+        }
+    }
+}
+
 // MARK: - WordsView
 
 // MARK: - SortOrder
@@ -277,9 +289,15 @@ struct WordsView: View {
                             loadedCount = 50
                         } label: {
                             HStack(spacing: 5) {
-                                Image(systemName: sortOrder == .random ? "shuffle" : "text.alignleft")
-                                    .font(.system(size: 13, weight: .medium))
-                                    .frame(width: 16)
+                                Group {
+                                    if sortOrder == .random {
+                                        Image(systemName: "shuffle")
+                                            .font(.system(size: 13, weight: .medium))
+                                    } else {
+                                        SortOrderIcon()
+                                    }
+                                }
+                                .frame(width: 16)
                                 Text(sortOrder == .random ? "랜덤순" : "등록순")
                                     .font(.system(size: 15, weight: .medium))
                             }
