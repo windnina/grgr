@@ -256,36 +256,6 @@ struct WordsView: View {
 
                     // 필터 (스크롤됨)
                     HStack(spacing: 10) {
-                        // 소팅 버튼 (가장 왼쪽)
-                        Menu {
-                            Button {
-                                sortOrder = .registered
-                                loadedCount = 50
-                            } label: {
-                                Label("등록순", systemImage: sortOrder == .registered ? "checkmark" : "")
-                            }
-                            Button {
-                                shuffledWords = store.words.shuffled()
-                                sortOrder = .random
-                                loadedCount = 50
-                            } label: {
-                                Label("랜덤순", systemImage: sortOrder == .random ? "checkmark" : "")
-                            }
-                        } label: {
-                            HStack(spacing: 6) {
-                                Image(systemName: "line.3.horizontal.decrease")
-                                    .font(.system(size: 15, weight: .semibold))
-                                    .foregroundStyle(sortOrder == .random ? Color.white : Color.primary)
-                                Text(sortOrder == .random ? "랜덤순" : "등록순")
-                                    .font(.system(size: 15, weight: .medium))
-                                    .foregroundStyle(sortOrder == .random ? Color.white : Color.primary)
-                            }
-                            .padding(.horizontal, 14)
-                            .padding(.vertical, 10)
-                            .background(sortOrder == .random ? Color.blue : Color(hex: "e2e2e7"))
-                            .clipShape(Capsule())
-                        }
-
                         FilterPill(label: "전체", count: "\(totalWordCount)", icon: nil, isSelected: !filterImportant) {
                             filterImportant = false; loadedCount = 50
                         }
@@ -293,6 +263,21 @@ struct WordsView: View {
                             filterImportant = true; loadedCount = 50
                         }
                         Spacer()
+                        // 소팅 토글 버튼 (오른쪽 끝)
+                        Button {
+                            if sortOrder == .random {
+                                sortOrder = .registered
+                            } else {
+                                shuffledWords = store.words.shuffled()
+                                sortOrder = .random
+                            }
+                            loadedCount = 50
+                        } label: {
+                            Text(sortOrder == .random ? "랜덤순" : "등록순")
+                                .font(.system(size: 14, weight: .medium))
+                                .foregroundStyle(sortOrder == .random ? Color.blue : Color.secondary)
+                        }
+                        .buttonStyle(PressScaleStyle())
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 7)
