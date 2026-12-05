@@ -245,31 +245,51 @@ struct KanjiCard: View {
     var body: some View {
         VStack(spacing: 0) {
             // ── 한자 메인 행 ──
-            Button(action: onTap) {
-                HStack(spacing: 10) {
-                    Text(kanji.id)
-                        .font(.system(size: 40, weight: .bold))
-                        .foregroundStyle(.primary)
-                        .frame(width: 44, alignment: .center)
+            HStack(spacing: 0) {
+                // 텍스트 영역 탭 → 펼침/닫힘
+                Button(action: onTap) {
+                    HStack(spacing: 10) {
+                        Text(kanji.id)
+                            .font(.system(size: 40, weight: .bold))
+                            .foregroundStyle(.primary)
+                            .frame(width: 44, alignment: .center)
+                        Text(kanji.meaning)
+                            .font(.system(size: 16, weight: .regular))
+                            .foregroundStyle(.primary)
+                        Spacer()
+                    }
+                    .padding(.leading, 17)
+                    .padding(.vertical, 13)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
 
-                    Text(kanji.meaning)
-                        .font(.system(size: 16, weight: .regular))
-                        .foregroundStyle(.primary)
-
-                    Spacer()
-
-                    if !relatedWords.isEmpty {
+                // 우측: 아래 화살표(펼침) + 별(중요표시)
+                HStack(spacing: 0) {
+                    // 아래 화살표 — 탭하면 펼침/닫힘
+                    Button(action: onTap) {
                         Image(systemName: isExpanded ? "chevron.up" : "chevron.down")
                             .font(.system(size: 12, weight: .semibold))
                             .foregroundStyle(Color(hex: "dadae2"))
+                            .frame(width: 36, height: 44)
+                            .contentShape(Rectangle())
                     }
+                    .buttonStyle(PressScaleStyle())
+
+                    // 별 — 중요 토글
+                    Button {
+                        Task { await store.toggleKanjiCharImportant(kanji.id) }
+                    } label: {
+                        Image(systemName: "star.fill")
+                            .font(.system(size: 17))
+                            .foregroundStyle(kanji.isImportant ? Color.blue : Color(hex: "dadae2"))
+                            .frame(width: 36, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressScaleStyle())
                 }
-                .padding(.leading, 17)
-                .padding(.trailing, 14)
-                .padding(.vertical, 13)
-                .contentShape(Rectangle())
+                .padding(.trailing, 4)
             }
-            .buttonStyle(.plain)
 
             // ── 관련 단어 (펼침) ──
             if isExpanded && !relatedWords.isEmpty {
@@ -280,7 +300,7 @@ struct KanjiCard: View {
                 VStack(spacing: 0) {
                     ForEach(relatedWords) { word in
                         Button {
-                            TTSManager.shared.speak(word.japanese, googleApiKey: store.settings.googleTtsKey)
+                            TTSManager.shared.speak(word.ttsText, googleApiKey: store.settings.googleTtsKey)
                         } label: {
                             HStack(spacing: 6) {
                                 Text(word.japanese)

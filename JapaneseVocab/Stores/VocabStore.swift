@@ -38,6 +38,7 @@ final class VocabStore: ObservableObject {
     @Published var settings: AppSettings = .empty
     @Published var isLoading = false
     @Published var errorMessage: String? = nil
+    @Published var highlightedWordId: String? = nil  // 위젯 딥링크용
 
     // MARK: - Private SHAs (needed for GitHub PUT)
 
@@ -241,6 +242,34 @@ final class VocabStore: ObservableObject {
         guard let idx = kanjis.firstIndex(where: { $0.id == kanji.id }) else { return }
         kanjis[idx].memorized.toggle()
         await persistKanjis()
+    }
+
+    // 한자 탭 카드의 ★ 토글 — 등록 한자면 memorized, 단어 파생 한자면 word.kimp 일괄 수정
+    func toggleKanjiCharImportant(_ char: String) async {
+        // Case 1: kanji.json 등록 한자
+        if let idx = kanjis.firstIndex(where: { $0.character.trimmingCharacters(in: .whitespaces) == char }) {
+            kanjis[idx].memorized.toggle()
+            await persistKanjis()
+            return
+        }
+        // Case 2: 단어 파생 — 현재 중요 여부 판단
+        let isCurrentlyImportant = words.contains { word in
+            let kimpChars = Set(word.kimp.split(separator: ",")
+                .map { String($0).trimmingCharacters(in: .whitespaces) }
+                .filter { !$0.isEmpty })
+            return kimpChars.contains(char)
+        }
+        // 중요 → 모든 단어 kimp에서 제거 / 미중요 → 포함 단어 kimp에 추가
+        var changed = false
+        for i in words.indices where words[i].japanese.contains(char) {
+            var kimpSet = Set(words[i].kimp.split(separator: ",")
+                .map { String($0).trimmingCharacters(in: .whitespaces) }
+                .filter { !$0.isEmpty })
+            if isCurrentlyImportant { kimpSet.remove(char) } else { kimpSet.insert(char) }
+            words[i].kimp = kimpSet.sorted().joined(separator: ",")
+            changed = true
+        }
+        if changed { await persistWords() }
     }
 
     private func persistKanjis() async {
