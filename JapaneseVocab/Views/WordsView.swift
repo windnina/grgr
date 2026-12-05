@@ -217,7 +217,10 @@ struct WordsView: View {
     var sortedWords: [Word] {
         switch sortOrder {
         case .registered: return store.words
-        case .random:     return shuffledWords
+        case .random:
+            // 순서는 셔플 배열 기준, 실제 데이터는 스토어에서 (중요표시 등 변경 즉시 반영)
+            let freshMap = Dictionary(uniqueKeysWithValues: store.words.map { ($0.id, $0) })
+            return shuffledWords.compactMap { freshMap[$0.id] }
         }
     }
 
@@ -274,8 +277,9 @@ struct WordsView: View {
                             loadedCount = 50
                         } label: {
                             HStack(spacing: 5) {
-                                Image(systemName: sortOrder == .random ? "shuffle" : "line.3.decreasing")
+                                Image(systemName: sortOrder == .random ? "shuffle" : "text.alignleft")
                                     .font(.system(size: 13, weight: .medium))
+                                    .frame(width: 16)
                                 Text(sortOrder == .random ? "랜덤순" : "등록순")
                                     .font(.system(size: 15, weight: .medium))
                             }

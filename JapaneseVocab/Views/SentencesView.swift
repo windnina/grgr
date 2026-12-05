@@ -195,7 +195,10 @@ struct SentencesView: View {
     var sortedSentences: [Sentence] {
         switch sortOrder {
         case .registered: return store.sentences
-        case .random:     return shuffledSentences
+        case .random:
+            // 순서는 셔플 배열 기준, 실제 데이터는 스토어에서 (중요표시 변경 즉시 반영)
+            let freshMap = Dictionary(uniqueKeysWithValues: store.sentences.map { ($0.id, $0) })
+            return shuffledSentences.compactMap { freshMap[$0.id] }
         }
     }
 
@@ -227,6 +230,14 @@ struct SentencesView: View {
                     .padding(.top, 6)
 
                     HStack(spacing: 10) {
+                        FilterPill(label: "전체", count: "\(totalSentenceCount)", icon: nil, isSelected: !filterImportant) {
+                            filterImportant = false
+                        }
+                        FilterPill(label: "중요", count: "(\(memorizedSentencePercent)%)", icon: "star.fill", isSelected: filterImportant) {
+                            filterImportant = true
+                        }
+                        Spacer()
+                        // 소팅 토글 버튼 (오른쪽 끝)
                         Button {
                             if sortOrder == .random {
                                 sortOrder = .registered
@@ -236,22 +247,15 @@ struct SentencesView: View {
                             }
                         } label: {
                             HStack(spacing: 5) {
-                                Image(systemName: sortOrder == .random ? "shuffle" : "line.3.decreasing")
+                                Image(systemName: sortOrder == .random ? "shuffle" : "text.alignleft")
                                     .font(.system(size: 13, weight: .medium))
+                                    .frame(width: 16)
                                 Text(sortOrder == .random ? "랜덤순" : "등록순")
                                     .font(.system(size: 15, weight: .medium))
                             }
                             .foregroundStyle(Color.secondary)
                         }
                         .buttonStyle(PressScaleStyle())
-
-                        FilterPill(label: "전체", count: "\(totalSentenceCount)", icon: nil, isSelected: !filterImportant) {
-                            filterImportant = false
-                        }
-                        FilterPill(label: "중요", count: "(\(memorizedSentencePercent)%)", icon: "star.fill", isSelected: filterImportant) {
-                            filterImportant = true
-                        }
-                        Spacer()
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 7)
