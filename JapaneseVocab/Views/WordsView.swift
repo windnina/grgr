@@ -274,7 +274,7 @@ struct WordsView: View {
                             loadedCount = 50
                         } label: {
                             HStack(spacing: 5) {
-                                Image(systemName: sortOrder == .random ? "shuffle" : "list.number")
+                                Image(systemName: sortOrder == .random ? "shuffle" : "arrow.up.arrow.down")
                                     .font(.system(size: 13, weight: .medium))
                                 Text(sortOrder == .random ? "랜덤순" : "등록순")
                                     .font(.system(size: 15, weight: .medium))

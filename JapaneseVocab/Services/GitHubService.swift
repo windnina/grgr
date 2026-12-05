@@ -71,8 +71,13 @@ final class GitHubService {
     // MARK: - Save
 
     /// Creates or updates a file. Returns new SHA.
+    /// 409 충돌 시 최신 SHA를 재조회 후 1회 자동 재시도.
     @discardableResult
     func saveFile(path: String, content: Data, sha: String?, message: String) async throws -> String {
+        return try await _saveFile(path: path, content: content, sha: sha, message: message, retrying: false)
+    }
+
+    private func _saveFile(path: String, content: Data, sha: String?, message: String, retrying: Bool) async throws -> String {
         guard let url = URL(string: "https://api.github.com/repos/\(owner)/\(repo)/contents/\(path)") else {
             throw GitHubError.invalidResponse
         }
@@ -90,13 +95,20 @@ final class GitHubService {
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
 
         let (respData, response) = try await URLSession.shared.data(for: request)
-        guard let http = response as? HTTPURLResponse,
-              (200...201).contains(http.statusCode) else { throw GitHubError.saveFailed }
+        guard let http = response as? HTTPURLResponse else { throw GitHubError.invalidResponse }
+
+        // 409 충돌 — 로컬 SHA가 오래됨. 최신 SHA 재조회 후 1회 재시도
+        if http.statusCode == 409 && !retrying {
+            let (_, latestSHA) = try await fetchFile(path: path)
+            return try await _saveFile(path: path, content: content, sha: latestSHA, message: message, retrying: true)
+        }
+
+        guard (200...201).contains(http.statusCode) else { throw GitHubError.saveFailed }
 
         // Parse new SHA from response
         if let json = try? JSONSerialization.jsonObject(with: respData) as? [String: Any],
-           let content = json["content"] as? [String: Any],
-           let newSHA = content["sha"] as? String {
+           let fileContent = json["content"] as? [String: Any],
+           let newSHA = fileContent["sha"] as? String {
             return newSHA
         }
         return sha ?? ""
