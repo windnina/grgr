@@ -11,17 +11,45 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
 
     private let synthesizer = AVSpeechSynthesizer()
     private var player: AVAudioPlayer?
+    private var currentTask: Task<Void, Never>?
+    // 각 재생마다 고유 ID — didCancel/didFinish가 현재 재생을 위한 것인지 확인
+    private var playbackId: Int = 0
+    // 매 재생마다 speechVoices() 전체 탐색을 피하기 위해 한 번만 캐싱
+    private let cachedJapaneseVoice: AVSpeechSynthesisVoice? = {
+        let voices = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("ja") }
+        return voices.first(where: { $0.quality == .premium })
+            ?? voices.first(where: { $0.quality == .enhanced })
+            ?? AVSpeechSynthesisVoice(language: "ja-JP")
+    }()
 
     override init() {
         super.init()
         synthesizer.delegate = self
+        // 오디오 세션은 앱 실행 시 한 번만 설정 — 매번 setCategory/setActive 호출하면 끊김 발생
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .default)
+        try? session.setActive(true)
+        // 첫 번째 재생 실패 방지: 합성기 엔진 미리 초기화
+        warmUpSynthesizer()
+    }
+
+    private func warmUpSynthesizer() {
+        let u = AVSpeechUtterance(string: " ")
+        u.volume = 0
+        u.rate = AVSpeechUtteranceMaximumSpeechRate
+        u.voice = cachedJapaneseVoice
+        synthesizer.speak(u)
     }
 
     // MARK: AVSpeechSynthesizerDelegate
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+        guard let id = utterance.accessibilityHint.flatMap(Int.init), id == playbackId else { return }
         isPlaying = false
     }
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
+        // stop→restart 시 이전 utterance의 didCancel이 새 재생의 isPlaying을 false로 만들면 안 됨
+        // playbackId가 불일치하면 무시 (stop→restart 시 id가 이미 증가됨)
+        guard let id = utterance.accessibilityHint.flatMap(Int.init), id == playbackId else { return }
         isPlaying = false
     }
 
@@ -33,23 +61,27 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
         isPlaying = false
     }
 
-    // MARK: - Speak (재생 중이면 무시)
+    // MARK: - Speak
     func speak(_ text: String, googleApiKey: String = "") {
-        guard !text.isEmpty, !isPlaying else { return }
+        guard !text.isEmpty else { return }
 
+        // 진행 중인 Task(Google TTS 네트워크 요청 포함) 취소
+        currentTask?.cancel()
+        currentTask = nil
         synthesizer.stopSpeaking(at: .immediate)
         player?.stop()
         player = nil
+        playbackId += 1
         isPlaying = true
 
         guard !googleApiKey.isEmpty else {
-            speakOnDevice(text)
+            speakOnDevice(text, id: playbackId)
             return
         }
 
-        Task {
+        currentTask = Task {
             guard let url = URL(string: "https://texttospeech.googleapis.com/v1/text:synthesize?key=\(googleApiKey)") else {
-                await MainActor.run { speakOnDevice(text) }
+                await MainActor.run { [self] in speakOnDevice(text, id: self.playbackId) }
                 return
             }
             let body: [String: Any] = [
@@ -58,7 +90,7 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
                 "audioConfig": ["audioEncoding": "MP3", "speakingRate": 0.9]
             ]
             guard let bodyData = try? JSONSerialization.data(withJSONObject: body) else {
-                await MainActor.run { speakOnDevice(text) }
+                await MainActor.run { [self] in speakOnDevice(text, id: self.playbackId) }
                 return
             }
             var req = URLRequest(url: url)
@@ -68,51 +100,41 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
 
             do {
                 let (data, _) = try await URLSession.shared.data(for: req)
+                guard !Task.isCancelled else { return }
                 guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                       let audioContent = json["audioContent"] as? String,
                       let audioData = Data(base64Encoded: audioContent) else {
-                    await MainActor.run { speakOnDevice(text) }
+                    await MainActor.run { [self] in speakOnDevice(text, id: self.playbackId) }
                     return
                 }
                 await MainActor.run {
-                    let session = AVAudioSession.sharedInstance()
-                    try? session.setCategory(.playback, mode: .default, options: .duckOthers)
-                    try? session.setActive(true)
                     guard let newPlayer = try? AVAudioPlayer(data: audioData, fileTypeHint: AVFileType.mp3.rawValue) else {
-                        speakOnDevice(text)
+                        speakOnDevice(text, id: playbackId)
                         return
                     }
                     newPlayer.delegate = self
                     player = newPlayer
+                    newPlayer.prepareToPlay()
                     newPlayer.play()
                 }
             } catch {
-                await MainActor.run { speakOnDevice(text) }
+                if !Task.isCancelled {
+                    await MainActor.run { [self] in speakOnDevice(text, id: self.playbackId) }
+                }
             }
         }
     }
 
     // premium > enhanced > default 순으로 최고 품질 on-device 음성 사용
-    private func speakOnDevice(_ text: String) {
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .default, options: .duckOthers)
-        try? session.setActive(true)
-
+    private func speakOnDevice(_ text: String, id: Int) {
+        guard playbackId == id else { return }   // 재생 도중 더 새 요청이 왔으면 취소
+        // 세션은 init에서 이미 설정 — 여기서 재설정하면 오히려 끊김 발생
         let utterance = AVSpeechUtterance(string: text)
-        utterance.rate = 0.47
+        utterance.rate = 0.5
         utterance.volume = 1.0
-
-        let japaneseVoices = AVSpeechSynthesisVoice.speechVoices()
-            .filter { $0.language.hasPrefix("ja") }
-
-        if let premium = japaneseVoices.first(where: { $0.quality == .premium }) {
-            utterance.voice = premium
-        } else if let enhanced = japaneseVoices.first(where: { $0.quality == .enhanced }) {
-            utterance.voice = enhanced
-        } else {
-            utterance.voice = AVSpeechSynthesisVoice(language: "ja-JP")
-        }
-
+        utterance.voice = cachedJapaneseVoice
+        // playbackId를 utterance에 태깅해 비동기 didCancel/didFinish가 이전 발화를 무시할 수 있게 함
+        utterance.accessibilityHint = "\(id)"
         synthesizer.speak(utterance)
     }
 }
@@ -168,21 +190,39 @@ extension Color {
 
 // MARK: - WordsView
 
+// MARK: - SortOrder
+
+enum WordSortOrder {
+    case registered   // JSON 저장 순서
+    case random       // 선택 시점에 셔플된 순서
+}
+
 struct WordsView: View {
     @EnvironmentObject var store: VocabStore
     @State private var showAdd = false
     @State private var editWord: Word? = nil
     @State private var searchText = ""
     @State private var showSearch = false
-    @State private var currentPage = 0
     @State private var filterImportant = false
     @FocusState private var searchFocused: Bool
 
-    private let pageSize = 20
     private let buttonAreaHeight: CGFloat = 44
+    @State private var loadedCount = 50
+    @State private var highlightedId: String? = nil
+
+    // ── 소팅 ──────────────────────────────────────────
+    @State private var sortOrder: WordSortOrder = .registered
+    @State private var shuffledWords: [Word] = []
+
+    var sortedWords: [Word] {
+        switch sortOrder {
+        case .registered: return store.words
+        case .random:     return shuffledWords
+        }
+    }
 
     var filtered: [Word] {
-        let base: [Word] = searchText.isEmpty ? store.words : store.words.filter {
+        let base: [Word] = searchText.isEmpty ? sortedWords : sortedWords.filter {
             $0.japanese.contains(searchText) ||
             $0.reading.contains(searchText) ||
             $0.meaning.contains(searchText)
@@ -190,14 +230,7 @@ struct WordsView: View {
         return filterImportant ? base.filter { $0.memorized } : base
     }
 
-    var totalPages: Int { max(1, (filtered.count + pageSize - 1) / pageSize) }
-
-    var pagedWords: [Word] {
-        let start = currentPage * pageSize
-        let end   = min(start + pageSize, filtered.count)
-        guard start < filtered.count else { return [] }
-        return Array(filtered[start..<end])
-    }
+    var displayedWords: [Word] { Array(filtered.prefix(loadedCount)) }
 
     private var totalWordCount: Int { store.words.count }
     private var memorizedWordPercent: Int {
@@ -210,6 +243,7 @@ struct WordsView: View {
             ZStack(alignment: .top) {
 
                 // ── 스크롤 콘텐츠 ──────────────────────────────
+                ScrollViewReader { proxy in
                 ScrollView {
                     // 타이틀 (스크롤됨)
                     HStack {
@@ -222,11 +256,41 @@ struct WordsView: View {
 
                     // 필터 (스크롤됨)
                     HStack(spacing: 10) {
+                        // 소팅 버튼 (가장 왼쪽)
+                        Menu {
+                            Button {
+                                sortOrder = .registered
+                                loadedCount = 50
+                            } label: {
+                                Label("등록순", systemImage: sortOrder == .registered ? "checkmark" : "")
+                            }
+                            Button {
+                                shuffledWords = store.words.shuffled()
+                                sortOrder = .random
+                                loadedCount = 50
+                            } label: {
+                                Label("랜덤순", systemImage: sortOrder == .random ? "checkmark" : "")
+                            }
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "line.3.horizontal.decrease")
+                                    .font(.system(size: 15, weight: .semibold))
+                                    .foregroundStyle(sortOrder == .random ? Color.white : Color.primary)
+                                Text(sortOrder == .random ? "랜덤순" : "등록순")
+                                    .font(.system(size: 15, weight: .medium))
+                                    .foregroundStyle(sortOrder == .random ? Color.white : Color.primary)
+                            }
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 10)
+                            .background(sortOrder == .random ? Color.blue : Color(hex: "e2e2e7"))
+                            .clipShape(Capsule())
+                        }
+
                         FilterPill(label: "전체", count: "\(totalWordCount)", icon: nil, isSelected: !filterImportant) {
-                            filterImportant = false; currentPage = 0
+                            filterImportant = false; loadedCount = 50
                         }
                         FilterPill(label: "중요", count: "(\(memorizedWordPercent)%)", icon: "star.fill", isSelected: filterImportant) {
-                            filterImportant = true; currentPage = 0
+                            filterImportant = true; loadedCount = 50
                         }
                         Spacer()
                     }
@@ -251,22 +315,51 @@ struct WordsView: View {
                     } else {
                         // 카드 목록
                         LazyVStack(spacing: 10) {
-                            ForEach(pagedWords) { word in
+                            ForEach(displayedWords) { word in
                                 WordCard(word: word, onEdit: { editWord = word })
+                                    .id(word.id)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: 12)
+                                            .stroke(highlightedId == word.id ? Color.blue : Color.clear, lineWidth: 2)
+                                    )
+                            }
+                            // 무한 스크롤 트리거 — 목록 끝에 도달하면 50개 추가 로딩
+                            if loadedCount < filtered.count {
+                                Color.clear.frame(height: 1)
+                                    .onAppear {
+                                        loadedCount = min(loadedCount + 50, filtered.count)
+                                    }
                             }
                         }
                         .padding(.horizontal, 16)
                         .padding(.top, 8)
-
-                        if totalPages > 1 {
-                            paginationBar.padding(.vertical, 16)
-                        }
                     }
                 }
 
                 .refreshable {
                     await store.loadData()
+                    if sortOrder == .random { shuffledWords = store.words.shuffled() }
                 }
+                .onChange(of: store.highlightedWordId) { _, wordId in
+                    guard let wordId else { return }
+                    // 필터 초기화 후 해당 단어가 있는 페이지로 이동
+                    filterImportant = false
+                    searchText = ""
+                    if let idx = store.words.firstIndex(where: { $0.id == wordId }) {
+                        loadedCount = max(loadedCount, idx + 1)
+                    }
+                    highlightedId = wordId
+                    // 약간 딜레이 후 스크롤 (페이지 렌더링 대기)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                        withAnimation { proxy.scrollTo(wordId, anchor: .center) }
+                        // 3초 후 하이라이트 제거
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                            highlightedId = nil
+                            store.highlightedWordId = nil
+                        }
+                    }
+                }
+                } // ScrollViewReader
 
                 // ── 고정 버튼 (우측 상단) — 검색 시 가로로 펼쳐짐 ─────────────
                 HStack(spacing: 0) {
@@ -338,7 +431,11 @@ struct WordsView: View {
             }
             .background(Color(hex: "eff0f4").ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
-            .onChange(of: searchText) { _, _ in currentPage = 0 }
+            .onChange(of: searchText) { _, _ in loadedCount = 50 }
+            .onChange(of: store.words.count) { _, _ in
+                // 단어 추가/삭제 시 랜덤 목록도 갱신
+                if sortOrder == .random { shuffledWords = store.words.shuffled() }
+            }
             .sheet(isPresented: $showAdd) {
                 AddWordView()
                     .environmentObject(store)
@@ -356,48 +453,6 @@ struct WordsView: View {
         }
     }
 
-    // MARK: - Pagination
-
-    private var paginationBar: some View {
-        HStack(spacing: 20) {
-            Button {
-                withAnimation(.easeInOut(duration: 0.2)) { currentPage -= 1 }
-            } label: {
-                Image(systemName: "chevron.left").font(.system(size: 14, weight: .semibold))
-            }
-            .buttonStyle(PressScaleStyle())
-            .disabled(currentPage == 0)
-
-            HStack(spacing: 6) {
-                ForEach(pageRange(), id: \.self) { page in
-                    Circle()
-                        .fill(page == currentPage ? Color.blue : Color.secondary.opacity(0.3))
-                        .frame(width: page == currentPage ? 8 : 6,
-                               height: page == currentPage ? 8 : 6)
-                        .onTapGesture {
-                            withAnimation(.easeInOut(duration: 0.2)) { currentPage = page }
-                        }
-                }
-            }
-
-            Button {
-                withAnimation(.easeInOut(duration: 0.2)) { currentPage += 1 }
-            } label: {
-                Image(systemName: "chevron.right").font(.system(size: 14, weight: .semibold))
-            }
-            .buttonStyle(PressScaleStyle())
-            .disabled(currentPage >= totalPages - 1)
-        }
-        .foregroundStyle(.primary)
-    }
-
-    private func pageRange() -> [Int] {
-        let maxDots = 7
-        guard totalPages > maxDots else { return Array(0..<totalPages) }
-        let half = maxDots / 2
-        let start = max(0, min(currentPage - half, totalPages - maxDots))
-        return Array(start..<(start + maxDots))
-    }
 }
 
 // MARK: - 눌림 애니메이션 ButtonStyle (앱 전체 공유)
@@ -423,20 +478,22 @@ struct WordCard: View {
 
             // 텍스트 영역 — 탭하면 사운드 재생 (재생 중 추가 탭 차단)
             Button {
-                TTSManager.shared.speak(word.japanese, googleApiKey: store.settings.googleTtsKey)
+                TTSManager.shared.speak(word.ttsText, googleApiKey: store.settings.googleTtsKey)
             } label: {
                 VStack(alignment: .leading, spacing: 4) {
-                    // 1행: 일본어 + 히라가나 인라인 (줄바꿈 시 히라가나가 자연스럽게 이어짐)
+                    // 1행: 일본어 + 히라가나 인라인 (한자 없는 단어는 reading을 메인으로 표시)
+                    let mainText = word.japanese.isEmpty ? word.reading : word.japanese
+                    let subText  = word.japanese.isEmpty ? "" : word.reading
                     Group {
-                        if word.reading.isEmpty {
-                            Text(word.japanese)
+                        if subText.isEmpty {
+                            Text(mainText)
                                 .font(.system(size: 26, weight: .semibold))
                                 .foregroundStyle(.primary)
                         } else {
-                            Text(word.japanese)
+                            Text(mainText)
                                 .font(.system(size: 26, weight: .semibold))
                                 .foregroundStyle(.primary)
-                            + Text("  " + word.reading)
+                            + Text("  " + subText)
                                 .font(.footnote)
                                 .foregroundStyle(.secondary)
                         }
@@ -446,7 +503,11 @@ struct WordCard: View {
                         let kmParts = word.km.split(separator: ",")
                             .map { String($0).trimmingCharacters(in: .whitespaces) }
                             .filter { !$0.isEmpty }
-                        let kmSuffix = (kmParts.isEmpty || word.km == word.meaning)
+                        let hasKanji = word.japanese.unicodeScalars.contains {
+                            ($0.value >= 0x4E00 && $0.value <= 0x9FFF) ||
+                            ($0.value >= 0x3400 && $0.value <= 0x4DBF)
+                        }
+                        let kmSuffix = (kmParts.isEmpty || word.km == word.meaning || !hasKanji)
                             ? ""
                             : " (\(kmParts.joined(separator: "·")))"
                         (Text(word.meaning).foregroundStyle(Color(hex: "333333"))
