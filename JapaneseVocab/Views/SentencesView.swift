@@ -188,8 +188,19 @@ struct SentencesView: View {
 
     private let buttonAreaHeight: CGFloat = 44
 
+    // ── 소팅 ──────────────────────────────────────────
+    @State private var sortOrder: WordSortOrder = .registered
+    @State private var shuffledSentences: [Sentence] = []
+
+    var sortedSentences: [Sentence] {
+        switch sortOrder {
+        case .registered: return store.sentences
+        case .random:     return shuffledSentences
+        }
+    }
+
     var filtered: [Sentence] {
-        let base: [Sentence] = searchText.isEmpty ? store.sentences : store.sentences.filter {
+        let base: [Sentence] = searchText.isEmpty ? sortedSentences : sortedSentences.filter {
             $0.japanese.contains(searchText) ||
             $0.reading.contains(searchText) ||
             $0.meaning.contains(searchText)
@@ -216,6 +227,24 @@ struct SentencesView: View {
                     .padding(.top, 6)
 
                     HStack(spacing: 10) {
+                        Button {
+                            if sortOrder == .random {
+                                sortOrder = .registered
+                            } else {
+                                shuffledSentences = store.sentences.shuffled()
+                                sortOrder = .random
+                            }
+                        } label: {
+                            HStack(spacing: 5) {
+                                Image(systemName: sortOrder == .random ? "shuffle" : "line.3.decreasing")
+                                    .font(.system(size: 13, weight: .medium))
+                                Text(sortOrder == .random ? "랜덤순" : "등록순")
+                                    .font(.system(size: 15, weight: .medium))
+                            }
+                            .foregroundStyle(Color.secondary)
+                        }
+                        .buttonStyle(PressScaleStyle())
+
                         FilterPill(label: "전체", count: "\(totalSentenceCount)", icon: nil, isSelected: !filterImportant) {
                             filterImportant = false
                         }
@@ -256,7 +285,10 @@ struct SentencesView: View {
                     }
                 }
 
-                .refreshable { await store.loadData() }
+                .refreshable {
+                    await store.loadData()
+                    if sortOrder == .random { shuffledSentences = store.sentences.shuffled() }
+                }
 
                 HStack(spacing: 0) {
                     if showSearch {

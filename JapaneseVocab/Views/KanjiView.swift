@@ -16,6 +16,10 @@ struct KanjiView: View {
     @State private var expandedKanji: String? = nil
     @FocusState private var searchFocused: Bool
 
+    // ── 소팅 ──────────────────────────────────────────
+    @State private var sortOrder: WordSortOrder = .registered
+    @State private var shuffledKanjis: [WordDerivedKanji] = []
+
     private let buttonAreaHeight: CGFloat = 44
 
     private func extractKanjiChars(from text: String) -> [String] {
@@ -75,8 +79,15 @@ struct KanjiView: View {
             .sorted { $0.id < $1.id }
     }
 
+    var sortedKanjis: [WordDerivedKanji] {
+        switch sortOrder {
+        case .registered: return allDerivedKanjis
+        case .random:     return shuffledKanjis
+        }
+    }
+
     var filtered: [WordDerivedKanji] {
-        let base = searchText.isEmpty ? allDerivedKanjis : allDerivedKanjis.filter {
+        let base = searchText.isEmpty ? sortedKanjis : sortedKanjis.filter {
             $0.id.contains(searchText) || $0.meaning.contains(searchText)
         }
         return filterImportant ? base.filter { $0.isImportant } : base
@@ -104,6 +115,24 @@ struct KanjiView: View {
                     .padding(.top, 6)
 
                     HStack(spacing: 10) {
+                        Button {
+                            if sortOrder == .random {
+                                sortOrder = .registered
+                            } else {
+                                shuffledKanjis = allDerivedKanjis.shuffled()
+                                sortOrder = .random
+                            }
+                        } label: {
+                            HStack(spacing: 5) {
+                                Image(systemName: sortOrder == .random ? "shuffle" : "line.3.decreasing")
+                                    .font(.system(size: 13, weight: .medium))
+                                Text(sortOrder == .random ? "랜덤순" : "등록순")
+                                    .font(.system(size: 15, weight: .medium))
+                            }
+                            .foregroundStyle(Color.secondary)
+                        }
+                        .buttonStyle(PressScaleStyle())
+
                         FilterPill(label: "전체", count: "\(totalKanjiCount)", icon: nil, isSelected: !filterImportant) {
                             filterImportant = false
                         }
@@ -151,6 +180,7 @@ struct KanjiView: View {
 
                 .refreshable {
                     await store.loadData()
+                    if sortOrder == .random { shuffledKanjis = allDerivedKanjis.shuffled() }
                 }
 
                 // ── 고정 버튼 (우측 상단) — 검색 시 가로로 펼쳐짐 ─────────────
