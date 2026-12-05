@@ -273,9 +273,13 @@ struct WordsView: View {
                             }
                             loadedCount = 50
                         } label: {
-                            Text(sortOrder == .random ? "랜덤순" : "등록순")
-                                .font(.system(size: 14, weight: .medium))
-                                .foregroundStyle(sortOrder == .random ? Color.blue : Color.secondary)
+                            HStack(spacing: 5) {
+                                Text(sortOrder == .random ? "랜덤순" : "등록순")
+                                    .font(.system(size: 15, weight: .medium))
+                                Image(systemName: sortOrder == .random ? "shuffle" : "line.3.decreasing")
+                                    .font(.system(size: 13, weight: .medium))
+                            }
+                            .foregroundStyle(sortOrder == .random ? Color.blue : Color.secondary)
                         }
                         .buttonStyle(PressScaleStyle())
                     }
