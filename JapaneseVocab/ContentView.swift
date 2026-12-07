@@ -17,8 +17,9 @@ struct ContentView: View {
     @StateObject private var store = VocabStore()
     @Environment(\.scenePhase) private var scenePhase
     @State private var selectedTab = 0
-    // cold launch 시 words 로드 전에 딥링크가 도착하면 여기에 보관
+    // cold launch 시 로드 전에 딥링크가 도착하면 여기에 보관
     @State private var pendingHighlightId: String? = nil
+    @State private var pendingHighlightSentenceId: String? = nil
 
     var body: some View {
         TabView(selection: $selectedTab) {
@@ -48,6 +49,9 @@ struct ContentView: View {
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active && store.settings.isConfigured {
                 Task { await store.loadData() }
+                // 앱 포그라운드 복귀 시 위젯 데이터 리셔플 (단어가 바뀌도록)
+                WidgetDataWriter.write(words: store.words)
+                WidgetDataWriter.writeSentences(store.sentences)
             }
         }
         // 단어 로드 완료 시: 위젯 갱신 + 알림 재예약 + pending 딥링크 처리
@@ -59,32 +63,56 @@ struct ContentView: View {
                     intervalMinutes: store.settings.notificationIntervalMinutes
                 )
             }
-            // cold launch pending: words가 로드된 후 하이라이트 적용
+            // cold launch pending: words 로드 완료 후 딜레이를 두고 하이라이트
             if let pending = pendingHighlightId, !store.words.isEmpty {
-                store.highlightedWordId = pending
-                pendingHighlightId = nil
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    store.highlightedWordId = pending
+                    pendingHighlightId = nil
+                }
             }
         }
-        // 문장 로드 완료 시: 위젯 갱신
+        // 문장 로드 완료 시: 위젯 갱신 + pending 딥링크 처리
         .onChange(of: store.sentences.count) { _, _ in
             WidgetDataWriter.writeSentences(store.sentences)
+            if let pending = pendingHighlightSentenceId, !store.sentences.isEmpty {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    store.highlightedSentenceId = pending
+                    pendingHighlightSentenceId = nil
+                }
+            }
         }
-        // 위젯 딥링크: japanesevocab://word/{id}
+        // 위젯 딥링크: japanesevocab://word/{id} / japanesevocab://sentence/{id}
         .onOpenURL { url in
             guard url.scheme == "japanesevocab" else { return }
             if url.host == "word",
                let wordId = url.pathComponents.last,
                !wordId.isEmpty {
                 selectedTab = 0
-                if store.words.isEmpty {
-                    // words 아직 로드 전: 로드 완료 후 처리
-                    pendingHighlightId = wordId
-                } else {
-                    store.highlightedWordId = wordId
+                pendingHighlightId = wordId
+                if !store.words.isEmpty {
+                    // warm launch: 탭 전환 후 짧은 딜레이로 하이라이트
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                        if pendingHighlightId == wordId {
+                            store.highlightedWordId = wordId
+                            pendingHighlightId = nil
+                        }
+                    }
                 }
-            } else if url.host == "sentence" {
-                // 문장 탭으로 이동
+                // cold launch: onChange(of: store.words.count) 에서 처리
+            } else if url.host == "sentence",
+                      let sentenceId = url.pathComponents.last,
+                      !sentenceId.isEmpty {
                 selectedTab = 2
+                pendingHighlightSentenceId = sentenceId
+                if !store.sentences.isEmpty {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                        if pendingHighlightSentenceId == sentenceId {
+                            store.highlightedSentenceId = sentenceId
+                            pendingHighlightSentenceId = nil
+                        }
+                    }
+                }
+                // cold launch: onChange(of: store.sentences.count) 에서 처리
             }
         }
     }

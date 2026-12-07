@@ -185,6 +185,7 @@ struct SentencesView: View {
     @State private var showSearch = false
     @State private var filterImportant = false
     @FocusState private var searchFocused: Bool
+    @State private var highlightedSentenceId: String? = nil
 
     private let buttonAreaHeight: CGFloat = 44
 
@@ -221,6 +222,7 @@ struct SentencesView: View {
         NavigationStack {
             ZStack(alignment: .top) {
 
+                ScrollViewReader { proxy in
                 ScrollView {
                     HStack {
                         Text("문장").font(.system(size: 34, weight: .bold))
@@ -285,8 +287,10 @@ struct SentencesView: View {
                             ForEach(filtered) { sentence in
                                 SentenceRow(
                                     sentence: sentence,
+                                    isHighlighted: highlightedSentenceId == sentence.id,
                                     onEdit: { editingSentence = sentence }
                                 )
+                                .id(sentence.id)
                             }
                         }
                         .padding(.horizontal, 16)
@@ -299,6 +303,20 @@ struct SentencesView: View {
                     await store.loadData()
                     if sortOrder == .random { shuffledSentences = store.sentences.shuffled() }
                 }
+                .onChange(of: store.highlightedSentenceId) { _, sentenceId in
+                    guard let sentenceId else { return }
+                    filterImportant = false
+                    searchText = ""
+                    highlightedSentenceId = sentenceId
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                        withAnimation { proxy.scrollTo(sentenceId, anchor: .center) }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
+                            highlightedSentenceId = nil
+                            store.highlightedSentenceId = nil
+                        }
+                    }
+                }
+                } // ScrollViewReader
 
                 HStack(spacing: 0) {
                     if showSearch {
@@ -378,6 +396,7 @@ struct SentencesView: View {
 
 struct SentenceRow: View {
     let sentence: Sentence
+    var isHighlighted: Bool = false
     var onEdit: (() -> Void)? = nil
     @EnvironmentObject var store: VocabStore
 
@@ -437,6 +456,10 @@ struct SentenceRow: View {
         .padding(.horizontal, 17)
         .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: 18))
+        .overlay(
+            RoundedRectangle(cornerRadius: 18)
+                .stroke(isHighlighted ? Color.blue : Color.clear, lineWidth: 2)
+        )
         .shadow(color: .black.opacity(0.01), radius: 8, x: 0, y: 2)
     }
 }

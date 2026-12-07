@@ -215,15 +215,15 @@ private struct LargeView: View {
             Spacer()
 
             Text(entry.sentenceJapanese)
-                .font(.system(size: 24, weight: .bold))
-                .minimumScaleFactor(0.5)
-                .lineLimit(5)
+                .font(.system(size: 32, weight: .bold))
+                .minimumScaleFactor(0.4)
+                .lineLimit(6)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Spacer().frame(height: 12)
+            Spacer().frame(height: 10)
 
             Text(entry.sentenceMeaning)
-                .font(.system(size: 16))
+                .font(.system(size: 14))
                 .foregroundStyle(.secondary)
                 .lineLimit(4)
                 .fixedSize(horizontal: false, vertical: true)

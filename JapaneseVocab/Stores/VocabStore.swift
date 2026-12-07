@@ -38,7 +38,8 @@ final class VocabStore: ObservableObject {
     @Published var settings: AppSettings = .empty
     @Published var isLoading = false
     @Published var errorMessage: String? = nil
-    @Published var highlightedWordId: String? = nil  // 위젯 딥링크용
+    @Published var highlightedWordId: String? = nil      // 위젯 딥링크용 (단어)
+    @Published var highlightedSentenceId: String? = nil  // 위젯 딥링크용 (문장)
 
     // MARK: - Private SHAs (needed for GitHub PUT)
 
