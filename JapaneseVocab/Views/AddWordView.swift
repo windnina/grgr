@@ -438,9 +438,12 @@ struct AddWordView: View {
 
     private func syncKanjiMeanings(for list: [String]) {
         for k in list where kanjiMeanings[k] == nil {
-            // 한자 목록에서 먼저 뜻 조회, 없으면 빈 문자열
-            if let localKanji = store.kanjis.first(where: { $0.character == k }),
-               !localKanji.meaning.isEmpty {
+            // 1순위: 번들 훈음 사전 조회
+            if let bundled = KanjiHuneum.lookup(k) {
+                kanjiMeanings[k] = bundled
+            // 2순위: 사용자가 직접 등록한 한자 목록
+            } else if let localKanji = store.kanjis.first(where: { $0.character == k }),
+                      !localKanji.meaning.isEmpty {
                 kanjiMeanings[k] = localKanji.meaning
             } else {
                 kanjiMeanings[k] = ""
