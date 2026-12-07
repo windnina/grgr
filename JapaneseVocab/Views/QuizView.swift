@@ -258,6 +258,34 @@ struct QuizView: View {
                     Text("\(currentIndex + 1) / \(questions.count)")
                         .font(.caption).foregroundStyle(.secondary)
                     Spacer()
+                    // 편집(⋯) + ★ 중요 표시 토글
+                    HStack(spacing: 0) {
+                        if let q = currentQuestion, q.sourceWordId != nil {
+                            Button {
+                                if let id = q.sourceWordId,
+                                   let word = store.words.first(where: { $0.id == id }) {
+                                    editingWord = word
+                                }
+                            } label: {
+                                Image(systemName: "ellipsis")
+                                    .font(.system(size: 15))
+                                    .foregroundStyle(Color(hex: "dadae2"))
+                                    .frame(width: 36, height: 32)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(PressScaleStyle())
+                        }
+                        if let q = currentQuestion {
+                            Button { toggleMemorized(for: q) } label: {
+                                Image(systemName: "star.fill")
+                                    .font(.system(size: 17))
+                                    .foregroundStyle(currentQuestionIsMemorized ? Color.blue : Color(hex: "dadae2"))
+                                    .frame(width: 36, height: 32)
+                                    .contentShape(Rectangle())
+                            }
+                            .buttonStyle(PressScaleStyle())
+                        }
+                    }
                 }
             }
             .padding(.horizontal, 20)
@@ -267,9 +295,7 @@ struct QuizView: View {
               ScrollView {
                 if let q = currentQuestion {
                     VStack(spacing: 24) {
-                        // Question area (minHeight 2x) + ★ star toggle overlay
-                        ZStack(alignment: .topTrailing) {
-                            VStack(spacing: 10) {
+                        VStack(spacing: 10) {
                                 // ── 탭으로 TTS 재생 (텍스트+히라가나 영역만) ──
                                 VStack(spacing: 10) {
                                     Text(q.prompt)
@@ -356,40 +382,6 @@ struct QuizView: View {
                             }
                             .frame(maxWidth: .infinity, minHeight: 230)
 
-                            // 편집(⋯) + ★ 중요 표시 토글
-                            HStack(spacing: 0) {
-                                // 편집 버튼 — 단어 카드에만 표시
-                                if q.sourceWordId != nil {
-                                    Button {
-                                        if let id = q.sourceWordId,
-                                           let word = store.words.first(where: { $0.id == id }) {
-                                            editingWord = word
-                                        }
-                                    } label: {
-                                        Image(systemName: "ellipsis")
-                                            .font(.system(size: 15))
-                                            .foregroundStyle(Color(hex: "dadae2"))
-                                            .frame(width: 36, height: 44)
-                                            .contentShape(Rectangle())
-                                    }
-                                    .buttonStyle(PressScaleStyle())
-                                }
-                                // ★ 중요 표시 토글
-                                Button {
-                                    toggleMemorized(for: q)
-                                } label: {
-                                    Image(systemName: "star.fill")
-                                        .font(.system(size: 17))
-                                        .foregroundStyle(currentQuestionIsMemorized ? Color.blue : Color(hex: "dadae2"))
-                                        .frame(width: 36, height: 44)
-                                        .contentShape(Rectangle())
-                                }
-                                .buttonStyle(PressScaleStyle())
-                            }
-                            .padding(.top, 4)
-                            .padding(.trailing, 10)
-                        }
-
                     }
                     .padding(.bottom, 24)
                     .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .center)
@@ -414,18 +406,18 @@ struct QuizView: View {
                         }
                         .frame(height: 70)
                     }
-                    if selectedOption == nil {
-                        Button {
-                            skippedQuestions.append(q)
-                            goToNext()
-                        } label: {
-                            Text("모르겠어")
-                                .font(.subheadline)
-                                .foregroundStyle(Color.secondary.opacity(0.7))
-                        }
-                        .buttonStyle(.plain)
-                        .padding(.top, 4)
+                    Button {
+                        skippedQuestions.append(q)
+                        goToNext()
+                    } label: {
+                        Text("모르겠어")
+                            .font(.subheadline)
+                            .foregroundStyle(Color.secondary.opacity(0.7))
                     }
+                    .buttonStyle(.plain)
+                    .disabled(selectedOption != nil)
+                    .opacity(selectedOption != nil ? 0 : 1)
+                    .padding(.top, 4)
                 }
                 .padding(.horizontal, 16)
                 .padding(.bottom, 20)
