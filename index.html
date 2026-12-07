@@ -1037,6 +1037,7 @@ let authCallback = null; // 인증 후 실행할 함수
 
 let VOCAB = [];
 let memorized = [];
+let _initialMemKeys = null; // memorized 초기 상태 (병합 delta 계산용)
 let SENTENCES = [];
 let currentFilter = 'all';
 let currentSearch = '';
@@ -1407,9 +1408,42 @@ async function writeToGitHub(manual) {
   const { token, owner, repo } = githubConfig;
   const timeout = setTimeout(() => { _ghSyncing = false; }, 15000);
   try {
-    // memorized를 항상 현재 imp 상태 기준 [String] 형식으로 저장 (boolean 배열 아님)
-    const memKeys = VOCAB.filter(v => v.imp).map(v => v.k || v.h);
-    const payload = JSON.stringify({ vocab: VOCAB, memorized: memKeys, savedAt: Date.now() }, null, 2);
+    // memorized 병합: 웹 변경분(delta)을 GitHub 최신 상태에 적용
+    const localMemSet = new Set(VOCAB.filter(v => v.imp).map(v => v.k || v.h));
+    let mergedMemKeys = [...localMemSet];
+    try {
+      const { owner: o2, repo: r2 } = githubConfig;
+      const ghRes = await fetch(
+        `https://raw.githubusercontent.com/${o2}/${r2}/master/${VOCAB_FILE}?t=` + Date.now()
+      );
+      if (ghRes.ok) {
+        const ghJson = await ghRes.json();
+        // GitHub 현재 memorized set 구성
+        const ghMemSet = new Set();
+        if (Array.isArray(ghJson.memorized) && ghJson.memorized.length > 0) {
+          if (typeof ghJson.memorized[0] === 'string') {
+            ghJson.memorized.forEach(k => ghMemSet.add(k));
+          } else if (Array.isArray(ghJson.vocab)) {
+            ghJson.vocab.forEach((v, i) => { if (ghJson.memorized[i]) ghMemSet.add(v.k || v.h); });
+          }
+        } else if (Array.isArray(ghJson.vocab)) {
+          ghJson.vocab.forEach(v => { if (v.imp || v.mem) ghMemSet.add(v.k || v.h); });
+        }
+        // delta 계산: 초기 로드 이후 웹에서 추가/삭제된 항목
+        const initSet = _initialMemKeys || localMemSet;
+        const webAdded   = [...localMemSet].filter(k => !initSet.has(k));
+        const webRemoved = new Set([...initSet].filter(k => !localMemSet.has(k)));
+        // GitHub 상태 + 웹 추가 - 웹 삭제
+        const merged = new Set([...ghMemSet, ...webAdded].filter(k => !webRemoved.has(k)));
+        mergedMemKeys = [...merged];
+        // 로컬 VOCAB imp 상태를 merged 기준으로 동기화
+        VOCAB.forEach((v, i) => { v.imp = merged.has(v.k || v.h); memorized[i] = v.imp; });
+        _initialMemKeys = new Set(mergedMemKeys); // 다음 저장 기준 갱신
+      }
+    } catch(mergeErr) {
+      console.warn('memorized 병합 실패, 로컬 상태로만 저장:', mergeErr);
+    }
+    const payload = JSON.stringify({ vocab: VOCAB, memorized: mergedMemKeys, savedAt: Date.now() }, null, 2);
     await ghPut(token, owner, repo, VOCAB_FILE, payload, '단어 데이터 업데이트');
     if (manual) alert('✓ ' + VOCAB_FILE + ' 저장 완료! (' + VOCAB.length + '개 단어)');
     else showStatus('✓ 동기화 완료', '', 2000);
@@ -4031,6 +4065,8 @@ async function forceLoadFromGitHub() {
     }
     saveData();
     buildVocabTable();
+    // 병합 delta 계산용 초기 memorized 스냅샷
+    _initialMemKeys = new Set(VOCAB.filter(v => v.imp).map(v => v.k || v.h));
     alert('✓ GitHub에서 ' + VOCAB.length + '개 단어를 불러왔어요.');
   } catch(e) {
     alert('오류: ' + e.message);
@@ -4071,6 +4107,8 @@ async function pullFromGitHub() {
       }
       saveData();
       buildVocabTable();
+      // 병합 delta 계산용 초기 memorized 스냅샷
+      _initialMemKeys = new Set(VOCAB.filter(v => v.imp).map(v => v.k || v.h));
     }
   } catch(e) {
     console.warn('GitHub pull 실패:', e);
