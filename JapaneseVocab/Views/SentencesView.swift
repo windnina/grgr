@@ -695,7 +695,7 @@ struct EditSentenceView: View {
                 .padding(.bottom, 36)
             }
         }
-        .background(Color(hex: "f7f8fb"))
+        .background(Color.white)
         .onAppear { prefill() }
         .confirmationDialog("문장을 삭제할까요?", isPresented: $showDeleteConfirm, titleVisibility: .visible) {
             Button("삭제", role: .destructive) {
