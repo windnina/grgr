@@ -233,12 +233,27 @@ struct AddWordView: View {
                     ForEach(kanjiList, id: \.self) { kanji in
                         HStack(spacing: 10) {
                             Text(kanji).font(.system(size: 22, weight: .bold)).frame(width: 32)
-                            TextField("", text: Binding(
-                                get: { kanjiMeanings[kanji] ?? "" },
-                                set: { kanjiMeanings[kanji] = $0; if prefillDone { userHasInteracted = true } }
-                            ))
-                            .focused($focusedField, equals: .kanjiMeaning(kanji))
-                            .formTextFieldStyle(focused: focusedField == .kanjiMeaning(kanji))
+                            ZStack(alignment: .trailing) {
+                                TextField("", text: Binding(
+                                    get: { kanjiMeanings[kanji] ?? "" },
+                                    set: { kanjiMeanings[kanji] = $0; if prefillDone { userHasInteracted = true } }
+                                ))
+                                .focused($focusedField, equals: .kanjiMeaning(kanji))
+                                .formTextFieldStyle(focused: focusedField == .kanjiMeaning(kanji))
+                                .padding(.trailing, (kanjiMeanings[kanji] ?? "").isEmpty ? 0 : 28)
+                                if !(kanjiMeanings[kanji] ?? "").isEmpty {
+                                    Button {
+                                        kanjiMeanings[kanji] = ""
+                                        if prefillDone { userHasInteracted = true }
+                                    } label: {
+                                        Image(systemName: "xmark.circle.fill")
+                                            .foregroundStyle(Color.secondary.opacity(0.5))
+                                            .font(.system(size: 16))
+                                    }
+                                    .buttonStyle(.plain)
+                                    .padding(.trailing, 8)
+                                }
+                            }
                             Button {
                                 if kanjiImportant.contains(kanji) { kanjiImportant.remove(kanji) }
                                 else { kanjiImportant.insert(kanji) }
