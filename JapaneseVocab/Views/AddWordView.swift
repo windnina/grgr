@@ -233,14 +233,14 @@ struct AddWordView: View {
                     ForEach(kanjiList, id: \.self) { kanji in
                         HStack(spacing: 10) {
                             Text(kanji).font(.system(size: 22, weight: .bold)).frame(width: 32)
-                            ZStack(alignment: .trailing) {
-                                TextField("", text: Binding(
-                                    get: { kanjiMeanings[kanji] ?? "" },
-                                    set: { kanjiMeanings[kanji] = $0; if prefillDone { userHasInteracted = true } }
-                                ))
-                                .focused($focusedField, equals: .kanjiMeaning(kanji))
-                                .formTextFieldStyle(focused: focusedField == .kanjiMeaning(kanji))
-                                .padding(.trailing, (kanjiMeanings[kanji] ?? "").isEmpty ? 0 : 28)
+                            TextField("", text: Binding(
+                                get: { kanjiMeanings[kanji] ?? "" },
+                                set: { kanjiMeanings[kanji] = $0; if prefillDone { userHasInteracted = true } }
+                            ))
+                            .focused($focusedField, equals: .kanjiMeaning(kanji))
+                            .padding(.trailing, (kanjiMeanings[kanji] ?? "").isEmpty ? 0 : 20)
+                            .formTextFieldStyle(focused: focusedField == .kanjiMeaning(kanji))
+                            .overlay(alignment: .trailing) {
                                 if !(kanjiMeanings[kanji] ?? "").isEmpty {
                                     Button {
                                         kanjiMeanings[kanji] = ""
