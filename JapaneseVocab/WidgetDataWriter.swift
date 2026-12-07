@@ -2,7 +2,7 @@ import Foundation
 import WidgetKit
 
 // MARK: - WidgetDataWriter
-// 위젯이 읽을 수 있도록 App Group 컨테이너에 단어 데이터를 저장합니다.
+// 위젯이 읽을 수 있도록 App Group 컨테이너에 단어/문장 데이터를 저장합니다.
 //
 // ⚠️ 사용 전 반드시:
 //   1. Xcode → 프로젝트 → Signing & Capabilities → + → App Groups 추가 (메인앱 + 위젯 타겟 양쪽)
@@ -18,6 +18,12 @@ struct WidgetWordData: Codable {
     let correct:  String
     let options:  [String]   // correct 포함 4개, shuffled
     let wordId:   String     // 딥링크용 단어 ID
+}
+
+struct WidgetSentenceData: Codable {
+    let japanese:   String
+    let meaning:    String
+    let sentenceId: String
 }
 
 enum WidgetDataWriter {
@@ -49,6 +55,31 @@ enum WidgetDataWriter {
 
         if let data = try? JSONEncoder().encode(entries) {
             ud.set(data, forKey: "widgetEntries")
+        }
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    /// 문장 데이터를 App Group에 저장 (큰 위젯용)
+    static func writeSentences(_ sentences: [Sentence]) {
+        guard let ud = UserDefaults(suiteName: appGroupSuite) else { return }
+
+        // 중요 문장 우선, 없으면 전체 사용
+        let src = sentences.filter { $0.memorized }.isEmpty
+            ? sentences
+            : sentences.filter { $0.memorized }
+
+        guard !src.isEmpty else {
+            ud.removeObject(forKey: "widgetSentences")
+            WidgetCenter.shared.reloadAllTimelines()
+            return
+        }
+
+        let entries: [WidgetSentenceData] = src.shuffled().prefix(20).map { s in
+            WidgetSentenceData(japanese: s.japanese, meaning: s.meaning, sentenceId: s.id)
+        }
+
+        if let data = try? JSONEncoder().encode(entries) {
+            ud.set(data, forKey: "widgetSentences")
         }
         WidgetCenter.shared.reloadAllTimelines()
     }

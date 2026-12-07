@@ -8,6 +8,8 @@ struct SettingsView: View {
     @State private var repo = ""
     @State private var googleTtsKey = ""
     @State private var showTtsKey = false
+    @State private var notificationsEnabled = false
+    @State private var notificationIntervalMinutes = 60
     @State private var isSyncing = false
     @State private var syncResult: SyncResult? = nil
     @State private var toastMessage: String? = nil
@@ -160,6 +162,52 @@ struct SettingsView: View {
                         }
                     }
 
+                    // ── 알림 설정 ──────────────────────────────────
+                    settingsSection(
+                        header: "알림",
+                        footer: notificationsEnabled
+                            ? "중요표시 단어 \(store.words.filter { $0.memorized }.count)개에서 \(intervalLabel)마다 알림이 옵니다."
+                            : nil
+                    ) {
+                        HStack {
+                            Label("단어 알림", systemImage: "bell.fill")
+                            Spacer()
+                            Toggle("", isOn: $notificationsEnabled)
+                                .labelsHidden()
+                                .tint(.blue)
+                        }
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                        .onChange(of: notificationsEnabled) { _, enabled in
+                            Task { await handleNotificationToggle(enabled) }
+                        }
+
+                        if notificationsEnabled {
+                            Divider().padding(.leading, 16)
+                            HStack {
+                                Text("알림 간격")
+                                Spacer()
+                                Picker("간격", selection: $notificationIntervalMinutes) {
+                                    Text("30분").tag(30)
+                                    Text("1시간").tag(60)
+                                    Text("2시간").tag(120)
+                                    Text("3시간").tag(180)
+                                }
+                                .pickerStyle(.menu)
+                            }
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 12)
+                            .onChange(of: notificationIntervalMinutes) { _, minutes in
+                                store.settings.notificationIntervalMinutes = minutes
+                                store.saveSettings()
+                                NotificationManager.shared.schedule(
+                                    words: store.words.filter { $0.memorized },
+                                    intervalMinutes: minutes
+                                )
+                            }
+                        }
+                    }
+
                     Spacer(minLength: 32)
                 }
 
@@ -187,6 +235,9 @@ struct SettingsView: View {
                 owner        = store.settings.githubOwner
                 repo         = store.settings.githubRepo
                 googleTtsKey = store.settings.googleTtsKey
+                notificationsEnabled        = store.settings.notificationsEnabled
+                notificationIntervalMinutes = store.settings.notificationIntervalMinutes
+                Task { await NotificationManager.shared.checkStatus() }
             }
         }
     }
@@ -283,6 +334,39 @@ struct SettingsView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
+    }
+
+    // MARK: - Notification Helpers
+
+    private var intervalLabel: String {
+        switch notificationIntervalMinutes {
+        case 30:  return "30분"
+        case 60:  return "1시간"
+        case 120: return "2시간"
+        case 180: return "3시간"
+        default:  return "\(notificationIntervalMinutes)분"
+        }
+    }
+
+    private func handleNotificationToggle(_ enabled: Bool) async {
+        if enabled {
+            await NotificationManager.shared.requestPermission()
+            if NotificationManager.shared.isAuthorized {
+                store.settings.notificationsEnabled = true
+                store.saveSettings()
+                NotificationManager.shared.schedule(
+                    words: store.words.filter { $0.memorized },
+                    intervalMinutes: notificationIntervalMinutes
+                )
+            } else {
+                // 권한 거부 → 토글 되돌리기
+                await MainActor.run { notificationsEnabled = false }
+            }
+        } else {
+            store.settings.notificationsEnabled = false
+            store.saveSettings()
+            NotificationManager.shared.cancelAll()
+        }
     }
 
     // MARK: - Save & Sync

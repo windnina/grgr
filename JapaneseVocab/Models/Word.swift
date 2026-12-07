@@ -76,6 +76,14 @@ struct Word: Identifiable, Codable, Hashable {
         pron      = (try? c.decode(String.self, forKey: .pron))  ?? "k"
     }
 
+    // TTS에 사용할 텍스트: pron 설정에 따라 한자 또는 히라가나 반환
+    var ttsText: String {
+        switch pron {
+        case "h": return reading.isEmpty ? japanese : reading
+        default:  return japanese.isEmpty ? reading : japanese
+        }
+    }
+
     func encode(to encoder: Encoder) throws {
         var c = encoder.container(keyedBy: CodingKeys.self)
         try c.encode(id,        forKey: .id)

@@ -44,7 +44,8 @@ struct AddWordView: View {
     private var isEditing: Bool { editingWord != nil }
 
     private var canSaveWord: Bool {
-        !japanese.trimmingCharacters(in: .whitespaces).isEmpty &&
+        (!japanese.trimmingCharacters(in: .whitespaces).isEmpty ||
+         !reading.trimmingCharacters(in: .whitespaces).isEmpty) &&
         !meaning.trimmingCharacters(in: .whitespaces).isEmpty &&
         (!isEditing || userHasInteracted)
     }
@@ -123,7 +124,7 @@ struct AddWordView: View {
                 else                { sentenceForm }
             }
         }
-        .background(Color(hex: "f7f8fb"))
+        .background(Color.white)
         .onAppear { prefill() }
         .onChange(of: japanese) { _, newVal in
             if prefillDone { userHasInteracted = true }
@@ -180,16 +181,21 @@ struct AddWordView: View {
             }
 
             formField(label: "발음기준") {
-                Menu {
-                    Button("한자")     { pron = "k" }
-                    Button("히라가나") { pron = "h" }
-                } label: {
-                    HStack {
-                        Text(pron == "k" ? "한자" : "히라가나").foregroundStyle(.primary)
-                        Spacer()
-                        Image(systemName: "chevron.down").font(.caption).foregroundStyle(.secondary)
+                Picker("발음기준", selection: $pron) {
+                    Text("한자발음").tag("k")
+                    Text("히라가나발음").tag("h")
+                }
+                .pickerStyle(.segmented)
+                .onChange(of: pron) { _, newPron in
+                    let text: String
+                    if newPron == "h" {
+                        text = reading.trimmingCharacters(in: .whitespaces)
+                    } else {
+                        text = japanese.trimmingCharacters(in: .whitespaces)
                     }
-                    .formTextFieldStyle()
+                    if !text.isEmpty {
+                        TTSManager.shared.speak(text, googleApiKey: store.settings.googleTtsKey)
+                    }
                 }
             }
 
