@@ -520,7 +520,7 @@ struct AddWordView: View {
         }
         let impKanjis = w.kimp.split(separator: ",").map { String($0).trimmingCharacters(in: .whitespaces) }
         kanjiImportant = Set(impKanjis.filter { !$0.isEmpty })
-        DispatchQueue.main.async { self.prefillDone = true }
+        Task { @MainActor in self.prefillDone = true }
     }
 
     private func buildKmString() -> String {
