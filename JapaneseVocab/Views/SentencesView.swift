@@ -308,12 +308,12 @@ struct SentencesView: View {
                     filterImportant = false
                     searchText = ""
                     highlightedSentenceId = sentenceId
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    Task { @MainActor in
+                        try? await Task.sleep(nanoseconds: 300_000_000)
                         withAnimation { proxy.scrollTo(sentenceId, anchor: .center) }
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
-                            highlightedSentenceId = nil
-                            store.highlightedSentenceId = nil
-                        }
+                        try? await Task.sleep(nanoseconds: 3_000_000_000)
+                        highlightedSentenceId = nil
+                        store.highlightedSentenceId = nil
                     }
                 }
                 } // ScrollViewReader
