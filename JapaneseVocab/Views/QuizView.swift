@@ -305,7 +305,7 @@ struct QuizView: View {
                                 // ── 탭으로 TTS 재생 (텍스트+히라가나 영역만) ──
                                 VStack(spacing: 10) {
                                     Text(q.prompt)
-                                        .font(.system(size: 42, weight: .bold))
+                                        .font(.system(size: (category == .kanji && direction == .jpToKr) ? 84 : 42, weight: .bold))
                                         .multilineTextAlignment(.center)
                                         .minimumScaleFactor(0.45)
                                         .padding(.horizontal, 48)
