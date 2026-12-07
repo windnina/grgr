@@ -725,11 +725,7 @@ struct EditSentenceView: View {
         }
         furiganaMap = dict
 
-        // 비어있는 그룹만 Jisho 자동완성
-        for group in groups {
-            if (furiganaMap[group] ?? "").isEmpty { fetchFurigana(for: group) }
-        }
-        DispatchQueue.main.async { prefillDone = true }
+        Task { @MainActor in prefillDone = true }
     }
 
     private func onJapaneseChanged(_ newVal: String) {
