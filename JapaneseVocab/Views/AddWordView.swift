@@ -437,7 +437,15 @@ struct AddWordView: View {
     }
 
     private func syncKanjiMeanings(for list: [String]) {
-        for k in list where kanjiMeanings[k] == nil { kanjiMeanings[k] = "" }
+        for k in list where kanjiMeanings[k] == nil {
+            // 한자 목록에서 먼저 뜻 조회, 없으면 빈 문자열
+            if let localKanji = store.kanjis.first(where: { $0.character == k }),
+               !localKanji.meaning.isEmpty {
+                kanjiMeanings[k] = localKanji.meaning
+            } else {
+                kanjiMeanings[k] = ""
+            }
+        }
     }
 
     private func onSentJapaneseChanged(_ newVal: String) {
