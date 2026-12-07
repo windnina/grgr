@@ -258,38 +258,44 @@ struct QuizView: View {
                     Text("\(currentIndex + 1) / \(questions.count)")
                         .font(.caption).foregroundStyle(.secondary)
                     Spacer()
-                    // 편집(⋯) + ★ 중요 표시 토글
-                    HStack(spacing: 0) {
-                        if let q = currentQuestion, q.sourceWordId != nil {
-                            Button {
-                                if let id = q.sourceWordId,
-                                   let word = store.words.first(where: { $0.id == id }) {
-                                    editingWord = word
-                                }
-                            } label: {
-                                Image(systemName: "ellipsis")
-                                    .font(.system(size: 15))
-                                    .foregroundStyle(Color(hex: "dadae2"))
-                                    .frame(width: 36, height: 32)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(PressScaleStyle())
-                        }
-                        if let q = currentQuestion {
-                            Button { toggleMemorized(for: q) } label: {
-                                Image(systemName: "star.fill")
-                                    .font(.system(size: 17))
-                                    .foregroundStyle(currentQuestionIsMemorized ? Color.blue : Color(hex: "dadae2"))
-                                    .frame(width: 36, height: 32)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(PressScaleStyle())
-                        }
-                    }
                 }
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 16)
+            .padding(.bottom, 4)
+
+            // 편집(⋯) + ★ 중요 표시 토글 — 프로그레스바 아래 별도 행
+            HStack {
+                Spacer()
+                HStack(spacing: 0) {
+                    if let q = currentQuestion, q.sourceWordId != nil {
+                        Button {
+                            if let id = q.sourceWordId,
+                               let word = store.words.first(where: { $0.id == id }) {
+                                editingWord = word
+                            }
+                        } label: {
+                            Image(systemName: "ellipsis")
+                                .font(.system(size: 15))
+                                .foregroundStyle(Color(hex: "dadae2"))
+                                .frame(width: 36, height: 32)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressScaleStyle())
+                    }
+                    if let q = currentQuestion {
+                        Button { toggleMemorized(for: q) } label: {
+                            Image(systemName: "star.fill")
+                                .font(.system(size: 17))
+                                .foregroundStyle(currentQuestionIsMemorized ? Color.blue : Color(hex: "dadae2"))
+                                .frame(width: 36, height: 32)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressScaleStyle())
+                    }
+                }
+            }
+            .padding(.horizontal, 10)
+            .padding(.bottom, 8)
 
             GeometryReader { proxy in
               ScrollView {
