@@ -493,7 +493,7 @@ struct QuizView: View {
         }
         // 정답 선택
         if sel == question.correctAnswer && opt == sel {
-            return OptionStyle(bg: Color.green, fg: .white, border: .clear, icon: "circle")
+            return OptionStyle(bg: Color.blue, fg: .white, border: .clear, icon: "circle")
         }
         // 오답 선택 (정답 노출 안 함)
         if opt == sel {
