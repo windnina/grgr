@@ -732,7 +732,8 @@ struct EditSentenceView: View {
         let newGroups = extractSentenceKanjiGroups(from: newVal)
         for group in newGroups where furiganaMap[group] == nil {
             furiganaMap[group] = ""
-            fetchFurigana(for: group)
+            // prefillDone 이전(편집모달 초기 로드 중)에는 자동완성 호출 안 함
+            if prefillDone { fetchFurigana(for: group) }
         }
         let currentSet = Set(newGroups)
         for key in furiganaMap.keys where !currentSet.contains(key) {
