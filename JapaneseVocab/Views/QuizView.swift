@@ -263,7 +263,8 @@ struct QuizView: View {
             .padding(.horizontal, 20)
             .padding(.bottom, 16)
 
-            ScrollView {
+            GeometryReader { proxy in
+              ScrollView {
                 if let q = currentQuestion {
                     VStack(spacing: 24) {
                         // Question area (minHeight 2x) + ★ star toggle overlay
@@ -391,8 +392,10 @@ struct QuizView: View {
 
                     }
                     .padding(.bottom, 24)
+                    .frame(maxWidth: .infinity, minHeight: proxy.size.height, alignment: .center)
                 }
-            }
+              }
+            } // GeometryReader
 
             // 답안 버튼 — 화면 하단 고정
             if let q = currentQuestion {
@@ -402,12 +405,14 @@ struct QuizView: View {
                             optionButton(q.options[0], question: q)
                             optionButton(q.options[1], question: q)
                         }
+                        .frame(height: 70)
                     }
                     if q.options.count >= 4 {
                         HStack(spacing: 12) {
                             optionButton(q.options[2], question: q)
                             optionButton(q.options[3], question: q)
                         }
+                        .frame(height: 70)
                     }
                     if selectedOption == nil {
                         Button {
