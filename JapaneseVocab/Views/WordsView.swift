@@ -603,29 +603,13 @@ struct WordCard: View {
         .buttonStyle(.plain)
     }
 
-    // ── 단어 레이블 (VStack) ──
+    // ── 단어 레이블 ──
     @ViewBuilder private var wordLabel: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            // ① 단어
-            if isExpanded && !subText.isEmpty {
-                WordTitleView(main: mainText, sub: subText)
+        Group {
+            if isExpanded {
+                expandedLabel
             } else {
-                Text(mainText)
-                    .font(.system(size: 26, weight: .semibold))
-                    .foregroundStyle(Color.primary)
-            }
-            // ② 한국어 뜻 — 닫힘: opacity(0)으로 높이 유지, 열림: 표시
-            Text(meaningLine)
-                .font(.subheadline)
-                .foregroundStyle(Color(hex: "333333"))
-                .opacity(isExpanded ? 1.0 : 0.0)
-            // ③ 예문 (열림에서만)
-            if isExpanded && !word.notes.isEmpty {
-                Text(word.notes)
-                    .font(.caption)
-                    .foregroundStyle(Color(hex: "999999"))
-                    .padding(.top, 2)
-                    .fixedSize(horizontal: false, vertical: true)
+                collapsedLabel
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -634,6 +618,48 @@ struct WordCard: View {
         .padding(.trailing, 6)
         .contentShape(Rectangle())
         .animation(.spring(response: 0.38, dampingFraction: 0.78), value: isExpanded)
+    }
+
+    // 닫힌 상태: ZStack으로 단어를 세로 중앙 정렬
+    // - 투명한 VStack(단어+뜻)이 카드 높이를 고정
+    // - ZStack 기본 세로 정렬(.center)에 의해 단어가 중앙에 위치
+    @ViewBuilder private var collapsedLabel: some View {
+        ZStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(mainText)
+                    .font(.system(size: 26, weight: .semibold))
+                    .opacity(0)
+                Text(meaningLine)
+                    .font(.subheadline)
+                    .opacity(0)
+            }
+            Text(mainText)
+                .font(.system(size: 26, weight: .semibold))
+                .foregroundStyle(Color.primary)
+        }
+    }
+
+    // 열린 상태: 단어 + 히라가나 + 뜻 + 예문 순서로 표시
+    @ViewBuilder private var expandedLabel: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            if !subText.isEmpty {
+                WordTitleView(main: mainText, sub: subText)
+            } else {
+                Text(mainText)
+                    .font(.system(size: 26, weight: .semibold))
+                    .foregroundStyle(Color.primary)
+            }
+            Text(meaningLine)
+                .font(.subheadline)
+                .foregroundStyle(Color(hex: "333333"))
+            if !word.notes.isEmpty {
+                Text(word.notes)
+                    .font(.caption)
+                    .foregroundStyle(Color(hex: "999999"))
+                    .padding(.top, 2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 
     // ── 편집 · 중요표시 버튼 ──
