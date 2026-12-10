@@ -612,7 +612,7 @@ struct WordCard: View {
     @ViewBuilder private var wordLabel: some View {
         VStack(alignment: .leading, spacing: 4) {
 
-            // ① 단어 + 히라가나 (열림시 히라가나가 옆에 나타남)
+            // ① 단어 + 히라가나 (열림시 히라가나가 제자리에서 페이드인)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(mainText)
                     .font(.system(size: 26, weight: .medium))
@@ -621,9 +621,11 @@ struct WordCard: View {
                     Text(subText)
                         .font(.footnote)
                         .foregroundStyle(Color.secondary)
-                        .transition(.opacity.combined(with: .move(edge: .leading)))
+                        .transition(.opacity)   // 슬라이드 없이 제자리 페이드
                 }
             }
+            // collapsed: 뜻 1줄 높이만큼 아래로 밀어 단어 세로 중앙 배치
+            .padding(.top, isExpanded ? 0 : 12)
 
             // ② 뜻: 닫힘=1줄 높이 확보(투명), 열림=전체 표시
             Text(meaningLine)
