@@ -627,15 +627,17 @@ struct WordCard: View {
     @ViewBuilder private var collapsedLabel: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(mainText)
-                .font(.system(size: 26, weight: .regular))
+                .font(.system(size: 26, weight: .medium))
                 .opacity(0)
+            // lineLimit(1): 뜻이 길어도 1줄 높이만 확보 → 모든 카드 높이 통일
             Text(meaningLine)
                 .font(.subheadline)
+                .lineLimit(1)
                 .opacity(0)
         }
         .overlay(alignment: .leading) {
             Text(mainText)
-                .font(.system(size: 26, weight: .regular))
+                .font(.system(size: 26, weight: .medium))
                 .foregroundStyle(Color.primary)
                 .frame(maxHeight: .infinity)
         }
@@ -648,12 +650,13 @@ struct WordCard: View {
                 WordTitleView(main: mainText, sub: subText)
             } else {
                 Text(mainText)
-                    .font(.system(size: 26, weight: .regular))
+                    .font(.system(size: 26, weight: .medium))
                     .foregroundStyle(Color.primary)
             }
             Text(meaningLine)
                 .font(.subheadline)
                 .foregroundStyle(Color(hex: "333333"))
+                .fixedSize(horizontal: false, vertical: true)
             if !word.notes.isEmpty {
                 Text(word.notes)
                     .font(.caption)
@@ -699,7 +702,7 @@ private struct WordTitleView: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(main)
-                .font(.system(size: 26, weight: .regular))
+                .font(.system(size: 26, weight: .medium))
                 .foregroundStyle(Color.primary)
             Text(sub)
                 .font(.footnote)
