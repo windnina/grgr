@@ -129,7 +129,7 @@ private struct SmallView: View {
 
             Text(entry.japanese)
                 .font(.system(size: 76, weight: .bold))
-                .minimumScaleFactor(0.3)
+                .minimumScaleFactor(0.15)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
 

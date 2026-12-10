@@ -1,9 +1,29 @@
 import SwiftUI
 
+// SF Symbol을 outline(라인) 스타일로 탭바 아이콘 생성 (SwiftUI 자동 fill 변환 방지)
+private func tabIcon(_ systemName: String) -> Image {
+    let uiImage = UIImage(systemName: systemName)?
+        .withRenderingMode(.alwaysTemplate) ?? UIImage()
+    return Image(uiImage: uiImage)
+}
+
+// "あ" 텍스트를 탭바 아이콘용 template UIImage로 변환
+private func wordTabIcon() -> Image {
+    let font = UIFont.systemFont(ofSize: 26, weight: .bold)
+    let text = "あ" as NSString
+    let attrs: [NSAttributedString.Key: Any] = [.font: font]
+    let size = text.size(withAttributes: attrs)
+    let renderer = UIGraphicsImageRenderer(size: size)
+    let uiImage = renderer.image { _ in
+        text.draw(at: .zero, withAttributes: attrs)
+    }.withRenderingMode(.alwaysTemplate)
+    return Image(uiImage: uiImage)
+}
+
 // "漢" 텍스트를 탭바 아이콘용 template UIImage로 변환
 private func kanjiTabIcon() -> Image {
-    let font = UIFont.systemFont(ofSize: 21, weight: .bold)
-    let text = "漢" as NSString
+    let font = UIFont.systemFont(ofSize: 24.7, weight: .bold)
+    let text = "字" as NSString
     let attrs: [NSAttributedString.Key: Any] = [.font: font]
     let size = text.size(withAttributes: attrs)
     let renderer = UIGraphicsImageRenderer(size: size)
@@ -24,19 +44,19 @@ struct ContentView: View {
     var body: some View {
         TabView(selection: $selectedTab) {
             WordsView()
-                .tabItem { Label("단어", systemImage: "book.fill") }
+                .tabItem { wordTabIcon(); Text("단어") }
                 .tag(0)
             KanjiView()
                 .tabItem { kanjiTabIcon(); Text("한자") }
                 .tag(1)
             SentencesView()
-                .tabItem { Label("문장", systemImage: "text.bubble.fill") }
+                .tabItem { tabIcon("text.bubble"); Text("문장") }
                 .tag(2)
             QuizView()
-                .tabItem { Label("시험", systemImage: "pencil.and.list.clipboard") }
+                .tabItem { tabIcon("square.and.pencil"); Text("시험") }
                 .tag(3)
             SettingsView()
-                .tabItem { Label("설정", systemImage: "gearshape.fill") }
+                .tabItem { tabIcon("slider.horizontal.3"); Text("설정") }
                 .tag(4)
         }
         .environmentObject(store)

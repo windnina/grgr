@@ -196,7 +196,7 @@ struct QuizView: View {
                 .font(.system(size: 16, weight: .semibold))
                 .foregroundStyle(.primary)
             content()
-                .frame(height: 47)
+                .frame(height: 54)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 14)

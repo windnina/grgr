@@ -235,7 +235,7 @@ struct SentencesView: View {
                         FilterPill(label: "전체", count: "\(totalSentenceCount)", icon: nil, isSelected: !filterImportant) {
                             filterImportant = false
                         }
-                        FilterPill(label: "중요", count: "(\(memorizedSentencePercent)%)", icon: "star.fill", isSelected: filterImportant) {
+                        FilterPill(label: "중요", count: "\(store.sentences.filter(\.memorized).count)", icon: nil, isSelected: filterImportant) {
                             filterImportant = true
                         }
                         Spacer()
@@ -399,68 +399,131 @@ struct SentenceRow: View {
     var isHighlighted: Bool = false
     var onEdit: (() -> Void)? = nil
     @EnvironmentObject var store: VocabStore
+    @State private var isGlowing: Bool = false
+    @State private var breathe: Bool = false
+    @State private var tapScale: CGFloat = 1.0
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            // 일본어 문장 (TTS 탭, 풀폭)
-            Button {
-                TTSManager.shared.speak(sentence.japanese, googleApiKey: store.settings.googleTtsKey)
-            } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    SentenceTextView(
-                        text: sentence.japanese,
-                        furiganaDict: sentence.furiganaDict,
-                        emphasisSet: sentence.emphasisSet
-                    )
-                    if !sentence.reading.isEmpty {
-                        Text(sentence.reading).font(.caption).foregroundStyle(.secondary)
+        ZStack {
+            // ── 카드 비주얼 배경 (non-interactive) ──
+            RoundedRectangle(cornerRadius: 18)
+                .fill(Color.white)
+
+            // 하이라이트 테두리
+            if isHighlighted {
+                RoundedRectangle(cornerRadius: 18)
+                    .stroke(Color.blue, lineWidth: 2)
+            }
+
+            // 그라데이션 애니메이션 (재생 glow)
+            ZStack {
+                LinearGradient(
+                    colors: [
+                        Color(red: 0.25, green: 0.45, blue: 1.0).opacity(0.16),
+                        Color(red: 0.55, green: 0.2, blue: 0.95).opacity(0.08)
+                    ],
+                    startPoint: .topLeading, endPoint: .bottomTrailing
+                )
+                .opacity(breathe ? 0.9 : 0.3)
+                .animation(.easeInOut(duration: 0.35).repeatForever(autoreverses: true), value: breathe)
+
+                LinearGradient(
+                    colors: [
+                        Color(red: 0.55, green: 0.2, blue: 0.95).opacity(0.16),
+                        Color(red: 0.25, green: 0.45, blue: 1.0).opacity(0.08)
+                    ],
+                    startPoint: .topTrailing, endPoint: .bottomLeading
+                )
+                .opacity(breathe ? 0.3 : 0.9)
+                .animation(.easeInOut(duration: 0.35).repeatForever(autoreverses: true), value: breathe)
+            }
+            .opacity(isGlowing ? 1.0 : 0.0)
+            .animation(.easeOut(duration: 0.45), value: isGlowing)
+
+            // ── 인터랙티브 레이어 ──
+            VStack(alignment: .leading, spacing: 4) {
+                // 일본어 문장 (TTS 버튼이 이 영역 커버)
+                Button {
+                    TTSManager.shared.speak(sentence.japanese, googleApiKey: store.settings.googleTtsKey)
+                    withAnimation(.easeIn(duration: 0.08)) { tapScale = 0.95 }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) { tapScale = 1.0 }
+                    }
+                } label: {
+                    VStack(alignment: .leading, spacing: 2) {
+                        SentenceTextView(
+                            text: sentence.japanese,
+                            furiganaDict: sentence.furiganaDict,
+                            emphasisSet: sentence.emphasisSet
+                        )
+                        if !sentence.reading.isEmpty {
+                            Text(sentence.reading).font(.caption).foregroundStyle(.secondary)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
+                // 한국어 의미 + 액션 버튼 (나란히, hit-area 완전 분리)
+                HStack(alignment: .center, spacing: 6) {
+                    // 의미 텍스트도 TTS 트리거
+                    Button {
+                        TTSManager.shared.speak(sentence.japanese, googleApiKey: store.settings.googleTtsKey)
+                        withAnimation(.easeIn(duration: 0.08)) { tapScale = 0.95 }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+                            withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) { tapScale = 1.0 }
+                        }
+                    } label: {
+                        Text(sentence.meaning)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+
+                    // 액션 버튼 (TTS와 독립된 hit-area)
+                    HStack(spacing: 0) {
+                        Button { onEdit?() } label: {
+                            Image(systemName: "ellipsis")
+                                .font(.system(size: 15))
+                                .foregroundStyle(Color(hex: "dadae2"))
+                                .frame(width: 32, height: 32)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressScaleStyle())
+
+                        Button {
+                            Task { await store.toggleMemorizedSentence(sentence) }
+                        } label: {
+                            Image(systemName: "star.fill")
+                                .font(.system(size: 17))
+                                .foregroundStyle(sentence.memorized ? .blue : Color(hex: "dadae2"))
+                                .frame(width: 32, height: 32)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(PressScaleStyle())
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .buttonStyle(PressScaleStyle())
-            .allowsHitTesting(!TTSManager.shared.isPlaying)
-
-            // 한국어 의미 + 버튼 (같은 행)
-            HStack(alignment: .center, spacing: 6) {
-                Text(sentence.meaning)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Spacer(minLength: 4)
-
-                Button { onEdit?() } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.system(size: 15))
-                        .foregroundStyle(Color(hex: "dadae2"))
-                        .frame(width: 32, height: 32)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(PressScaleStyle())
-
-                Button {
-                    Task { await store.toggleMemorizedSentence(sentence) }
-                } label: {
-                    Image(systemName: "star.fill")
-                        .font(.system(size: 17))
-                        .foregroundStyle(sentence.memorized ? .blue : Color(hex: "dadae2"))
-                        .frame(width: 32, height: 32)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(PressScaleStyle())
-            }
+            .padding(.top, 14)
+            .padding(.bottom, 8)
+            .padding(.horizontal, 17)
         }
-        .padding(.top, 14)
-        .padding(.bottom, 8)
-        .padding(.horizontal, 17)
-        .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: 18))
-        .overlay(
-            RoundedRectangle(cornerRadius: 18)
-                .stroke(isHighlighted ? Color.blue : Color.clear, lineWidth: 2)
-        )
         .shadow(color: .black.opacity(0.01), radius: 8, x: 0, y: 2)
+        .scaleEffect(tapScale)
+        .onAppear { breathe = true }
+        .onChange(of: TTSManager.shared.isPlaying) { _, isPlaying in
+            let isMyCard = TTSManager.shared.currentSpeakText == sentence.japanese
+            isGlowing = isPlaying && isMyCard
+        }
+        .onChange(of: TTSManager.shared.currentSpeakText) { _, _ in
+            let isMyCard = TTSManager.shared.currentSpeakText == sentence.japanese
+            isGlowing = TTSManager.shared.isPlaying && isMyCard
+        }
     }
 }
 

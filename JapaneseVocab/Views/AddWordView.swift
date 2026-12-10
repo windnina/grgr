@@ -130,6 +130,14 @@ struct AddWordView: View {
             if prefillDone { userHasInteracted = true }
             syncKanjiMeanings(for: extractKanji(from: newVal))
         }
+        .onChange(of: focusedField) { oldField, newField in
+            // japanese 필드에서 벗어날 때 히라가나 자동완성 (추가 모드 전용)
+            if oldField == .japanese && newField != .japanese
+                && !isEditing
+                && reading.trimmingCharacters(in: .whitespaces).isEmpty {
+                fetchReading(for: japanese)
+            }
+        }
         .onChange(of: reading)   { _, _ in if prefillDone { userHasInteracted = true } }
         .onChange(of: meaning)   { _, _ in if prefillDone { userHasInteracted = true } }
         .onChange(of: notes)     { _, _ in if prefillDone { userHasInteracted = true } }
@@ -511,6 +519,57 @@ struct AddWordView: View {
                     let result = hira.isEmpty ? reading : hira
                     await MainActor.run {
                         if (sentFuriganaMap[group] ?? "").isEmpty { sentFuriganaMap[group] = result }
+                    }
+                }
+            } catch {}
+        }
+    }
+
+    // MARK: - 단어 히라가나 자동완성 (추가 모드 전용)
+    private func fetchReading(for word: String) {
+        let trimmed = word.trimmingCharacters(in: .whitespaces)
+        guard !trimmed.isEmpty else { return }
+        // 한자가 포함된 경우에만 API 호출
+        let hasKanji = trimmed.unicodeScalars.contains {
+            ($0.value >= 0x4E00 && $0.value <= 0x9FFF) ||
+            ($0.value >= 0x3400 && $0.value <= 0x4DBF)
+        }
+        guard hasKanji else { return }
+        Task {
+            guard let encoded = trimmed.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
+                  let url = URL(string: "https://jisho.org/api/v1/search/words?keyword=\(encoded)")
+            else { return }
+            do {
+                let (data, _) = try await URLSession.shared.data(from: url)
+                guard let json    = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                      let dataArr = json["data"] as? [[String: Any]] else { return }
+                // 입력 단어와 정확히 일치하는 항목 우선
+                for entry in dataArr {
+                    if let japArr = entry["japanese"] as? [[String: Any]] {
+                        for jap in japArr {
+                            if let w = jap["word"] as? String, w == trimmed,
+                               let r = jap["reading"] as? String {
+                                await MainActor.run {
+                                    if reading.trimmingCharacters(in: .whitespaces).isEmpty {
+                                        reading = r
+                                    }
+                                }
+                                return
+                            }
+                        }
+                    }
+                }
+                // fallback: 첫 번째 항목 히라가나만 추출
+                if let first = dataArr.first,
+                   let japArr = first["japanese"] as? [[String: Any]],
+                   let firstJ = japArr.first,
+                   let r = firstJ["reading"] as? String {
+                    let hira = String(r.unicodeScalars.filter { $0.value >= 0x3040 && $0.value <= 0x309F })
+                    let result = hira.isEmpty ? r : hira
+                    await MainActor.run {
+                        if reading.trimmingCharacters(in: .whitespaces).isEmpty {
+                            reading = result
+                        }
                     }
                 }
             } catch {}
