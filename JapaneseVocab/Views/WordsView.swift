@@ -624,8 +624,8 @@ struct WordCard: View {
                         .transition(.opacity)   // 슬라이드 없이 제자리 페이드
                 }
             }
-            // collapsed: 뜻 1줄 높이만큼 아래로 밀어 단어 세로 중앙 배치
-            .padding(.top, isExpanded ? 0 : 12)
+            // collapsed: offset으로 단어를 카드 세로 중앙으로 이동 (레이아웃/카드높이 불변)
+            .offset(y: isExpanded ? 0 : 12)
 
             // ② 뜻: 닫힘=1줄 높이 확보(투명), 열림=전체 표시
             Text(meaningLine)
