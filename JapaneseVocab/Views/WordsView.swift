@@ -317,51 +317,7 @@ struct WordsView: View {
                     .padding(.top, 7)
                     .padding(.bottom, 4)
 
-                    // 빈 상태
-                    if store.isLoading {
-                        ProgressView("불러오는 중…").padding(.top, 60)
-                    } else if filtered.isEmpty {
-                        ContentUnavailableView(
-                            searchText.isEmpty
-                                ? (filterImportant ? "중요 단어가 없어요" : "단어가 없어요")
-                                : "검색 결과 없음",
-                            systemImage: "book",
-                            description: Text(searchText.isEmpty
-                                ? (filterImportant ? "별표로 중요 단어를 표시하세요" : "+ 버튼으로 단어를 추가하세요")
-                                : "다른 키워드로 검색해보세요")
-                        )
-                        .padding(.top, 40)
-                    } else {
-                        // 카드 목록
-                        LazyVStack(spacing: 10) {
-                            ForEach(displayedWords) { word in
-                                WordCard(
-                                    word: word,
-                                    isExpanded: expandedWordIds.contains(word.id),
-                                    onExpand: {
-                                        withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
-                                            expandedWordIds.insert(word.id)
-                                        }
-                                    },
-                                    onEdit: { editWord = word }
-                                )
-                                .id(word.id)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: 12)
-                                        .stroke(highlightedId == word.id ? Color.blue : Color.clear, lineWidth: 2)
-                                )
-                            }
-                            // 무한 스크롤 트리거 — 목록 끝에 도달하면 50개 추가 로딩
-                            if loadedCount < filtered.count {
-                                Color.clear.frame(height: 1)
-                                    .onAppear {
-                                        loadedCount = min(loadedCount + 50, filtered.count)
-                                    }
-                            }
-                        }
-                        .padding(.horizontal, 16)
-                        .padding(.top, 8)
-                    }
+                    wordListSection
                 }
 
                 .refreshable {
@@ -479,6 +435,56 @@ struct WordsView: View {
                 Button("확인") { store.errorMessage = nil }
             } message: { Text(store.errorMessage ?? "") }
         }
+    }
+
+    // ── 카드 목록 / 빈 상태 ──────────────────────────────
+    @ViewBuilder private var wordListSection: some View {
+        if store.isLoading {
+            ProgressView("불러오는 중…").padding(.top, 60)
+        } else if filtered.isEmpty {
+            emptyStateView
+        } else {
+            LazyVStack(spacing: 10) {
+                ForEach(displayedWords) { word in
+                    wordCard(for: word)
+                }
+                if loadedCount < filtered.count {
+                    Color.clear.frame(height: 1)
+                        .onAppear { loadedCount = min(loadedCount + 50, filtered.count) }
+                }
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+        }
+    }
+
+    @ViewBuilder private var emptyStateView: some View {
+        let title: String = searchText.isEmpty
+            ? (filterImportant ? "중요 단어가 없어요" : "단어가 없어요")
+            : "검색 결과 없음"
+        let desc: String = searchText.isEmpty
+            ? (filterImportant ? "별표로 중요 단어를 표시하세요" : "+ 버튼으로 단어를 추가하세요")
+            : "다른 키워드로 검색해보세요"
+        ContentUnavailableView(title, systemImage: "book", description: Text(desc))
+            .padding(.top, 40)
+    }
+
+    @ViewBuilder private func wordCard(for word: Word) -> some View {
+        WordCard(
+            word: word,
+            isExpanded: expandedWordIds.contains(word.id),
+            onExpand: {
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
+                    expandedWordIds.insert(word.id)
+                }
+            },
+            onEdit: { editWord = word }
+        )
+        .id(word.id)
+        .overlay(
+            RoundedRectangle(cornerRadius: 12)
+                .stroke(highlightedId == word.id ? Color.blue : Color.clear, lineWidth: 2)
+        )
     }
 
 }
