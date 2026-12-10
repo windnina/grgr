@@ -472,13 +472,13 @@ struct WordsView: View {
     @ViewBuilder private func wordCard(for word: Word) -> some View {
         WordCard(
             word: word,
+            onEdit: { editWord = word },
             isExpanded: expandedWordIds.contains(word.id),
             onExpand: {
                 withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
                     expandedWordIds.insert(word.id)
                 }
-            },
-            onEdit: { editWord = word }
+            }
         )
         .id(word.id)
         .overlay(
