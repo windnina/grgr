@@ -8,6 +8,7 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
     static let shared = TTSManager()
 
     var isPlaying = false
+    var currentSpeakText: String = ""
 
     private let synthesizer = AVSpeechSynthesizer()
     private var player: AVAudioPlayer?
@@ -45,20 +46,24 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
         guard let id = utterance.accessibilityHint.flatMap(Int.init), id == playbackId else { return }
         isPlaying = false
+        currentSpeakText = ""
     }
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
         // stop→restart 시 이전 utterance의 didCancel이 새 재생의 isPlaying을 false로 만들면 안 됨
         // playbackId가 불일치하면 무시 (stop→restart 시 id가 이미 증가됨)
         guard let id = utterance.accessibilityHint.flatMap(Int.init), id == playbackId else { return }
         isPlaying = false
+        currentSpeakText = ""
     }
 
     // MARK: AVAudioPlayerDelegate
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
         isPlaying = false
+        currentSpeakText = ""
     }
     func audioPlayerDecodeErrorDidOccur(_ player: AVAudioPlayer, error: Error?) {
         isPlaying = false
+        currentSpeakText = ""
     }
 
     // MARK: - Speak
@@ -73,6 +78,7 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
         player = nil
         playbackId += 1
         isPlaying = true
+        currentSpeakText = text
 
         guard !googleApiKey.isEmpty else {
             speakOnDevice(text, id: playbackId)
@@ -167,7 +173,7 @@ struct FilterPill: View {
             }
             .padding(.horizontal, 18)
             .padding(.vertical, 10)
-            .background(isSelected ? Color.blue : Color(hex: "e2e2e7"))
+            .background(isSelected ? Color.black : Color(hex: "e2e2e7"))
             .clipShape(Capsule())
         }
         .buttonStyle(PressScaleStyle())
@@ -225,6 +231,8 @@ struct WordsView: View {
     // ── 소팅 ──────────────────────────────────────────
     @State private var sortOrder: WordSortOrder = .registered
     @State private var shuffledWords: [Word] = []
+    // 세션 동안 열린 카드 ID 유지 (앱 종료 전까지 닫히지 않음)
+    @State private var expandedWordIds: Set<String> = []
 
     var sortedWords: [Word] {
         switch sortOrder {
@@ -274,7 +282,7 @@ struct WordsView: View {
                         FilterPill(label: "전체", count: "\(totalWordCount)", icon: nil, isSelected: !filterImportant) {
                             filterImportant = false; loadedCount = 50
                         }
-                        FilterPill(label: "중요", count: "(\(memorizedWordPercent)%)", icon: "star.fill", isSelected: filterImportant) {
+                        FilterPill(label: "중요", count: "\(store.words.filter { $0.memorized }.count)", icon: nil, isSelected: filterImportant) {
                             filterImportant = true; loadedCount = 50
                         }
                         Spacer()
@@ -327,12 +335,21 @@ struct WordsView: View {
                         // 카드 목록
                         LazyVStack(spacing: 10) {
                             ForEach(displayedWords) { word in
-                                WordCard(word: word, onEdit: { editWord = word })
-                                    .id(word.id)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 12)
-                                            .stroke(highlightedId == word.id ? Color.blue : Color.clear, lineWidth: 2)
-                                    )
+                                WordCard(
+                                    word: word,
+                                    isExpanded: expandedWordIds.contains(word.id),
+                                    onExpand: {
+                                        withAnimation(.spring(response: 0.38, dampingFraction: 0.78)) {
+                                            expandedWordIds.insert(word.id)
+                                        }
+                                    },
+                                    onEdit: { editWord = word }
+                                )
+                                .id(word.id)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(highlightedId == word.id ? Color.blue : Color.clear, lineWidth: 2)
+                                )
                             }
                             // 무한 스크롤 트리거 — 목록 끝에 도달하면 50개 추가 로딩
                             if loadedCount < filtered.count {
@@ -471,8 +488,9 @@ struct WordsView: View {
 struct PressScaleStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
-            .animation(.easeInOut(duration: 0.12), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? 0.82 : 1.0)
+            .opacity(configuration.isPressed ? 0.7 : 1.0)
+            .animation(.spring(response: 0.25, dampingFraction: 0.6), value: configuration.isPressed)
     }
 }
 
@@ -481,97 +499,155 @@ struct PressScaleStyle: ButtonStyle {
 struct WordCard: View {
     let word: Word
     var onEdit: (() -> Void)? = nil
+    /// 세션 단위로 외부(WordsView)에서 관리 — 한 번 열리면 앱 종료까지 유지
+    var isExpanded: Bool = false
+    var onExpand: (() -> Void)? = nil
     @EnvironmentObject var store: VocabStore
-    @State private var isPressed = false
+    @State private var isGlowing: Bool = false
+    @State private var breathe: Bool = false
+    @State private var tapScale: CGFloat = 1.0
 
     var body: some View {
-        HStack(alignment: .center, spacing: 6) {
+        ZStack {
+            // ── 카드 배경 ──
+            RoundedRectangle(cornerRadius: 18).fill(Color.white)
 
-            // 텍스트 영역 — 탭하면 사운드 재생 (재생 중 추가 탭 차단)
-            Button {
-                TTSManager.shared.speak(word.ttsText, googleApiKey: store.settings.googleTtsKey)
-            } label: {
-                VStack(alignment: .leading, spacing: 4) {
-                    // 1행: 일본어 + 히라가나 인라인 (한자 없는 단어는 reading을 메인으로 표시)
-                    let mainText = word.japanese.isEmpty ? word.reading : word.japanese
-                    let subText  = word.japanese.isEmpty ? "" : word.reading
-                    Group {
-                        if subText.isEmpty {
-                            Text(mainText)
-                                .font(.system(size: 26, weight: .semibold))
-                                .foregroundStyle(.primary)
-                        } else {
-                            Text(mainText)
-                                .font(.system(size: 26, weight: .semibold))
-                                .foregroundStyle(.primary)
-                            + Text("  " + subText)
-                                .font(.footnote)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    // 2행: 한국어뜻 + 한자훈음 인라인 (동일 사이즈, 뜻 끝에 바로 이어짐)
-                    Group {
-                        let kmParts = word.km.split(separator: ",")
-                            .map { String($0).trimmingCharacters(in: .whitespaces) }
-                            .filter { !$0.isEmpty }
-                        let hasKanji = word.japanese.unicodeScalars.contains {
-                            ($0.value >= 0x4E00 && $0.value <= 0x9FFF) ||
-                            ($0.value >= 0x3400 && $0.value <= 0x4DBF)
-                        }
-                        let kmSuffix = (kmParts.isEmpty || word.km == word.meaning || !hasKanji)
-                            ? ""
-                            : " (\(kmParts.joined(separator: "·")))"
-                        (Text(word.meaning).foregroundStyle(Color(hex: "333333"))
-                         + Text(kmSuffix).foregroundStyle(Color(hex: "aaaaaa")))
-                            .font(.subheadline)
-                    }
-                    if !word.notes.isEmpty {
-                        Text(word.notes).font(.caption2).foregroundStyle(.tertiary)
-                    }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
+            // ── TTS 재생 glow 애니메이션 ──
+            ZStack {
+                LinearGradient(
+                    colors: [
+                        Color(red: 0.25, green: 0.45, blue: 1.0).opacity(0.16),
+                        Color(red: 0.55, green: 0.2,  blue: 0.95).opacity(0.08)
+                    ],
+                    startPoint: .topLeading, endPoint: .bottomTrailing
+                )
+                .opacity(breathe ? 0.9 : 0.3)
+                .animation(.easeInOut(duration: 0.35).repeatForever(autoreverses: true), value: breathe)
+
+                LinearGradient(
+                    colors: [
+                        Color(red: 0.55, green: 0.2,  blue: 0.95).opacity(0.16),
+                        Color(red: 0.25, green: 0.45, blue: 1.0).opacity(0.08)
+                    ],
+                    startPoint: .topTrailing, endPoint: .bottomLeading
+                )
+                .opacity(breathe ? 0.3 : 0.9)
+                .animation(.easeInOut(duration: 0.35).repeatForever(autoreverses: true), value: breathe)
             }
-            .buttonStyle(.plain)
-            .allowsHitTesting(!TTSManager.shared.isPlaying)
+            .opacity(isGlowing ? 1.0 : 0.0)
+            .animation(.easeOut(duration: 0.45), value: isGlowing)
 
-            // 우측 버튼 영역
-            HStack(spacing: 0) {
-                // 편집 버튼
-                Button {
-                    onEdit?()
-                } label: {
-                    Image(systemName: "ellipsis")
-                        .font(.system(size: 15))
-                        .foregroundStyle(Color(hex: "dadae2"))
-                        .frame(width: 36, height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(PressScaleStyle())
+            // ── 콘텐츠 레이어 ──
+            HStack(alignment: .center, spacing: 0) {
 
-                // 별표 (중요)
+                // 메인 탭 영역: TTS 재생 + 카드 열기
                 Button {
-                    Task { await store.toggleMemorized(word) }
+                    TTSManager.shared.speak(word.ttsText, googleApiKey: store.settings.googleTtsKey)
+                    // 열려있으면 닫지 않음 — 사운드만 재생
+                    if !isExpanded { onExpand?() }
+                    // 탭 애니메이션
+                    withAnimation(.easeIn(duration: 0.08)) { tapScale = 0.95 }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) { tapScale = 1.0 }
+                    }
                 } label: {
-                    Image(systemName: "star.fill")
-                        .font(.system(size: 17))
-                        .foregroundStyle(word.memorized ? .blue : Color(hex: "dadae2"))
-                        .frame(width: 36, height: 44)
-                        .contentShape(Rectangle())
+                    VStack(alignment: .leading, spacing: 4) {
+                        let mainText = word.japanese.isEmpty ? word.reading : word.japanese
+                        let subText  = word.japanese.isEmpty ? "" : word.reading
+
+                        // ① 단어 (기본: 단어만 / 열림: 단어 + 히라가나 inline)
+                        Group {
+                            if isExpanded && !subText.isEmpty {
+                                Text(mainText)
+                                    .font(.system(size: 26, weight: .semibold))
+                                    .foregroundStyle(.primary)
+                                + Text("  " + subText)
+                                    .font(.footnote)
+                                    .foregroundStyle(.secondary)
+                            } else {
+                                Text(mainText)
+                                    .font(.system(size: 26, weight: .semibold))
+                                    .foregroundStyle(.primary)
+                            }
+                        }
+
+                        // ② 한국어 뜻 + 한자훈음
+                        // 닫힘: opacity(0) 으로 공간만 유지해 카드 높이 고정
+                        // 열림: 완전히 표시
+                        Group {
+                            let kmParts = word.km.split(separator: ",")
+                                .map { String($0).trimmingCharacters(in: .whitespaces) }
+                                .filter { !$0.isEmpty }
+                            let hasKanji = word.japanese.unicodeScalars.contains {
+                                ($0.value >= 0x4E00 && $0.value <= 0x9FFF) ||
+                                ($0.value >= 0x3400 && $0.value <= 0x4DBF)
+                            }
+                            let kmSuffix = (kmParts.isEmpty || word.km == word.meaning || !hasKanji)
+                                ? ""
+                                : " (\(kmParts.joined(separator: "·")))"
+                            (Text(word.meaning).foregroundStyle(Color(hex: "333333"))
+                             + Text(kmSuffix).foregroundStyle(Color(hex: "aaaaaa")))
+                                .font(.subheadline)
+                        }
+                        .opacity(isExpanded ? 1.0 : 0.0)
+
+                        // ③ 예문/노트 (열림 상태에서만 표시)
+                        if isExpanded && !word.notes.isEmpty {
+                            Text(word.notes)
+                                .font(.caption)
+                                .foregroundStyle(Color(hex: "999999"))
+                                .padding(.top, 2)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, 14)
+                    .padding(.leading, 17)
+                    .padding(.trailing, 6)
+                    .contentShape(Rectangle())
+                    // 카드 높이 변화 애니메이션
+                    .animation(.spring(response: 0.38, dampingFraction: 0.78), value: isExpanded)
                 }
-                .buttonStyle(PressScaleStyle())
+                .buttonStyle(.plain)
+
+                // 액션 버튼 (편집 · 중요표시) — TTS와 독립된 hit-area
+                HStack(spacing: 0) {
+                    Button {
+                        onEdit?()
+                    } label: {
+                        Image(systemName: "ellipsis")
+                            .font(.system(size: 15))
+                            .foregroundStyle(Color(hex: "dadae2"))
+                            .frame(width: 36, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressScaleStyle())
+
+                    Button {
+                        Task { await store.toggleMemorized(word) }
+                    } label: {
+                        Image(systemName: "star.fill")
+                            .font(.system(size: 17))
+                            .foregroundStyle(word.memorized ? .blue : Color(hex: "dadae2"))
+                            .frame(width: 36, height: 44)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressScaleStyle())
+                }
+                .padding(.trailing, 6)
             }
         }
-        .padding(.vertical, 14)
-        .padding(.leading, 17)
-        .padding(.trailing, 6)
-        .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .shadow(color: .black.opacity(0.01), radius: 8, x: 0, y: 2)
-        // 카드 전체 눌림 피드백 — 스크롤과 충돌 없이 press 상태만 감지
-        .scaleEffect(isPressed ? 0.97 : 1.0)
-        .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isPressed)
-        .onLongPressGesture(minimumDuration: 99, maximumDistance: 20) { } onPressingChanged: { pressing in
-            isPressed = pressing
+        .scaleEffect(tapScale)
+        .onAppear { breathe = true }
+        .onChange(of: TTSManager.shared.isPlaying) { _, isPlaying in
+            let isMyCard = TTSManager.shared.currentSpeakText == word.ttsText
+            isGlowing = isPlaying && isMyCard
+        }
+        .onChange(of: TTSManager.shared.currentSpeakText) { _, _ in
+            let isMyCard = TTSManager.shared.currentSpeakText == word.ttsText
+            isGlowing = TTSManager.shared.isPlaying && isMyCard
         }
     }
 }
