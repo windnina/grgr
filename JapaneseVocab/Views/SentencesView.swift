@@ -190,7 +190,7 @@ struct SentencesView: View {
     private let buttonAreaHeight: CGFloat = 44
 
     // ── 소팅 ──────────────────────────────────────────
-    @State private var sortOrder: WordSortOrder = .registered
+    @State private var sortOrder: WordSortOrder = .random
     @State private var shuffledSentences: [Sentence] = []
 
     var sortedSentences: [Sentence] {
@@ -382,6 +382,10 @@ struct SentencesView: View {
             }
             .background(Color(hex: "eff0f4").ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
+            .onAppear {
+                // 랜덤순 디폴트 — 최초 1회만 셔플
+                if shuffledSentences.isEmpty { shuffledSentences = store.sentences.shuffled() }
+            }
             .sheet(isPresented: $showAdd) {
                 AddWordView(initialTab: 1).environmentObject(store)
             }

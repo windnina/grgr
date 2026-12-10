@@ -229,7 +229,7 @@ struct WordsView: View {
     @State private var highlightedId: String? = nil
 
     // ── 소팅 ──────────────────────────────────────────
-    @State private var sortOrder: WordSortOrder = .registered
+    @State private var sortOrder: WordSortOrder = .random
     @State private var shuffledWords: [Word] = []
     // 세션 동안 열린 카드 ID 유지 (앱 종료 전까지 닫히지 않음)
     @State private var expandedWordIds: Set<String> = []
@@ -415,6 +415,10 @@ struct WordsView: View {
             }
             .background(Color(hex: "eff0f4").ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
+            .onAppear {
+                // 랜덤순 디폴트 — 최초 1회만 셔플 (이미 셔플된 경우 유지)
+                if shuffledWords.isEmpty { shuffledWords = store.words.shuffled() }
+            }
             .onChange(of: searchText) { _, _ in loadedCount = 50 }
             .onChange(of: store.words.count) { _, _ in
                 // 단어 추가/삭제 시 랜덤 목록도 갱신
@@ -603,13 +607,40 @@ struct WordCard: View {
         .buttonStyle(.plain)
     }
 
-    // ── 단어 레이블 ──
+    // ── 단어 레이블 (단일 VStack — 뷰 교체 없이 콘텐츠만 변화)
+    // 단어 Text가 항상 동일한 인스턴스로 존재 → 페이드 없이 위로 밀려 올라가는 효과
     @ViewBuilder private var wordLabel: some View {
-        Group {
-            if isExpanded {
-                expandedLabel
-            } else {
-                collapsedLabel
+        VStack(alignment: .leading, spacing: 4) {
+
+            // ① 단어 + 히라가나 (열림시 히라가나가 옆에 나타남)
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                Text(mainText)
+                    .font(.system(size: 26, weight: .medium))
+                    .foregroundStyle(Color.primary)
+                if isExpanded && !subText.isEmpty {
+                    Text(subText)
+                        .font(.footnote)
+                        .foregroundStyle(Color.secondary)
+                        .transition(.opacity.combined(with: .move(edge: .leading)))
+                }
+            }
+
+            // ② 뜻: 닫힘=1줄 높이 확보(투명), 열림=전체 표시
+            Text(meaningLine)
+                .font(.subheadline)
+                .foregroundStyle(Color(hex: "333333"))
+                .lineLimit(isExpanded ? nil : 1)
+                .fixedSize(horizontal: false, vertical: isExpanded)
+                .opacity(isExpanded ? 1 : 0)
+
+            // ③ 예문: 열림에서만
+            if isExpanded && !word.notes.isEmpty {
+                Text(word.notes)
+                    .font(.caption)
+                    .foregroundStyle(Color(hex: "999999"))
+                    .padding(.top, 2)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .transition(.opacity.combined(with: .move(edge: .bottom)))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -618,53 +649,6 @@ struct WordCard: View {
         .padding(.trailing, 6)
         .contentShape(Rectangle())
         .animation(.spring(response: 0.38, dampingFraction: 0.78), value: isExpanded)
-    }
-
-    // 닫힌 상태: overlay로 단일 Text를 세로 중앙 정렬
-    // - 투명 VStack(단어+뜻)이 카드 높이를 고정
-    // - overlay된 단어 Text가 그 높이 내에서 세로 중앙에 위치
-    // - ZStack 이중 렌더링 없이 단일 Text → antialiasing 일관성 보장
-    @ViewBuilder private var collapsedLabel: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(mainText)
-                .font(.system(size: 26, weight: .medium))
-                .opacity(0)
-            // lineLimit(1): 뜻이 길어도 1줄 높이만 확보 → 모든 카드 높이 통일
-            Text(meaningLine)
-                .font(.subheadline)
-                .lineLimit(1)
-                .opacity(0)
-        }
-        .overlay(alignment: .leading) {
-            Text(mainText)
-                .font(.system(size: 26, weight: .medium))
-                .foregroundStyle(Color.primary)
-                .frame(maxHeight: .infinity)
-        }
-    }
-
-    // 열린 상태: 단어 + 히라가나 + 뜻 + 예문 순서로 표시
-    @ViewBuilder private var expandedLabel: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            if !subText.isEmpty {
-                WordTitleView(main: mainText, sub: subText)
-            } else {
-                Text(mainText)
-                    .font(.system(size: 26, weight: .medium))
-                    .foregroundStyle(Color.primary)
-            }
-            Text(meaningLine)
-                .font(.subheadline)
-                .foregroundStyle(Color(hex: "333333"))
-                .fixedSize(horizontal: false, vertical: true)
-            if !word.notes.isEmpty {
-                Text(word.notes)
-                    .font(.caption)
-                    .foregroundStyle(Color(hex: "999999"))
-                    .padding(.top, 2)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
     }
 
     // ── 편집 · 중요표시 버튼 ──
