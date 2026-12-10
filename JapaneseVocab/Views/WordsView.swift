@@ -612,16 +612,16 @@ struct WordCard: View {
     @ViewBuilder private var wordLabel: some View {
         VStack(alignment: .leading, spacing: 4) {
 
-            // ① 단어 + 히라가나 (열림시 히라가나가 제자리에서 페이드인)
+            // ① 단어 + 히라가나 (항상 HStack 안에 존재 → offset과 함께 같이 올라감)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text(mainText)
                     .font(.system(size: 26, weight: .medium))
                     .foregroundStyle(Color.primary)
-                if isExpanded && !subText.isEmpty {
+                if !subText.isEmpty {
                     Text(subText)
                         .font(.footnote)
                         .foregroundStyle(Color.secondary)
-                        .transition(.opacity)   // 슬라이드 없이 제자리 페이드
+                        .opacity(isExpanded ? 1 : 0)   // 레이아웃은 유지, 보임/숨김만 애니메이션
                 }
             }
             // collapsed: offset으로 단어를 카드 세로 중앙으로 이동 (레이아웃/카드높이 불변)
