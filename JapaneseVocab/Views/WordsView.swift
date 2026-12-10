@@ -620,22 +620,24 @@ struct WordCard: View {
         .animation(.spring(response: 0.38, dampingFraction: 0.78), value: isExpanded)
     }
 
-    // 닫힌 상태: ZStack으로 단어를 세로 중앙 정렬
-    // - 투명한 VStack(단어+뜻)이 카드 높이를 고정
-    // - ZStack 기본 세로 정렬(.center)에 의해 단어가 중앙에 위치
+    // 닫힌 상태: overlay로 단일 Text를 세로 중앙 정렬
+    // - 투명 VStack(단어+뜻)이 카드 높이를 고정
+    // - overlay된 단어 Text가 그 높이 내에서 세로 중앙에 위치
+    // - ZStack 이중 렌더링 없이 단일 Text → antialiasing 일관성 보장
     @ViewBuilder private var collapsedLabel: some View {
-        ZStack(alignment: .leading) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(mainText)
-                    .font(.system(size: 26, weight: .semibold))
-                    .opacity(0)
-                Text(meaningLine)
-                    .font(.subheadline)
-                    .opacity(0)
-            }
+        VStack(alignment: .leading, spacing: 4) {
             Text(mainText)
-                .font(.system(size: 26, weight: .semibold))
+                .font(.system(size: 26, weight: .regular))
+                .opacity(0)
+            Text(meaningLine)
+                .font(.subheadline)
+                .opacity(0)
+        }
+        .overlay(alignment: .leading) {
+            Text(mainText)
+                .font(.system(size: 26, weight: .regular))
                 .foregroundStyle(Color.primary)
+                .frame(maxHeight: .infinity)
         }
     }
 
@@ -646,7 +648,7 @@ struct WordCard: View {
                 WordTitleView(main: mainText, sub: subText)
             } else {
                 Text(mainText)
-                    .font(.system(size: 26, weight: .semibold))
+                    .font(.system(size: 26, weight: .regular))
                     .foregroundStyle(Color.primary)
             }
             Text(meaningLine)
@@ -697,7 +699,7 @@ private struct WordTitleView: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(main)
-                .font(.system(size: 26, weight: .semibold))
+                .font(.system(size: 26, weight: .regular))
                 .foregroundStyle(Color.primary)
             Text(sub)
                 .font(.footnote)
