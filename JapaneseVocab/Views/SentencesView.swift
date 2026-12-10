@@ -403,8 +403,6 @@ struct SentenceRow: View {
     var isHighlighted: Bool = false
     var onEdit: (() -> Void)? = nil
     @EnvironmentObject var store: VocabStore
-    @State private var isGlowing: Bool = false
-    @State private var breathe: Bool = false
     @State private var tapScale: CGFloat = 1.0
 
     var body: some View {
@@ -418,31 +416,6 @@ struct SentenceRow: View {
                 RoundedRectangle(cornerRadius: 18)
                     .stroke(Color.blue, lineWidth: 2)
             }
-
-            // 그라데이션 애니메이션 (재생 glow)
-            ZStack {
-                LinearGradient(
-                    colors: [
-                        Color(red: 0.25, green: 0.45, blue: 1.0).opacity(0.16),
-                        Color(red: 0.55, green: 0.2, blue: 0.95).opacity(0.08)
-                    ],
-                    startPoint: .topLeading, endPoint: .bottomTrailing
-                )
-                .opacity(breathe ? 0.9 : 0.3)
-                .animation(.easeInOut(duration: 0.35).repeatForever(autoreverses: true), value: breathe)
-
-                LinearGradient(
-                    colors: [
-                        Color(red: 0.55, green: 0.2, blue: 0.95).opacity(0.16),
-                        Color(red: 0.25, green: 0.45, blue: 1.0).opacity(0.08)
-                    ],
-                    startPoint: .topTrailing, endPoint: .bottomLeading
-                )
-                .opacity(breathe ? 0.3 : 0.9)
-                .animation(.easeInOut(duration: 0.35).repeatForever(autoreverses: true), value: breathe)
-            }
-            .opacity(isGlowing ? 1.0 : 0.0)
-            .animation(.easeOut(duration: 0.45), value: isGlowing)
 
             // ── 인터랙티브 레이어 ──
             VStack(alignment: .leading, spacing: 4) {
@@ -519,15 +492,6 @@ struct SentenceRow: View {
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .shadow(color: .black.opacity(0.01), radius: 8, x: 0, y: 2)
         .scaleEffect(tapScale)
-        .onAppear { breathe = true }
-        .onChange(of: TTSManager.shared.isPlaying) { _, isPlaying in
-            let isMyCard = TTSManager.shared.currentSpeakText == sentence.japanese
-            isGlowing = isPlaying && isMyCard
-        }
-        .onChange(of: TTSManager.shared.currentSpeakText) { _, _ in
-            let isMyCard = TTSManager.shared.currentSpeakText == sentence.japanese
-            isGlowing = TTSManager.shared.isPlaying && isMyCard
-        }
     }
 }
 
