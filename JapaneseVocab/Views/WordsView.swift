@@ -507,6 +507,27 @@ struct WordCard: View {
     @State private var breathe: Bool = false
     @State private var tapScale: CGFloat = 1.0
 
+    // ── 타입 추론 부담 분리용 computed properties ──
+
+    private var mainText: String {
+        word.japanese.isEmpty ? word.reading : word.japanese
+    }
+    private var subText: String {
+        word.japanese.isEmpty ? "" : word.reading
+    }
+    private var kmSuffix: String {
+        let kmParts = word.km.split(separator: ",")
+            .map { String($0).trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+        let hasKanji = word.japanese.unicodeScalars.contains {
+            ($0.value >= 0x4E00 && $0.value <= 0x9FFF) ||
+            ($0.value >= 0x3400 && $0.value <= 0x4DBF)
+        }
+        guard !kmParts.isEmpty, word.km != word.meaning, hasKanji else { return "" }
+        return " (\(kmParts.joined(separator: "·")))"
+    }
+    private var meaningLine: String { word.meaning + kmSuffix }
+
     var body: some View {
         ZStack {
             // ── 카드 배경 ──
@@ -552,44 +573,24 @@ struct WordCard: View {
                     }
                 } label: {
                     VStack(alignment: .leading, spacing: 4) {
-                        let mainText = word.japanese.isEmpty ? word.reading : word.japanese
-                        let subText  = word.japanese.isEmpty ? "" : word.reading
 
                         // ① 단어 (기본: 단어만 / 열림: 단어 + 히라가나 inline)
-                        Group {
-                            if isExpanded && !subText.isEmpty {
-                                Text(mainText)
-                                    .font(.system(size: 26, weight: .semibold))
-                                    .foregroundStyle(.primary)
-                                + Text("  " + subText)
-                                    .font(.footnote)
-                                    .foregroundStyle(.secondary)
-                            } else {
-                                Text(mainText)
-                                    .font(.system(size: 26, weight: .semibold))
-                                    .foregroundStyle(.primary)
-                            }
+                        if isExpanded && !subText.isEmpty {
+                            // 열림: 단어(크게) + 히라가나(작게) — AttributedString으로 합성
+                            WordTitleView(main: mainText, sub: subText)
+                        } else {
+                            Text(mainText)
+                                .font(.system(size: 26, weight: .semibold))
+                                .foregroundStyle(.primary)
                         }
 
                         // ② 한국어 뜻 + 한자훈음
                         // 닫힘: opacity(0) 으로 공간만 유지해 카드 높이 고정
                         // 열림: 완전히 표시
-                        Group {
-                            let kmParts = word.km.split(separator: ",")
-                                .map { String($0).trimmingCharacters(in: .whitespaces) }
-                                .filter { !$0.isEmpty }
-                            let hasKanji = word.japanese.unicodeScalars.contains {
-                                ($0.value >= 0x4E00 && $0.value <= 0x9FFF) ||
-                                ($0.value >= 0x3400 && $0.value <= 0x4DBF)
-                            }
-                            let kmSuffix = (kmParts.isEmpty || word.km == word.meaning || !hasKanji)
-                                ? ""
-                                : " (\(kmParts.joined(separator: "·")))"
-                            (Text(word.meaning).foregroundStyle(Color(hex: "333333"))
-                             + Text(kmSuffix).foregroundStyle(Color(hex: "aaaaaa")))
-                                .font(.subheadline)
-                        }
-                        .opacity(isExpanded ? 1.0 : 0.0)
+                        Text(meaningLine)
+                            .font(.subheadline)
+                            .foregroundStyle(Color(hex: "333333"))
+                            .opacity(isExpanded ? 1.0 : 0.0)
 
                         // ③ 예문/노트 (열림 상태에서만 표시)
                         if isExpanded && !word.notes.isEmpty {
@@ -648,6 +649,25 @@ struct WordCard: View {
         .onChange(of: TTSManager.shared.currentSpeakText) { _, _ in
             let isMyCard = TTSManager.shared.currentSpeakText == word.ttsText
             isGlowing = TTSManager.shared.isPlaying && isMyCard
+        }
+    }
+}
+
+// MARK: - WordTitleView
+// Text + Text concatenation은 iOS 26에서 deprecated → 별도 View로 분리
+
+private struct WordTitleView: View {
+    let main: String
+    let sub: String
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+            Text(main)
+                .font(.system(size: 26, weight: .semibold))
+                .foregroundStyle(Color.primary)
+            Text(sub)
+                .font(.footnote)
+                .foregroundStyle(Color.secondary)
         }
     }
 }
