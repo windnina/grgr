@@ -514,8 +514,6 @@ struct WordCard: View {
     var isExpanded: Bool = false
     var onExpand: (() -> Void)? = nil
     @EnvironmentObject var store: VocabStore
-    @State private var isGlowing: Bool = false
-    @State private var breathe: Bool = false
     @State private var tapScale: CGFloat = 1.0
 
     // ── 타입 추론 부담 분리용 computed properties ──
@@ -542,46 +540,11 @@ struct WordCard: View {
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: 18).fill(Color.white)
-            glowLayer
             contentLayer
         }
         .clipShape(RoundedRectangle(cornerRadius: 18))
         .shadow(color: .black.opacity(0.01), radius: 8, x: 0, y: 2)
         .scaleEffect(tapScale)
-        .onAppear { breathe = true }
-        .onChange(of: TTSManager.shared.isPlaying) { _, isPlaying in
-            isGlowing = isPlaying && TTSManager.shared.currentSpeakText == word.ttsText
-        }
-        .onChange(of: TTSManager.shared.currentSpeakText) { _, _ in
-            isGlowing = TTSManager.shared.isPlaying && TTSManager.shared.currentSpeakText == word.ttsText
-        }
-    }
-
-    // ── Glow 레이어 ──
-    @ViewBuilder private var glowLayer: some View {
-        ZStack {
-            LinearGradient(
-                colors: [
-                    Color(red: 0.25, green: 0.45, blue: 1.0).opacity(0.16),
-                    Color(red: 0.55, green: 0.2,  blue: 0.95).opacity(0.08)
-                ],
-                startPoint: .topLeading, endPoint: .bottomTrailing
-            )
-            .opacity(breathe ? 0.9 : 0.3)
-            .animation(.easeInOut(duration: 0.35).repeatForever(autoreverses: true), value: breathe)
-
-            LinearGradient(
-                colors: [
-                    Color(red: 0.55, green: 0.2,  blue: 0.95).opacity(0.16),
-                    Color(red: 0.25, green: 0.45, blue: 1.0).opacity(0.08)
-                ],
-                startPoint: .topTrailing, endPoint: .bottomLeading
-            )
-            .opacity(breathe ? 0.3 : 0.9)
-            .animation(.easeInOut(duration: 0.35).repeatForever(autoreverses: true), value: breathe)
-        }
-        .opacity(isGlowing ? 1.0 : 0.0)
-        .animation(.easeOut(duration: 0.45), value: isGlowing)
     }
 
     // ── 콘텐츠 레이어 (버튼들) ──
