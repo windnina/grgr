@@ -5,9 +5,10 @@ import AVFoundation
 // 재생 상태를 추적해 겹침 방지. AVSpeechSynthesizerDelegate + AVAudioPlayerDelegate로 종료 감지.
 // 개선사항:
 //   1. 오디오 캐시: 한 번 받은 MP3를 메모리에 저장 → 두 번째 재생부터 즉시 재생, 끊김 없음
-//   2. prepareToPlay() 후 60ms 대기 → 버퍼 채울 시간 확보 → 첫 재생 앞부분 끊김 해소
+//   2. play() 직전 세션 재활성화 + 반환값 체크 → 재생 실패 시 on-device TTS 폴백
 //   3. 오디오 세션 인터럽션 핸들러 → 전화/다른 앱 사용 후 세션 자동 복구
 //   4. Google TTS에 히라가나(reading) 우선 전달 → 한자 오독 방지
+//   5. URLRequest 타임아웃 3초 → 느린 네트워크에서 무응답 방지 → on-device로 폴백
 @Observable
 final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
     static let shared = TTSManager()
@@ -45,7 +46,7 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
 
     private func setupAudioSession() {
         let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .default, options: [.duckOthers])
+        try? session.setCategory(.playback, mode: .default)
         try? session.setActive(true)
     }
 
@@ -128,7 +129,7 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
                 await MainActor.run { [self] in speakOnDevice(text, id: myId) }
                 return
             }
-            var req = URLRequest(url: url)
+            var req = URLRequest(url: url, timeoutInterval: 3.0)
             req.httpMethod = "POST"
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.httpBody = bodyData
@@ -155,7 +156,8 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
         }
     }
 
-    // prepareToPlay() → 60ms 대기 → play(): 버퍼 채울 시간 확보 → 첫 재생 앞부분 끊김 해소
+    // prepareToPlay()는 동기 함수 → 완료 즉시 play() 가능
+    // play() 직전 세션 재활성화 → 인터럽션 후 첫 재생 실패 방지
     private func playAudioData(_ audioData: Data, id: Int) {
         guard playbackId == id else { return }
         guard let newPlayer = try? AVAudioPlayer(data: audioData, fileTypeHint: AVFileType.mp3.rawValue) else {
@@ -165,10 +167,10 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
         newPlayer.delegate = self
         player = newPlayer
         newPlayer.prepareToPlay()
-        // prepareToPlay()는 비동기적으로 버퍼를 채움 — 즉시 play()하면 앞부분이 잘릴 수 있음
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) { [weak self] in
-            guard let self, self.playbackId == id else { return }
-            newPlayer.play()
+        try? AVAudioSession.sharedInstance().setActive(true)
+        if !newPlayer.play() {
+            // play() 실패 → on-device TTS 폴백
+            speakOnDevice(currentSpeakText, id: id)
         }
     }
 
