@@ -76,12 +76,11 @@ struct Word: Identifiable, Codable, Hashable {
         pron      = (try? c.decode(String.self, forKey: .pron))  ?? "k"
     }
 
-    // TTS에 사용할 텍스트: pron 설정에 따라 한자 또는 히라가나 반환
+    // TTS에 사용할 텍스트
+    // Google TTS(Neural2)에 한자를 그대로 보내면 여러 독음 중 하나를 추측 → 오독 발생
+    // 히라가나는 항상 1:1 매핑이므로 reading이 있으면 무조건 우선 사용
     var ttsText: String {
-        switch pron {
-        case "h": return reading.isEmpty ? japanese : reading
-        default:  return japanese.isEmpty ? reading : japanese
-        }
+        reading.isEmpty ? japanese : reading
     }
 
     func encode(to encoder: Encoder) throws {

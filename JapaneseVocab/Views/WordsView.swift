@@ -3,6 +3,11 @@ import AVFoundation
 
 // MARK: - TTSManager
 // 재생 상태를 추적해 겹침 방지. AVSpeechSynthesizerDelegate + AVAudioPlayerDelegate로 종료 감지.
+// 개선사항:
+//   1. 오디오 캐시: 한 번 받은 MP3를 메모리에 저장 → 두 번째 재생부터 즉시 재생, 끊김 없음
+//   2. prepareToPlay() 후 60ms 대기 → 버퍼 채울 시간 확보 → 첫 재생 앞부분 끊김 해소
+//   3. 오디오 세션 인터럽션 핸들러 → 전화/다른 앱 사용 후 세션 자동 복구
+//   4. Google TTS에 히라가나(reading) 우선 전달 → 한자 오독 방지
 @Observable
 final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
     static let shared = TTSManager()
@@ -13,9 +18,10 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
     private let synthesizer = AVSpeechSynthesizer()
     private var player: AVAudioPlayer?
     private var currentTask: Task<Void, Never>?
-    // 각 재생마다 고유 ID — didCancel/didFinish가 현재 재생을 위한 것인지 확인
     private var playbackId: Int = 0
-    // 매 재생마다 speechVoices() 전체 탐색을 피하기 위해 한 번만 캐싱
+    // ── 오디오 캐시: text → MP3 Data (메모리에만 보관, 앱 종료 시 소멸)
+    private var audioCache: [String: Data] = [:]
+
     private let cachedJapaneseVoice: AVSpeechSynthesisVoice? = {
         let voices = AVSpeechSynthesisVoice.speechVoices().filter { $0.language.hasPrefix("ja") }
         return voices.first(where: { $0.quality == .premium })
@@ -26,12 +32,31 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
     override init() {
         super.init()
         synthesizer.delegate = self
-        // 오디오 세션은 앱 실행 시 한 번만 설정 — 매번 setCategory/setActive 호출하면 끊김 발생
-        let session = AVAudioSession.sharedInstance()
-        try? session.setCategory(.playback, mode: .default)
-        try? session.setActive(true)
-        // 첫 번째 재생 실패 방지: 합성기 엔진 미리 초기화
+        setupAudioSession()
         warmUpSynthesizer()
+        // 전화·다른 앱 오디오 인터럽션 후 세션 자동 복구
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleInterruption),
+            name: AVAudioSession.interruptionNotification,
+            object: nil
+        )
+    }
+
+    private func setupAudioSession() {
+        let session = AVAudioSession.sharedInstance()
+        try? session.setCategory(.playback, mode: .default, options: [.duckOthers])
+        try? session.setActive(true)
+    }
+
+    @objc private func handleInterruption(_ notification: Notification) {
+        guard let info = notification.userInfo,
+              let typeValue = info[AVAudioSessionInterruptionTypeKey] as? UInt,
+              let type = AVAudioSession.InterruptionType(rawValue: typeValue) else { return }
+        if type == .ended {
+            // 인터럽션 종료 → 세션 재활성화
+            try? AVAudioSession.sharedInstance().setActive(true)
+        }
     }
 
     private func warmUpSynthesizer() {
@@ -49,8 +74,6 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
         currentSpeakText = ""
     }
     func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didCancel utterance: AVSpeechUtterance) {
-        // stop→restart 시 이전 utterance의 didCancel이 새 재생의 isPlaying을 false로 만들면 안 됨
-        // playbackId가 불일치하면 무시 (stop→restart 시 id가 이미 증가됨)
         guard let id = utterance.accessibilityHint.flatMap(Int.init), id == playbackId else { return }
         isPlaying = false
         currentSpeakText = ""
@@ -70,24 +93,30 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
     func speak(_ text: String, googleApiKey: String = "") {
         guard !text.isEmpty else { return }
 
-        // 진행 중인 Task(Google TTS 네트워크 요청 포함) 취소
         currentTask?.cancel()
         currentTask = nil
         synthesizer.stopSpeaking(at: .immediate)
         player?.stop()
         player = nil
         playbackId += 1
+        let myId = playbackId
         isPlaying = true
         currentSpeakText = text
 
         guard !googleApiKey.isEmpty else {
-            speakOnDevice(text, id: playbackId)
+            speakOnDevice(text, id: myId)
+            return
+        }
+
+        // ── 캐시 히트: 네트워크 없이 즉시 재생
+        if let cached = audioCache[text] {
+            playAudioData(cached, id: myId)
             return
         }
 
         currentTask = Task {
             guard let url = URL(string: "https://texttospeech.googleapis.com/v1/text:synthesize?key=\(googleApiKey)") else {
-                await MainActor.run { [self] in speakOnDevice(text, id: self.playbackId) }
+                await MainActor.run { [self] in speakOnDevice(text, id: myId) }
                 return
             }
             let body: [String: Any] = [
@@ -96,7 +125,7 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
                 "audioConfig": ["audioEncoding": "MP3", "speakingRate": 0.9]
             ]
             guard let bodyData = try? JSONSerialization.data(withJSONObject: body) else {
-                await MainActor.run { [self] in speakOnDevice(text, id: self.playbackId) }
+                await MainActor.run { [self] in speakOnDevice(text, id: myId) }
                 return
             }
             var req = URLRequest(url: url)
@@ -110,36 +139,46 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
                 guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                       let audioContent = json["audioContent"] as? String,
                       let audioData = Data(base64Encoded: audioContent) else {
-                    await MainActor.run { [self] in speakOnDevice(text, id: self.playbackId) }
+                    await MainActor.run { [self] in speakOnDevice(text, id: myId) }
                     return
                 }
-                await MainActor.run {
-                    guard let newPlayer = try? AVAudioPlayer(data: audioData, fileTypeHint: AVFileType.mp3.rawValue) else {
-                        speakOnDevice(text, id: playbackId)
-                        return
-                    }
-                    newPlayer.delegate = self
-                    player = newPlayer
-                    newPlayer.prepareToPlay()
-                    newPlayer.play()
+                await MainActor.run { [self] in
+                    // 캐시에 저장 (다음 재생 즉시 사용)
+                    audioCache[text] = audioData
+                    playAudioData(audioData, id: myId)
                 }
             } catch {
                 if !Task.isCancelled {
-                    await MainActor.run { [self] in speakOnDevice(text, id: self.playbackId) }
+                    await MainActor.run { [self] in speakOnDevice(text, id: myId) }
                 }
             }
         }
     }
 
+    // prepareToPlay() → 60ms 대기 → play(): 버퍼 채울 시간 확보 → 첫 재생 앞부분 끊김 해소
+    private func playAudioData(_ audioData: Data, id: Int) {
+        guard playbackId == id else { return }
+        guard let newPlayer = try? AVAudioPlayer(data: audioData, fileTypeHint: AVFileType.mp3.rawValue) else {
+            speakOnDevice(currentSpeakText, id: id)
+            return
+        }
+        newPlayer.delegate = self
+        player = newPlayer
+        newPlayer.prepareToPlay()
+        // prepareToPlay()는 비동기적으로 버퍼를 채움 — 즉시 play()하면 앞부분이 잘릴 수 있음
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.06) { [weak self] in
+            guard let self, self.playbackId == id else { return }
+            newPlayer.play()
+        }
+    }
+
     // premium > enhanced > default 순으로 최고 품질 on-device 음성 사용
     private func speakOnDevice(_ text: String, id: Int) {
-        guard playbackId == id else { return }   // 재생 도중 더 새 요청이 왔으면 취소
-        // 세션은 init에서 이미 설정 — 여기서 재설정하면 오히려 끊김 발생
+        guard playbackId == id else { return }
         let utterance = AVSpeechUtterance(string: text)
         utterance.rate = 0.5
         utterance.volume = 1.0
         utterance.voice = cachedJapaneseVoice
-        // playbackId를 utterance에 태깅해 비동기 didCancel/didFinish가 이전 발화를 무시할 수 있게 함
         utterance.accessibilityHint = "\(id)"
         synthesizer.speak(utterance)
     }
