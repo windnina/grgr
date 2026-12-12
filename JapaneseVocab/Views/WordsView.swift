@@ -4,11 +4,12 @@ import AVFoundation
 // MARK: - TTSManager
 // 재생 상태를 추적해 겹침 방지. AVSpeechSynthesizerDelegate + AVAudioPlayerDelegate로 종료 감지.
 // 개선사항:
-//   1. 오디오 캐시: 한 번 받은 MP3를 메모리에 저장 → 두 번째 재생부터 즉시 재생, 끊김 없음
-//   2. play() 직전 세션 재활성화 + 반환값 체크 → 재생 실패 시 on-device TTS 폴백
-//   3. 오디오 세션 인터럽션 핸들러 → 전화/다른 앱 사용 후 세션 자동 복구
-//   4. Google TTS에 히라가나(reading) 우선 전달 → 한자 오독 방지
-//   5. URLRequest 타임아웃 3초 → 느린 네트워크에서 무응답 방지 → on-device로 폴백
+//   1. 캐시 미스 시 on-device TTS 즉시 재생 + Google TTS 백그라운드 프리페치
+//      → 첫 탭: 지연 없이 즉시 on-device 재생 / 두 번째 탭부터: 고품질 Google TTS 캐시 재생
+//   2. 오디오 캐시: 한 번 받은 MP3를 메모리에 저장 → 이후 즉시 재생
+//   3. play() 직전 세션 재활성화 + 반환값 체크 → 재생 실패 시 on-device TTS 폴백
+//   4. 오디오 세션 인터럽션 핸들러 → 전화/다른 앱 사용 후 세션 자동 복구
+//   5. Google TTS에 히라가나(reading) 우선 전달 → 한자 오독 방지
 @Observable
 final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
     static let shared = TTSManager()
@@ -104,32 +105,28 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
         isPlaying = true
         currentSpeakText = text
 
-        guard !googleApiKey.isEmpty else {
-            speakOnDevice(text, id: myId)
-            return
-        }
-
-        // ── 캐시 히트: 네트워크 없이 즉시 재생
+        // ── 캐시 히트: Google TTS 고품질 오디오 즉시 재생
         if let cached = audioCache[text] {
             playAudioData(cached, id: myId)
             return
         }
 
+        // ── 캐시 미스: on-device TTS로 즉시 재생 (지연 없음)
+        // Google TTS는 백그라운드에서 프리페치 → 다음 탭부터 고품질 재생
+        speakOnDevice(text, id: myId)
+
+        guard !googleApiKey.isEmpty else { return }
+
+        // 백그라운드 프리페치 — 현재 재생은 그대로 두고 캐시만 채움
         currentTask = Task {
-            guard let url = URL(string: "https://texttospeech.googleapis.com/v1/text:synthesize?key=\(googleApiKey)") else {
-                await MainActor.run { [self] in speakOnDevice(text, id: myId) }
-                return
-            }
+            guard let url = URL(string: "https://texttospeech.googleapis.com/v1/text:synthesize?key=\(googleApiKey)") else { return }
             let body: [String: Any] = [
                 "input": ["text": text],
                 "voice": ["languageCode": "ja-JP", "name": "ja-JP-Neural2-B"],
                 "audioConfig": ["audioEncoding": "MP3", "speakingRate": 0.9]
             ]
-            guard let bodyData = try? JSONSerialization.data(withJSONObject: body) else {
-                await MainActor.run { [self] in speakOnDevice(text, id: myId) }
-                return
-            }
-            var req = URLRequest(url: url, timeoutInterval: 3.0)
+            guard let bodyData = try? JSONSerialization.data(withJSONObject: body) else { return }
+            var req = URLRequest(url: url, timeoutInterval: 5.0)
             req.httpMethod = "POST"
             req.setValue("application/json", forHTTPHeaderField: "Content-Type")
             req.httpBody = bodyData
@@ -139,20 +136,11 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
                 guard !Task.isCancelled else { return }
                 guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                       let audioContent = json["audioContent"] as? String,
-                      let audioData = Data(base64Encoded: audioContent) else {
-                    await MainActor.run { [self] in speakOnDevice(text, id: myId) }
-                    return
-                }
+                      let audioData = Data(base64Encoded: audioContent) else { return }
                 await MainActor.run { [self] in
-                    // 캐시에 저장 (다음 재생 즉시 사용)
-                    audioCache[text] = audioData
-                    playAudioData(audioData, id: myId)
+                    audioCache[text] = audioData   // 캐시 저장 — 다음 탭 시 즉시 재생
                 }
-            } catch {
-                if !Task.isCancelled {
-                    await MainActor.run { [self] in speakOnDevice(text, id: myId) }
-                }
-            }
+            } catch { }
         }
     }
 
