@@ -97,8 +97,9 @@ final class GitHubService {
         let (respData, response) = try await URLSession.shared.data(for: request)
         guard let http = response as? HTTPURLResponse else { throw GitHubError.invalidResponse }
 
-        // 409 충돌 — 로컬 SHA가 오래됨. 최신 SHA 재조회 후 1회 재시도
-        if http.statusCode == 409 && !retrying {
+        // 409/422 충돌 — 로컬 SHA가 오래됨. 최신 SHA 재조회 후 1회 재시도
+        // GitHub Contents API: SHA 불일치 시 409 또는 422 반환
+        if (http.statusCode == 409 || http.statusCode == 422) && !retrying {
             let (_, latestSHA) = try await fetchFile(path: path)
             return try await _saveFile(path: path, content: content, sha: latestSHA, message: message, retrying: true)
         }

@@ -102,6 +102,17 @@ final class VocabStore: ObservableObject {
         )
     }
 
+    // MARK: - Error helper (5초 자동 사라짐)
+
+    @MainActor
+    private func showError(_ msg: String) {
+        errorMessage = msg
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+            if errorMessage == msg { errorMessage = nil }
+        }
+    }
+
     // MARK: - Load all data
 
     func loadData() async {
@@ -221,41 +232,37 @@ final class VocabStore: ObservableObject {
 
     private func persistWords() async {
         let prev = saveWordsChain
-        saveWordsChain = Task { [self] in
+        saveWordsChain = Task { @MainActor in
             await prev.value
             guard let svc = self.service else { return }
 
             // ── memorized delta merge ──────────────────────────────────────────
-            // iOS 로컬 현재 상태
             let localMemSet = Set(self.words.filter { $0.memorized }.map { $0.japanese })
-            // 초기 로드 이후 변경분
-            let iosAdded   = localMemSet.subtracting(self.initialMemorizedKeys)
-            let iosRemoved = self.initialMemorizedKeys.subtracting(localMemSet)
+            let iosAdded    = localMemSet.subtracting(self.initialMemorizedKeys)
+            let iosRemoved  = self.initialMemorizedKeys.subtracting(localMemSet)
 
-            // GitHub 최신 memorized 가져와 병합 (실패 시 로컬 상태 그대로 사용)
+            // GitHub에서 최신 SHA + memorized 가져오기
+            // SHA는 fetch 성공 시 항상 갱신 (memorized 비어있어도 갱신 필수)
             var mergedMemSet = localMemSet
-            if let (ghData, latestSHA) = try? await svc.fetchFile(path: self.wordsFilePath),
-               let ghWrapper = try? JSONDecoder().decode(VocabWrapper.self, from: ghData),
-               let ghMem = ghWrapper.memorized, !ghMem.isEmpty {
-                let ghMemSet = Set(ghMem)
-                mergedMemSet = ghMemSet.union(iosAdded).subtracting(iosRemoved)
-                await MainActor.run { self.wordsSHA = latestSHA }   // 최신 SHA로 갱신 (409 충돌 방지)
+            if let (ghData, latestSHA) = try? await svc.fetchFile(path: self.wordsFilePath) {
+                self.wordsSHA = latestSHA   // ← memorized 여부와 무관하게 항상 최신 SHA로 갱신
+                if let ghWrapper = try? JSONDecoder().decode(VocabWrapper.self, from: ghData),
+                   let ghMem = ghWrapper.memorized, !ghMem.isEmpty {
+                    let ghMemSet = Set(ghMem)
+                    mergedMemSet = ghMemSet.union(iosAdded).subtracting(iosRemoved)
+                }
             }
 
             // 병합 결과를 words 배열에 반영
-            await MainActor.run {
-                for i in self.words.indices {
-                    self.words[i].memorized = mergedMemSet.contains(self.words[i].japanese)
-                }
-                self.initialMemorizedKeys = mergedMemSet  // 다음 저장 기준 갱신
+            for i in self.words.indices {
+                self.words[i].memorized = mergedMemSet.contains(self.words[i].japanese)
             }
+            self.initialMemorizedKeys = mergedMemSet
             // ──────────────────────────────────────────────────────────────────
 
             // 웹 호환 형식으로 저장
-            let currentWords = await MainActor.run { self.words }
-            let currentSHA   = await MainActor.run { self.wordsSHA }
             let wrapper = VocabWrapper(
-                vocab: currentWords,
+                vocab: self.words,
                 memorized: Array(mergedMemSet),
                 savedAt: ISO8601DateFormatter().string(from: Date())
             )
@@ -264,10 +271,27 @@ final class VocabStore: ObservableObject {
             guard let data = try? vocabEncoder.encode(wrapper) else { return }
             do {
                 let newSHA = try await svc.saveFile(
-                    path: self.wordsFilePath, content: data, sha: currentSHA, message: "Update words")
-                await MainActor.run { self.wordsSHA = newSHA }
+                    path: self.wordsFilePath, content: data, sha: self.wordsSHA, message: "Update words")
+                self.wordsSHA = newSHA
             } catch {
-                await MainActor.run { self.errorMessage = "단어 저장 실패: \(error.localizedDescription)" }
+                // 1초 후 SHA 재조회 + 1회 자동 재시도 (팝업 없이)
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                if let (_, retrySHA) = try? await svc.fetchFile(path: self.wordsFilePath) {
+                    self.wordsSHA = retrySHA
+                }
+                do {
+                    let retryData: Data = {
+                        let w = VocabWrapper(vocab: self.words, memorized: Array(mergedMemSet),
+                                             savedAt: ISO8601DateFormatter().string(from: Date()))
+                        let enc = JSONEncoder(); enc.outputFormatting = [.prettyPrinted, .sortedKeys]
+                        return (try? enc.encode(w)) ?? data
+                    }()
+                    let newSHA = try await svc.saveFile(
+                        path: self.wordsFilePath, content: retryData, sha: self.wordsSHA, message: "Update words")
+                    self.wordsSHA = newSHA
+                } catch {
+                    self.showError("단어 저장 실패")
+                }
             }
         }
         await saveWordsChain.value
@@ -321,18 +345,32 @@ final class VocabStore: ObservableObject {
 
     private func persistKanjis() async {
         let prev = saveKanjisChain
-        saveKanjisChain = Task {
+        saveKanjisChain = Task { @MainActor in
             await prev.value
-            guard let svc = self.service,
-                  let data = try? JSONEncoder().encode(self.kanjis)
-            else { return }
+            guard let svc = self.service else { return }
+            // 항상 최신 SHA 조회 후 저장
+            if let (_, latestSHA) = try? await svc.fetchFile(path: self.kanjiFilePath) {
+                self.kanjisSHA = latestSHA
+            }
+            guard let data = try? JSONEncoder().encode(self.kanjis) else { return }
             do {
-                let currentSHA = self.kanjisSHA
                 let newSHA = try await svc.saveFile(
-                    path: self.kanjiFilePath, content: data, sha: currentSHA, message: "Update kanji")
-                await MainActor.run { self.kanjisSHA = newSHA }
+                    path: self.kanjiFilePath, content: data, sha: self.kanjisSHA, message: "Update kanji")
+                self.kanjisSHA = newSHA
             } catch {
-                await MainActor.run { self.errorMessage = "한자 저장 실패: \(error.localizedDescription)" }
+                // 1초 후 SHA 재조회 + 1회 자동 재시도 (팝업 없이)
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                if let (_, retrySHA) = try? await svc.fetchFile(path: self.kanjiFilePath) {
+                    self.kanjisSHA = retrySHA
+                }
+                guard let retryData = try? JSONEncoder().encode(self.kanjis) else { return }
+                do {
+                    let newSHA = try await svc.saveFile(
+                        path: self.kanjiFilePath, content: retryData, sha: self.kanjisSHA, message: "Update kanji")
+                    self.kanjisSHA = newSHA
+                } catch {
+                    self.showError("한자 저장 실패")
+                }
             }
         }
         await saveKanjisChain.value
@@ -364,19 +402,35 @@ final class VocabStore: ObservableObject {
 
     private func persistSentences() async {
         let prev = saveSentencesChain
-        saveSentencesChain = Task {
+        saveSentencesChain = Task { @MainActor in
             await prev.value
             guard let svc = self.service else { return }
+            // 항상 최신 SHA 조회 후 저장
+            if let (_, latestSHA) = try? await svc.fetchFile(path: self.sentencesFilePath) {
+                self.sentencesSHA = latestSHA
+            }
             // 웹 호환 형식으로 저장
             let wrapper = SentencesWrapper(sentences: self.sentences)
             guard let data = try? JSONEncoder().encode(wrapper) else { return }
             do {
-                let currentSHA = self.sentencesSHA
                 let newSHA = try await svc.saveFile(
-                    path: self.sentencesFilePath, content: data, sha: currentSHA, message: "Update sentences")
-                await MainActor.run { self.sentencesSHA = newSHA }
+                    path: self.sentencesFilePath, content: data, sha: self.sentencesSHA, message: "Update sentences")
+                self.sentencesSHA = newSHA
             } catch {
-                await MainActor.run { self.errorMessage = "문장 저장 실패: \(error.localizedDescription)" }
+                // 1초 후 SHA 재조회 + 1회 자동 재시도 (팝업 없이)
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+                if let (_, retrySHA) = try? await svc.fetchFile(path: self.sentencesFilePath) {
+                    self.sentencesSHA = retrySHA
+                }
+                let retryWrapper = SentencesWrapper(sentences: self.sentences)
+                guard let retryData = try? JSONEncoder().encode(retryWrapper) else { return }
+                do {
+                    let newSHA = try await svc.saveFile(
+                        path: self.sentencesFilePath, content: retryData, sha: self.sentencesSHA, message: "Update sentences")
+                    self.sentencesSHA = newSHA
+                } catch {
+                    self.showError("문장 저장 실패")
+                }
             }
         }
         await saveSentencesChain.value
