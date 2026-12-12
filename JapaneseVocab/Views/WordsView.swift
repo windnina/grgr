@@ -62,7 +62,9 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
     }
 
     private func warmUpSynthesizer() {
-        let u = AVSpeechUtterance(string: " ")
+        // 짧은 무음 발화로 TTS 합성 엔진 파이프라인 미리 초기화
+        // 단순 공백보다 실제 일본어 음소가 있어야 엔진이 더 완전히 준비됨
+        let u = AVSpeechUtterance(string: "あ")
         u.volume = 0
         u.rate = AVSpeechUtteranceMaximumSpeechRate
         u.voice = cachedJapaneseVoice
@@ -447,6 +449,9 @@ struct WordsView: View {
             .onAppear {
                 // 랜덤순 디폴트 — 최초 1회만 셔플 (이미 셔플된 경우 유지)
                 if shuffledWords.isEmpty { shuffledWords = store.words.shuffled() }
+                // TTS 엔진 미리 초기화 — 첫 탭 전에 warmUp 완료시켜 첫 재생 지연 방지
+                // (TTSManager.shared는 lazy 싱글톤 → 여기서 접근해야 warmUp이 탭 전에 끝남)
+                _ = TTSManager.shared
             }
             .onChange(of: searchText) { _, _ in loadedCount = 50 }
             .onChange(of: store.words.count) { _, _ in
