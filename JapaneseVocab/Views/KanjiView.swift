@@ -16,10 +16,6 @@ struct KanjiView: View {
     @State private var expandedKanji: String? = nil
     @FocusState private var searchFocused: Bool
 
-    // ── 소팅 ──────────────────────────────────────────
-    @State private var sortOrder: WordSortOrder = .registered
-    @State private var shuffledKanjis: [WordDerivedKanji] = []
-
     private let buttonAreaHeight: CGFloat = 44
 
     private func extractKanjiChars(from text: String) -> [String] {
@@ -79,18 +75,8 @@ struct KanjiView: View {
             .sorted { $0.id < $1.id }
     }
 
-    var sortedKanjis: [WordDerivedKanji] {
-        switch sortOrder {
-        case .registered: return allDerivedKanjis
-        case .random:
-            // 순서는 셔플 배열 기준, 실제 데이터는 allDerivedKanjis에서 (중요표시 변경 즉시 반영)
-            let freshMap = Dictionary(uniqueKeysWithValues: allDerivedKanjis.map { ($0.id, $0) })
-            return shuffledKanjis.compactMap { freshMap[$0.id] }
-        }
-    }
-
     var filtered: [WordDerivedKanji] {
-        let base = searchText.isEmpty ? sortedKanjis : sortedKanjis.filter {
+        let base = searchText.isEmpty ? allDerivedKanjis : allDerivedKanjis.filter {
             $0.id.contains(searchText) || $0.meaning.contains(searchText)
         }
         return filterImportant ? base.filter { $0.isImportant } : base
@@ -115,41 +101,16 @@ struct KanjiView: View {
                         Spacer()
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, 6)
+                    .padding(.top, 16)
 
                     HStack(spacing: 10) {
                         FilterPill(label: "전체", count: "\(totalKanjiCount)", icon: nil, isSelected: !filterImportant) {
                             filterImportant = false
                         }
-                        FilterPill(label: "중요", count: "\(importantCount)", icon: nil, isSelected: filterImportant) {
+                        FilterPill(label: "중요", count: "(\(memorizedKanjiPercent)%)", icon: "star.fill", isSelected: filterImportant) {
                             filterImportant = true
                         }
                         Spacer()
-                        // 소팅 토글 버튼 (오른쪽 끝)
-                        Button {
-                            if sortOrder == .random {
-                                sortOrder = .registered
-                            } else {
-                                shuffledKanjis = allDerivedKanjis.shuffled()
-                                sortOrder = .random
-                            }
-                        } label: {
-                            HStack(spacing: 5) {
-                                Group {
-                                    if sortOrder == .random {
-                                        Image(systemName: "shuffle")
-                                            .font(.system(size: 13, weight: .medium))
-                                    } else {
-                                        SortOrderIcon()
-                                    }
-                                }
-                                .frame(width: 16)
-                                Text(sortOrder == .random ? "랜덤순" : "등록순")
-                                    .font(.system(size: 15, weight: .medium))
-                            }
-                            .foregroundStyle(Color.secondary)
-                        }
-                        .buttonStyle(PressScaleStyle())
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 7)
@@ -190,7 +151,6 @@ struct KanjiView: View {
 
                 .refreshable {
                     await store.loadData()
-                    if sortOrder == .random { shuffledKanjis = allDerivedKanjis.shuffled() }
                 }
 
                 // ── 고정 버튼 (우측 상단) — 검색 시 가로로 펼쳐짐 ─────────────
