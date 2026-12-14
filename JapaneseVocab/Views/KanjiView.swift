@@ -107,7 +107,7 @@ struct KanjiView: View {
                         FilterPill(label: "전체", count: "\(totalKanjiCount)", icon: nil, isSelected: !filterImportant) {
                             filterImportant = false
                         }
-                        FilterPill(label: "중요", count: "(\(memorizedKanjiPercent)%)", icon: "star.fill", isSelected: filterImportant) {
+                        FilterPill(label: "중요", count: "\(importantCount)", icon: nil, isSelected: filterImportant) {
                             filterImportant = true
                         }
                         Spacer()
