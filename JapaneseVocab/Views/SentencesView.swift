@@ -390,9 +390,13 @@ struct SentencesView: View {
                     Task { await store.loadData() }
                 }
             }
-            // 데이터 로드 완료 시 shuffledSentences 갱신 (위젯 딥링크 cold launch 대응)
+            // 문장 수 변경 시 shuffledSentences 갱신
+            // - count == 0: 유저 전환 등으로 초기화됐을 때 shuffledSentences도 비움
+            // - count > 0 && isEmpty: cold launch 딥링크 / 첫 로드 대응
             .onChange(of: store.sentences.count) { _, count in
-                if count > 0 && shuffledSentences.isEmpty {
+                if count == 0 {
+                    shuffledSentences = []  // 유저 전환 시 이전 유저 데이터 제거
+                } else if shuffledSentences.isEmpty {
                     shuffledSentences = store.sentences.shuffled()
                 }
             }
