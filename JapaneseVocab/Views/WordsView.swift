@@ -335,7 +335,7 @@ struct WordsView: View {
                         Spacer()
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, 16)
+                    .padding(.top, UIDevice.current.userInterfaceIdiom == .pad ? 16 : 6)
 
                     // 필터 (스크롤됨)
                     HStack(spacing: 10) {

@@ -229,7 +229,7 @@ struct SentencesView: View {
                         Spacer()
                     }
                     .padding(.horizontal, 16)
-                    .padding(.top, 16)
+                    .padding(.top, UIDevice.current.userInterfaceIdiom == .pad ? 16 : 6)
 
                     HStack(spacing: 10) {
                         FilterPill(label: "전체", count: "\(totalSentenceCount)", icon: nil, isSelected: !filterImportant) {
