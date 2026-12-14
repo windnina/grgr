@@ -288,7 +288,7 @@ private struct MediumView: View {
             WidgetSentenceTextView(
                 text: entry.sentenceJapanese,
                 furiganaDict: furiganaDict,
-                fontSize: 22
+                fontSize: 44
             )
             Spacer(minLength: 0)
         }

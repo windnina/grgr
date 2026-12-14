@@ -386,6 +386,12 @@ struct SentencesView: View {
                 // 랜덤순 디폴트 — 최초 1회만 셔플
                 if shuffledSentences.isEmpty { shuffledSentences = store.sentences.shuffled() }
             }
+            .task {
+                // 탭 진입 시 문장이 비어있으면 즉시 로드 (위젯 딥링크 등 타이밍 문제 대응)
+                if store.sentences.isEmpty && store.settings.isConfigured {
+                    await store.loadData()
+                }
+            }
             .sheet(isPresented: $showAdd) {
                 AddWordView(initialTab: 1).environmentObject(store)
             }
