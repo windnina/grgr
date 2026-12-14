@@ -131,6 +131,9 @@ struct ContentView: View {
                             pendingHighlightSentenceId = nil
                         }
                     }
+                } else if !store.isLoading && store.settings.isConfigured {
+                    // 문장 탭이 비어있으면 즉시 로드 트리거
+                    Task { await store.loadData() }
                 }
                 // cold launch: onChange(of: store.sentences.count) 에서 처리
             }

@@ -121,6 +121,7 @@ final class VocabStore: ObservableObject {
     // MARK: - Load all data
 
     func loadData() async {
+        guard !isLoading else { return }
         guard let svc = service else { return }
         isLoading = true
         errorMessage = nil

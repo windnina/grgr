@@ -15,7 +15,7 @@ private struct WidgetWordData: Codable {
 
 private struct WidgetSentenceData: Codable {
     let japanese:   String
-    let reading:    String
+    let furigana:   String
     let meaning:    String
     let sentenceId: String
 }
@@ -31,7 +31,7 @@ struct QuizEntry: TimelineEntry {
     let wordId:   String
     // 문장 (medium / large)
     let sentenceJapanese: String
-    let sentenceReading:  String
+    let sentenceFurigana: String   // JSON: {"漢字": "よみ"}
     let sentenceMeaning:  String
     let sentenceId:       String
 
@@ -43,7 +43,7 @@ struct QuizEntry: TimelineEntry {
         options:  ["원칙", "규칙", "법칙", "원리"],
         wordId:   "",
         sentenceJapanese: "彼は原則を守る人だ。",
-        sentenceReading:  "かれはげんそくをまもるひとだ。",
+        sentenceFurigana: "{\"彼\":\"かれ\",\"原則\":\"げんそく\",\"守\":\"まも\",\"人\":\"ひと\"}",
         sentenceMeaning:  "그는 원칙을 지키는 사람이다.",
         sentenceId: ""
     )
@@ -87,7 +87,7 @@ struct QuizProvider: TimelineProvider {
             options:  w?.options  ?? QuizEntry.placeholder.options,
             wordId:   w?.wordId   ?? "",
             sentenceJapanese: s?.japanese   ?? QuizEntry.placeholder.sentenceJapanese,
-            sentenceReading:  s?.reading    ?? QuizEntry.placeholder.sentenceReading,
+            sentenceFurigana: s?.furigana   ?? QuizEntry.placeholder.sentenceFurigana,
             sentenceMeaning:  s?.meaning    ?? QuizEntry.placeholder.sentenceMeaning,
             sentenceId:       s?.sentenceId ?? ""
         )
@@ -104,7 +104,7 @@ struct QuizProvider: TimelineProvider {
         let entries: [QuizEntry] = (0..<min(12, count)).map { i in
             let wi = words.isEmpty ? nil : words[(hour + i) % words.count]
             let si = sents.isEmpty ? nil : sents[(hour + i) % sents.count]
-            var e = QuizEntry(
+            let e = QuizEntry(
                 date: Calendar.current.date(byAdding: .hour, value: i, to: now) ?? now,
                 japanese: wi?.japanese ?? QuizEntry.placeholder.japanese,
                 reading:  wi?.reading  ?? QuizEntry.placeholder.reading,
@@ -112,7 +112,7 @@ struct QuizProvider: TimelineProvider {
                 options:  wi?.options  ?? QuizEntry.placeholder.options,
                 wordId:   wi?.wordId   ?? "",
                 sentenceJapanese: si?.japanese   ?? QuizEntry.placeholder.sentenceJapanese,
-                sentenceReading:  si?.reading    ?? QuizEntry.placeholder.sentenceReading,
+                sentenceFurigana: si?.furigana   ?? QuizEntry.placeholder.sentenceFurigana,
                 sentenceMeaning:  si?.meaning    ?? QuizEntry.placeholder.sentenceMeaning,
                 sentenceId:       si?.sentenceId ?? ""
             )
@@ -153,28 +153,143 @@ private struct SmallView: View {
     }
 }
 
+// MARK: - Widget HFlowLayout (줄바꿈 Layout)
+private struct WidgetHFlowLayout: Layout {
+    var hSpacing: CGFloat = 0
+    var vSpacing: CGFloat = 4
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let maxW = proposal.width ?? 320
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var lineH: CGFloat = 0
+        for sv in subviews {
+            let sz = sv.sizeThatFits(.unspecified)
+            if x > 0 && x + sz.width > maxW { y += lineH + vSpacing; x = 0; lineH = 0 }
+            x += sz.width + hSpacing
+            lineH = max(lineH, sz.height)
+        }
+        return CGSize(width: maxW, height: y + lineH)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let maxW = bounds.width
+        var lines: [[(LayoutSubview, CGSize)]] = []
+        var cur: [(LayoutSubview, CGSize)] = []
+        var lineW: CGFloat = 0
+        for sv in subviews {
+            let sz = sv.sizeThatFits(.unspecified)
+            if lineW > 0 && lineW + sz.width > maxW {
+                lines.append(cur); cur = [(sv, sz)]; lineW = sz.width + hSpacing
+            } else { cur.append((sv, sz)); lineW += sz.width + hSpacing }
+        }
+        if !cur.isEmpty { lines.append(cur) }
+        var y = bounds.minY
+        for line in lines {
+            let lh = line.map { $0.1.height }.max() ?? 0
+            var x = bounds.minX
+            for (sv, sz) in line {
+                sv.place(at: CGPoint(x: x, y: y + lh - sz.height), proposal: ProposedViewSize(sz))
+                x += sz.width + hSpacing
+            }
+            y += lh + vSpacing
+        }
+    }
+}
+
+// MARK: - Widget 문장 텍스트뷰 (후리가나 per 한자 그룹)
+private struct WidgetSentenceTextView: View {
+    let text: String
+    let furiganaDict: [String: String]
+    var fontSize: CGFloat = 22
+
+    struct Segment: Identifiable {
+        let id = UUID()
+        let chars: String
+        let isKanji: Bool
+        let furigana: String?
+    }
+
+    private var segments: [Segment] {
+        var result: [Segment] = []
+        var strIdx = text.startIndex
+        while strIdx < text.endIndex {
+            let ch = text[strIdx]
+            let v = ch.unicodeScalars.first!.value
+            if v >= 0x4E00 && v <= 0x9FFF {
+                var group = String(ch)
+                var nextIdx = text.index(after: strIdx)
+                while nextIdx < text.endIndex {
+                    let nc = text[nextIdx]
+                    let nv = nc.unicodeScalars.first!.value
+                    if nv >= 0x4E00 && nv <= 0x9FFF {
+                        group.append(nc)
+                        nextIdx = text.index(after: nextIdx)
+                    } else { break }
+                }
+                let furi: String?
+                if let f = furiganaDict[group], !f.isEmpty {
+                    furi = f
+                } else if group.count > 1 {
+                    let combined = group.map { furiganaDict[String($0)] ?? "" }.joined()
+                    furi = combined.isEmpty ? nil : combined
+                } else {
+                    let f = furiganaDict[group] ?? ""
+                    furi = f.isEmpty ? nil : f
+                }
+                result.append(Segment(chars: group, isKanji: true, furigana: furi))
+                strIdx = nextIdx
+            } else {
+                result.append(Segment(chars: String(ch), isKanji: false, furigana: nil))
+                strIdx = text.index(after: strIdx)
+            }
+        }
+        return result
+    }
+
+    var body: some View {
+        WidgetHFlowLayout(hSpacing: 0, vSpacing: 0) {
+            ForEach(segments) { seg in
+                VStack(spacing: -2) {
+                    if seg.isKanji, let furi = seg.furigana {
+                        Text(furi)
+                            .font(.system(size: fontSize * 0.42))
+                            .foregroundStyle(.secondary)
+                            .lineLimit(1)
+                            .fixedSize()
+                    }
+                    Text(seg.chars)
+                        .font(.system(size: fontSize, weight: .semibold))
+                        .foregroundStyle(Color.primary)
+                        .fixedSize()
+                    Rectangle()
+                        .fill(Color.clear)
+                        .frame(height: 1)
+                }
+            }
+        }
+    }
+}
+
 // MARK: - Medium Widget
 private struct MediumView: View {
     let entry: QuizEntry
 
+    private var furiganaDict: [String: String] {
+        guard !entry.sentenceFurigana.isEmpty,
+              let data = entry.sentenceFurigana.data(using: .utf8),
+              let dict = try? JSONDecoder().decode([String: String].self, from: data)
+        else { return [:] }
+        return dict
+    }
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            // 후리가나 (히라가나 읽기)
-            if !entry.sentenceReading.isEmpty {
-                Text(entry.sentenceReading)
-                    .font(.system(size: 11))
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-            }
-
-            // 일본어 문장
-            Text(entry.sentenceJapanese)
-                .font(.system(size: 18, weight: .semibold))
-                .minimumScaleFactor(0.5)
-                .lineLimit(4)
-                .fixedSize(horizontal: false, vertical: true)
-
+        VStack(alignment: .leading, spacing: 0) {
+            WidgetSentenceTextView(
+                text: entry.sentenceJapanese,
+                furiganaDict: furiganaDict,
+                fontSize: 22
+            )
             Spacer(minLength: 0)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
