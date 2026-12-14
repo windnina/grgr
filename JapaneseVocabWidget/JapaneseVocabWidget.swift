@@ -283,10 +283,18 @@ private struct MediumView: View {
         return dict
     }
 
+    // 최대 3줄(약 30자) 초과 시 말줄임표 처리
+    private var displayText: String {
+        let text = entry.sentenceJapanese
+        let maxChars = 30
+        guard text.count > maxChars else { return text }
+        return String(text.prefix(maxChars - 1)) + "…"
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             WidgetSentenceTextView(
-                text: entry.sentenceJapanese,
+                text: displayText,
                 furiganaDict: furiganaDict,
                 fontSize: 28
             )
