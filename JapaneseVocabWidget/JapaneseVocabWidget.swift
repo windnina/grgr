@@ -15,6 +15,7 @@ private struct WidgetWordData: Codable {
 
 private struct WidgetSentenceData: Codable {
     let japanese:   String
+    let reading:    String
     let meaning:    String
     let sentenceId: String
 }
@@ -28,8 +29,9 @@ struct QuizEntry: TimelineEntry {
     let correct:  String
     let options:  [String]
     let wordId:   String
-    // 문장 (large)
+    // 문장 (medium / large)
     let sentenceJapanese: String
+    let sentenceReading:  String
     let sentenceMeaning:  String
     let sentenceId:       String
 
@@ -41,6 +43,7 @@ struct QuizEntry: TimelineEntry {
         options:  ["원칙", "규칙", "법칙", "원리"],
         wordId:   "",
         sentenceJapanese: "彼は原則を守る人だ。",
+        sentenceReading:  "かれはげんそくをまもるひとだ。",
         sentenceMeaning:  "그는 원칙을 지키는 사람이다.",
         sentenceId: ""
     )
@@ -84,6 +87,7 @@ struct QuizProvider: TimelineProvider {
             options:  w?.options  ?? QuizEntry.placeholder.options,
             wordId:   w?.wordId   ?? "",
             sentenceJapanese: s?.japanese   ?? QuizEntry.placeholder.sentenceJapanese,
+            sentenceReading:  s?.reading    ?? QuizEntry.placeholder.sentenceReading,
             sentenceMeaning:  s?.meaning    ?? QuizEntry.placeholder.sentenceMeaning,
             sentenceId:       s?.sentenceId ?? ""
         )
@@ -108,6 +112,7 @@ struct QuizProvider: TimelineProvider {
                 options:  wi?.options  ?? QuizEntry.placeholder.options,
                 wordId:   wi?.wordId   ?? "",
                 sentenceJapanese: si?.japanese   ?? QuizEntry.placeholder.sentenceJapanese,
+                sentenceReading:  si?.reading    ?? QuizEntry.placeholder.sentenceReading,
                 sentenceMeaning:  si?.meaning    ?? QuizEntry.placeholder.sentenceMeaning,
                 sentenceId:       si?.sentenceId ?? ""
             )
@@ -153,53 +158,26 @@ private struct MediumView: View {
     let entry: QuizEntry
 
     var body: some View {
-        HStack(spacing: 16) {
-            // 왼쪽: 단어
-            VStack(alignment: .leading, spacing: 4) {
-                Spacer()
-
-                Text(entry.japanese)
-                    .font(.system(size: 34, weight: .bold))
-                    .minimumScaleFactor(0.4)
-                    .lineLimit(2)
-
-                if !entry.reading.isEmpty {
-                    Text(entry.reading)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
-                }
-
-                Spacer()
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            // 구분선
-            Rectangle()
-                .fill(Color.secondary.opacity(0.25))
-                .frame(width: 1)
-                .padding(.vertical, 4)
-
-            // 오른쪽: 문장
-            VStack(alignment: .leading, spacing: 6) {
-                Spacer()
-
-                Text(entry.sentenceJapanese)
-                    .font(.system(size: 13, weight: .medium))
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(4)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Text(entry.sentenceMeaning)
+        VStack(alignment: .leading, spacing: 6) {
+            // 후리가나 (히라가나 읽기)
+            if !entry.sentenceReading.isEmpty {
+                Text(entry.sentenceReading)
                     .font(.system(size: 11))
                     .foregroundStyle(.secondary)
-                    .minimumScaleFactor(0.6)
-                    .lineLimit(3)
-                    .fixedSize(horizontal: false, vertical: true)
-
-                Spacer()
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+
+            // 일본어 문장
+            Text(entry.sentenceJapanese)
+                .font(.system(size: 18, weight: .semibold))
+                .minimumScaleFactor(0.5)
+                .lineLimit(4)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding()
         .containerBackground(.fill.tertiary, for: .widget)
     }
@@ -256,9 +234,9 @@ struct QuizWidgetEntryView: View {
             default:            SmallView(entry: entry)
             }
         }
-        .widgetURL(URL(string: family == .systemLarge
-            ? "japanesevocab://sentence/\(entry.sentenceId)"
-            : "japanesevocab://word/\(entry.wordId)"))
+        .widgetURL(URL(string: family == .systemSmall
+            ? "japanesevocab://word/\(entry.wordId)"
+            : "japanesevocab://sentence/\(entry.sentenceId)"))
     }
 }
 

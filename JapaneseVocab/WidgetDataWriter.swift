@@ -22,6 +22,7 @@ struct WidgetWordData: Codable {
 
 struct WidgetSentenceData: Codable {
     let japanese:   String
+    let reading:    String   // 한자를 히라가나로 치환한 전체 읽기
     let meaning:    String
     let sentenceId: String
 }
@@ -75,7 +76,15 @@ enum WidgetDataWriter {
         }
 
         let entries: [WidgetSentenceData] = src.shuffled().prefix(20).map { s in
-            WidgetSentenceData(japanese: s.japanese, meaning: s.meaning, sentenceId: s.id)
+            // 한자→히라가나 치환: 긴 키 먼저 처리해 겹침 방지
+            let reading: String = {
+                var r = s.japanese
+                for (kanji, kana) in s.furiganaDict.sorted(by: { $0.key.count > $1.key.count }) {
+                    r = r.replacingOccurrences(of: kanji, with: kana)
+                }
+                return r
+            }()
+            return WidgetSentenceData(japanese: s.japanese, reading: reading, meaning: s.meaning, sentenceId: s.id)
         }
 
         if let data = try? JSONEncoder().encode(entries) {
