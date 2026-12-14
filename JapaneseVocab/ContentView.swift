@@ -1,29 +1,9 @@
 import SwiftUI
 
-// SF Symbol을 outline(라인) 스타일로 탭바 아이콘 생성 (SwiftUI 자동 fill 변환 방지)
-private func tabIcon(_ systemName: String) -> Image {
-    let uiImage = UIImage(systemName: systemName)?
-        .withRenderingMode(.alwaysTemplate) ?? UIImage()
-    return Image(uiImage: uiImage)
-}
-
-// "あ" 텍스트를 탭바 아이콘용 template UIImage로 변환
-private func wordTabIcon() -> Image {
-    let font = UIFont.systemFont(ofSize: 26, weight: .bold)
-    let text = "あ" as NSString
-    let attrs: [NSAttributedString.Key: Any] = [.font: font]
-    let size = text.size(withAttributes: attrs)
-    let renderer = UIGraphicsImageRenderer(size: size)
-    let uiImage = renderer.image { _ in
-        text.draw(at: .zero, withAttributes: attrs)
-    }.withRenderingMode(.alwaysTemplate)
-    return Image(uiImage: uiImage)
-}
-
 // "漢" 텍스트를 탭바 아이콘용 template UIImage로 변환
 private func kanjiTabIcon() -> Image {
-    let font = UIFont.systemFont(ofSize: 24.7, weight: .bold)
-    let text = "字" as NSString
+    let font = UIFont.systemFont(ofSize: 21, weight: .bold)
+    let text = "漢" as NSString
     let attrs: [NSAttributedString.Key: Any] = [.font: font]
     let size = text.size(withAttributes: attrs)
     let renderer = UIGraphicsImageRenderer(size: size)
@@ -44,19 +24,19 @@ struct ContentView: View {
     var body: some View {
         TabView(selection: $selectedTab) {
             WordsView()
-                .tabItem { wordTabIcon(); Text("단어") }
+                .tabItem { Label("단어", systemImage: "book.fill") }
                 .tag(0)
             KanjiView()
                 .tabItem { kanjiTabIcon(); Text("한자") }
                 .tag(1)
             SentencesView()
-                .tabItem { tabIcon("text.bubble"); Text("문장") }
+                .tabItem { Label("문장", systemImage: "text.bubble.fill") }
                 .tag(2)
             QuizView()
-                .tabItem { tabIcon("square.and.pencil"); Text("시험") }
+                .tabItem { Label("시험", systemImage: "pencil.and.list.clipboard") }
                 .tag(3)
             SettingsView()
-                .tabItem { tabIcon("slider.horizontal.3"); Text("설정") }
+                .tabItem { Label("설정", systemImage: "gearshape.fill") }
                 .tag(4)
         }
         .environmentObject(store)
@@ -84,8 +64,9 @@ struct ContentView: View {
                 )
             }
             // cold launch pending: words 로드 완료 후 딜레이를 두고 하이라이트
+            // 0.4s → 0.7s: 탭이 렌더링되고 WordsView가 완전히 준비되기까지 여유 확보
             if let pending = pendingHighlightId, !store.words.isEmpty {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
                     store.highlightedWordId = pending
                     pendingHighlightId = nil
                 }
@@ -95,7 +76,7 @@ struct ContentView: View {
         .onChange(of: store.sentences.count) { _, _ in
             WidgetDataWriter.writeSentences(store.sentences)
             if let pending = pendingHighlightSentenceId, !store.sentences.isEmpty {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
                     store.highlightedSentenceId = pending
                     pendingHighlightSentenceId = nil
                 }
@@ -110,8 +91,8 @@ struct ContentView: View {
                 selectedTab = 0
                 pendingHighlightId = wordId
                 if !store.words.isEmpty {
-                    // warm launch: 탭 전환 후 짧은 딜레이로 하이라이트
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    // warm launch: 탭 전환 애니메이션(~0.3s) + 렌더링 여유 → 0.7s
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
                         if pendingHighlightId == wordId {
                             store.highlightedWordId = wordId
                             pendingHighlightId = nil
@@ -125,7 +106,7 @@ struct ContentView: View {
                 selectedTab = 2
                 pendingHighlightSentenceId = sentenceId
                 if !store.sentences.isEmpty {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
                         if pendingHighlightSentenceId == sentenceId {
                             store.highlightedSentenceId = sentenceId
                             pendingHighlightSentenceId = nil

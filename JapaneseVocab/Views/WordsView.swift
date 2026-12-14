@@ -17,7 +17,7 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
     var isPlaying = false
     var currentSpeakText: String = ""
 
-    private let synthesizer = AVSpeechSynthesizer()
+    private var synthesizer = AVSpeechSynthesizer()
     private var player: AVAudioPlayer?
     private var currentTask: Task<Void, Never>?
     private var playbackId: Int = 0
@@ -38,11 +38,12 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
         warmUpSynthesizer()
         // 전화·다른 앱 오디오 인터럽션 후 세션 자동 복구
         NotificationCenter.default.addObserver(
-            self,
-            selector: #selector(handleInterruption),
-            name: AVAudioSession.interruptionNotification,
-            object: nil
-        )
+            self, selector: #selector(handleInterruption),
+            name: AVAudioSession.interruptionNotification, object: nil)
+        // 블루투스 단절 등 오디오 출력 기기 변경 시 세션 복구
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(handleRouteChange),
+            name: AVAudioSession.routeChangeNotification, object: nil)
     }
 
     private func setupAudioSession() {
@@ -51,12 +52,29 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
         try? session.setActive(true)
     }
 
+    // synthesizer를 새로 만들어 굳은 상태 초기화
+    private func recreateSynthesizer() {
+        synthesizer.delegate = nil
+        synthesizer = AVSpeechSynthesizer()
+        synthesizer.delegate = self
+    }
+
     @objc private func handleInterruption(_ notification: Notification) {
         guard let info = notification.userInfo,
               let typeValue = info[AVAudioSessionInterruptionTypeKey] as? UInt,
               let type = AVAudioSession.InterruptionType(rawValue: typeValue) else { return }
         if type == .ended {
-            // 인터럽션 종료 → 세션 재활성화
+            try? AVAudioSession.sharedInstance().setActive(true)
+            // 인터럽션 후 synthesizer가 굳을 수 있으므로 재생성
+            recreateSynthesizer()
+        }
+    }
+
+    @objc private func handleRouteChange(_ notification: Notification) {
+        guard let reasonValue = notification.userInfo?[AVAudioSessionRouteChangeReasonKey] as? UInt,
+              let reason = AVAudioSession.RouteChangeReason(rawValue: reasonValue) else { return }
+        if reason == .oldDeviceUnavailable {
+            // 블루투스 헤드폰 등 분리 → 세션 재활성화
             try? AVAudioSession.sharedInstance().setActive(true)
         }
     }
@@ -99,7 +117,12 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
 
         currentTask?.cancel()
         currentTask = nil
-        synthesizer.stopSpeaking(at: .immediate)
+        // 항상 세션 재활성화 (인터럽션·백그라운드 복귀 후 첫 발화 실패 방지)
+        try? AVAudioSession.sharedInstance().setActive(true)
+        // isSpeaking/isPaused 일 때만 stop (불필요한 상태 전환 방지)
+        if synthesizer.isSpeaking || synthesizer.isPaused {
+            synthesizer.stopSpeaking(at: .immediate)
+        }
         player?.stop()
         player = nil
         playbackId += 1
@@ -113,9 +136,13 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
             return
         }
 
-        // ── 캐시 미스: on-device TTS로 즉시 재생 (지연 없음)
-        // Google TTS는 백그라운드에서 프리페치 → 다음 탭부터 고품질 재생
-        speakOnDevice(text, id: myId)
+        // ── 캐시 미스: 다음 run-loop에서 on-device TTS 발화
+        // stopSpeaking 직후 즉시 speak() 하면 synthesizer 내부 상태가 미처 정리되지
+        // 않아 묵음이 발생하는 iOS 버그 방지. Task로 한 사이클 뒤에 실행.
+        Task { @MainActor [weak self] in
+            guard let self, self.playbackId == myId else { return }
+            self.speakOnDevice(text, id: myId)
+        }
 
         guard !googleApiKey.isEmpty else { return }
 
@@ -167,6 +194,8 @@ final class TTSManager: NSObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDele
     // premium > enhanced > default 순으로 최고 품질 on-device 음성 사용
     private func speakOnDevice(_ text: String, id: Int) {
         guard playbackId == id else { return }
+        // 발화 직전 세션 재활성화 (MP3 재생과 동일하게)
+        try? AVAudioSession.sharedInstance().setActive(true)
         let utterance = AVSpeechUtterance(string: text)
         utterance.rate = 0.5
         utterance.volume = 1.0
@@ -357,16 +386,24 @@ struct WordsView: View {
                 }
                 .onChange(of: store.highlightedWordId) { _, wordId in
                     guard let wordId else { return }
-                    // 필터 초기화 후 해당 단어가 있는 페이지로 이동
+                    // 필터 초기화 (filterImportant, searchText 리셋 → filtered 재계산)
                     filterImportant = false
                     searchText = ""
-                    if let idx = store.words.firstIndex(where: { $0.id == wordId }) {
-                        loadedCount = max(loadedCount, idx + 1)
-                    }
+                    // ★ 핵심 수정: sortedWords(실제 화면 순서) 기준으로 인덱스 계산
+                    // store.words 기준으로 하면 랜덤 정렬 시 순서가 달라 loadedCount 부족
+                    let targetIdx = sortedWords.firstIndex(where: { $0.id == wordId })
+                        ?? store.words.firstIndex(where: { $0.id == wordId })
+                        ?? 0
+                    loadedCount = max(loadedCount, targetIdx + 1)
                     highlightedId = wordId
-                    // 약간 딜레이 후 스크롤 (페이지 렌더링 대기)
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    // 렌더링 2 사이클 대기 (loadedCount 증가 → 리스트 재렌더링 → 스크롤)
+                    // 0.3s는 탭 전환 애니메이션이 긴 경우 부족 → 0.6s로 여유 확보
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) {
                         withAnimation { proxy.scrollTo(wordId, anchor: .center) }
+                        // 스크롤 후 한 번 더 시도 (첫 시도가 렌더링 타이밍과 맞지 않을 경우 보완)
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                            proxy.scrollTo(wordId, anchor: .center)
+                        }
                         // 3초 후 하이라이트 제거
                         DispatchQueue.main.asyncAfter(deadline: .now() + 3) {
                             highlightedId = nil
