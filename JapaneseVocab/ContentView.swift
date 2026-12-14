@@ -123,6 +123,8 @@ struct ContentView: View {
                       let sentenceId = url.pathComponents.last,
                       !sentenceId.isEmpty {
                 selectedTab = 2
+                // 위젯 클릭 시 문장 리셔플 (새 문장이 표시되도록)
+                WidgetDataWriter.writeSentences(store.sentences)
                 pendingHighlightSentenceId = sentenceId
                 if !store.sentences.isEmpty {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {

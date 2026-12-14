@@ -144,6 +144,7 @@ final class VocabStore: ObservableObject {
         // 기존 데이터 및 SHA 초기화
         words = []; kanjis = []; sentences = []
         wordsSHA = nil; kanjisSHA = nil; sentencesSHA = nil
+        isLoading = false  // guard !isLoading 우회: 유저 전환 시 항상 재로드
         await loadData()
     }
 
