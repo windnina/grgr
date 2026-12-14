@@ -129,7 +129,7 @@ private struct SmallView: View {
 
             Text(entry.japanese)
                 .font(.system(size: 76, weight: .bold))
-                .minimumScaleFactor(0.15)
+                .minimumScaleFactor(0.3)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
 
@@ -151,18 +151,11 @@ private struct SmallView: View {
 // MARK: - Medium Widget
 private struct MediumView: View {
     let entry: QuizEntry
-    private let cols = [GridItem(.flexible()), GridItem(.flexible())]
 
     var body: some View {
         HStack(spacing: 16) {
+            // 왼쪽: 단어
             VStack(alignment: .leading, spacing: 4) {
-                HStack(spacing: 4) {
-                    Image(systemName: "pencil.and.list.clipboard")
-                    Text("단어 퀴즈")
-                }
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-
                 Spacer()
 
                 Text(entry.japanese)
@@ -180,19 +173,32 @@ private struct MediumView: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            LazyVGrid(columns: cols, spacing: 6) {
-                ForEach(entry.options, id: \.self) { opt in
-                    Text(opt)
-                        .font(.system(size: 12, weight: .medium))
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, 6)
-                        .padding(.vertical, 8)
-                        .frame(maxWidth: .infinity, minHeight: 36)
-                        .background(Color(UIColor.secondarySystemFill))
-                        .clipShape(RoundedRectangle(cornerRadius: 8))
-                }
+            // 구분선
+            Rectangle()
+                .fill(Color.secondary.opacity(0.25))
+                .frame(width: 1)
+                .padding(.vertical, 4)
+
+            // 오른쪽: 문장
+            VStack(alignment: .leading, spacing: 6) {
+                Spacer()
+
+                Text(entry.sentenceJapanese)
+                    .font(.system(size: 13, weight: .medium))
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(4)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Text(entry.sentenceMeaning)
+                    .font(.system(size: 11))
+                    .foregroundStyle(.secondary)
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                Spacer()
             }
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
         .padding()
         .containerBackground(.fill.tertiary, for: .widget)
@@ -266,6 +272,6 @@ struct JapaneseVocabQuizWidget: Widget {
         }
         .configurationDisplayName("단어 퀴즈")
         .description("중요표시한 단어로 시험 문제를 보여줍니다.")
-        .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
+        .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
