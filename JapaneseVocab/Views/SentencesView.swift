@@ -385,11 +385,15 @@ struct SentencesView: View {
             .onAppear {
                 // 랜덤순 디폴트 — 최초 1회만 셔플
                 if shuffledSentences.isEmpty { shuffledSentences = store.sentences.shuffled() }
-            }
-            .task {
-                // 탭 진입 시 문장이 비어있으면 즉시 로드 (위젯 딥링크 등 타이밍 문제 대응)
+                // 탭 진입 시마다 비어있으면 로드 (.task는 최초 1회만 실행되므로 onAppear 사용)
                 if store.sentences.isEmpty && store.settings.isConfigured {
-                    await store.loadData()
+                    Task { await store.loadData() }
+                }
+            }
+            // 데이터 로드 완료 시 shuffledSentences 갱신 (위젯 딥링크 cold launch 대응)
+            .onChange(of: store.sentences.count) { _, count in
+                if count > 0 && shuffledSentences.isEmpty {
+                    shuffledSentences = store.sentences.shuffled()
                 }
             }
             .sheet(isPresented: $showAdd) {
