@@ -127,8 +127,17 @@
     "しどろもどろ",
     "頷く"
   ],
-  "savedAt": "2026-12-15T08:36:21.451Z",
+  "savedAt": "2026-12-15T08:38:59.676Z",
   "vocab": [
+    {
+      "id": "mxog9nj0lsymgd",
+      "japanese": "浸透",
+      "meaning": "침투",
+      "furigana": "",
+      "memorized": false,
+      "kimp": "",
+      "addedAt": "2026-12-15T08:38:59.676Z"
+    },
     {
       "id": "mxog69fv6i2r22",
       "japanese": "東京",
