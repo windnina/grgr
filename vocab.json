@@ -127,8 +127,18 @@
     "しどろもどろ",
     "頷く"
   ],
-  "savedAt": "2026-12-15T08:38:59.676Z",
+  "savedAt": "2026-12-15T08:50:45.726Z",
   "vocab": [
+    {
+      "id": "mxogosbido92zd",
+      "k": "日本郵政株式会社",
+      "h": "",
+      "r": "일본우송주식회사",
+      "mem": false,
+      "kimp": "",
+      "notes": "",
+      "ex": ""
+    },
     {
       "id": "mxog9nj0lsymgd",
       "japanese": "浸透",
