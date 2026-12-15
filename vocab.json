@@ -127,8 +127,17 @@
     "しどろもどろ",
     "頷く"
   ],
-  "savedAt": "2026-12-15T08:35:16.959Z",
+  "savedAt": "2026-12-15T08:36:21.451Z",
   "vocab": [
+    {
+      "id": "mxog69fv6i2r22",
+      "japanese": "東京",
+      "meaning": "ㄷㄷㄷㄷ",
+      "furigana": "",
+      "memorized": false,
+      "kimp": "",
+      "addedAt": "2026-12-15T08:36:21.451Z"
+    },
     {
       "id": "mxog4vofsz55o8",
       "japanese": "日本郵政株式会社",
